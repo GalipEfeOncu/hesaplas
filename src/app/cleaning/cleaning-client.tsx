@@ -1,0 +1,265 @@
+"use client";
+
+import { CalendarDays, Check, ClipboardList, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { loadCleaning, recordCleaning, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
+import { localDateInputValue } from "@/features/household/local-date";
+import type { LocalSession } from "@/features/household/local-store";
+import type { Member } from "@/features/household/types";
+import { useHouseholdData } from "@/features/household/use-household-data";
+import HouseholdNavigation from "../_components/household-navigation";
+
+const CUSTOM_AREA = "custom";
+const AREA_GROUPS = ["Mutfak", "Banyo ve tuvalet", "Ortak alanlar", null];
+const HISTORY_BATCH = 15;
+const dateFormat = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" });
+
+export default function CleaningClient() {
+  const requestedId = useSearchParams().get("household");
+  const household = useHouseholdData(requestedId, { members: true });
+  const { session, members } = household;
+
+  if (household.remote && (household.membershipLoading || household.membersLoading)) {
+    return <main className="dashboard-shell"><p className="dashboard-loading" role="status">Temizlik kayıtları açılıyor…</p></main>;
+  }
+
+  if (household.membershipError || household.membersError) {
+    return (
+      <main className="dashboard-shell">
+        <div className="empty-dashboard">
+          <h1>Ev bilgileri açılamadı.</h1>
+          <p>Bağlantını ve bu eve üyeliğini kontrol et.</p>
+          <button className="primary-action" onClick={household.retry} type="button">Tekrar dene</button>
+          <Link className="secondary-action" href="/dashboard">Ev hesabına dön</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (!household.remote || !session || !members) {
+    return (
+      <main className="dashboard-shell">
+        <div className="empty-dashboard">
+          <span className="empty-dashboard-icon"><Sparkles size={24} aria-hidden="true" /></span>
+          <h1>Temizlik kayıtları</h1>
+          {household.remote ? (
+            <>
+              <p>Ortak temizlik geçmişini kullanmak için Google ile giriş yap ve bir eve katıl veya ev oluştur.</p>
+              <Link className="primary-action" href="/start">Ev hesabına git</Link>
+            </>
+          ) : (
+            <>
+              <p>Ortak temizlik kayıtları için Supabase bağlantısı gerekiyor.</p>
+              <Link className="primary-action" href="/dashboard">Ev hesabına dön</Link>
+            </>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  return <CleaningWorkspace
+    key={`${household.scope}:${session.householdId}`}
+    session={session}
+    members={members.filter((member) => member.active)}
+    canWrite={Boolean(household.account?.hasGoogleIdentity)}
+  />;
+}
+
+function CleaningWorkspace({ session, members, canWrite }: { session: LocalSession; members: Member[]; canWrite: boolean }) {
+  const { householdId, householdName, memberId } = session;
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadCleaning>>>();
+  const [loadError, setLoadError] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [areaId, setAreaId] = useState("");
+  const [areaName, setAreaName] = useState("");
+  const [saveArea, setSaveArea] = useState(false);
+  const [cleanerId, setCleanerId] = useState(memberId);
+  const [cleanedOn, setCleanedOn] = useState(localDateInputValue);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const request = useRef<{ id: string; value: string; sending: boolean } | null>(null);
+  const today = localDateInputValue();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadCleaning(householdId, controller.signal).then((nextData) => {
+      if (controller.signal.aborted) return;
+      setData(nextData);
+      setLoadError(false);
+    }, () => {
+      if (!controller.signal.aborted) setLoadError(true);
+    });
+    return () => controller.abort();
+  }, [householdId, revision]);
+
+  useEffect(() => {
+    const refresh = () => setRevision((current) => current + 1);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, []);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canWrite || request.current?.sending) return;
+    setSaved(false);
+    setSaveError("");
+    const other = areaId === CUSTOM_AREA;
+    const name = areaName.trim();
+    if (other && !name) {
+      setSaveError("Temizlenen alanın adını yaz.");
+      return;
+    }
+
+    const input: CleaningInput = {
+      householdId, cleanerId, cleanedOn,
+      areaId: other ? null : areaId,
+      areaName: other ? name : null,
+      saveArea: other && saveArea,
+    };
+    const value = JSON.stringify(input);
+    setSaving(true);
+    try {
+      const id = request.current?.value === value ? request.current.id : crypto.randomUUID();
+      request.current = { id, value, sending: true };
+      await recordCleaning(id, input);
+      request.current = null;
+      setAreaId("");
+      setAreaName("");
+      setSaveArea(false);
+      setCleanerId(memberId);
+      setCleanedOn(localDateInputValue());
+      setSaved(true);
+      setRevision((current) => current + 1);
+    } catch {
+      if (request.current) request.current.sending = false;
+      setSaveError("Kayıt eklenemedi. Bilgileri ve bağlantını kontrol edip tekrar dene.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main className="dashboard-shell cleaning-shell">
+      <a className="skip-link" href="#cleaning-main">İçeriğe geç</a>
+      <HouseholdNavigation current="cleaning" householdId={householdId} householdName={householdName} memberCount={members.length} />
+
+      <div id="cleaning-main" tabIndex={-1}>
+        <header className="cleaning-heading">
+          <h1>Temizlik</h1>
+          <p>Evde kimin nereyi ne zaman temizlediğini gör.</p>
+        </header>
+
+        {loadError && <div className="cleaning-load-error inline-error" role="alert">
+          <span>Temizlik verileri alınamadı.</span>
+          <button className="secondary-action" type="button" onClick={() => {
+            setLoadError(false);
+            setRevision((current) => current + 1);
+          }}>Tekrar dene</button>
+        </div>}
+
+        <div className="cleaning-layout">
+          <section className="cleaning-panel cleaning-entry" aria-labelledby="cleaning-entry-title">
+            <h2 id="cleaning-entry-title"><Plus size={20} aria-hidden="true" /> Kayıt ekle</h2>
+            {!canWrite ? (
+              <div className="cleaning-form-message">
+                <p>Kayıt eklemek için Google hesabını bağla.</p>
+                <Link className="secondary-action" href={`/dashboard?household=${encodeURIComponent(householdId)}`}>Ev hesabına dön</Link>
+              </div>
+            ) : data ? (
+              <form onSubmit={save} onChange={() => { setSaved(false); setSaveError(""); }}>
+                <fieldset className="cleaning-fields" disabled={saving}>
+                  <label className="cleaning-field">
+                    <span>Temizlenen alan</span>
+                    <select required value={areaId} onChange={(event) => setAreaId(event.target.value)}>
+                      <option value="" disabled>Alan seç</option>
+                      <option value={CUSTOM_AREA}>Listede olmayan bir alan yaz</option>
+                      {AREA_GROUPS.map((group) => {
+                        const options = data.areas.filter((area) => area.preset_group === group)
+                          .sort((left, right) => left.name.localeCompare(right.name, "tr"));
+                        if (!options.length) return null;
+                        return <optgroup key={group ?? "custom"} label={group ?? "Eve özel alanlar"}>
+                          {options.map((area) => <option value={area.id} key={area.id}>{area.name}</option>)}
+                        </optgroup>;
+                      })}
+                    </select>
+                  </label>
+                  {areaId === CUSTOM_AREA && <div className="cleaning-custom-area">
+                    <label className="cleaning-field">
+                      <span>Alan adı</span>
+                      <input type="text" value={areaName} required maxLength={80} onChange={(event) => setAreaName(event.target.value)} />
+                    </label>
+                    <label className="cleaning-checkbox">
+                      <input type="checkbox" checked={saveArea} onChange={(event) => setSaveArea(event.target.checked)} />
+                      <span>Evin alan listesine ekle</span>
+                    </label>
+                  </div>}
+                  <label className="cleaning-field">
+                    <span>Temizleyen kişi</span>
+                    <select required value={cleanerId} onChange={(event) => setCleanerId(event.target.value)}>
+                      {members.map((member) => <option key={member.id} value={member.id}>{member.name}{member.id === memberId ? " (Sen)" : ""}</option>)}
+                    </select>
+                  </label>
+                  <div className="cleaning-field">
+                    <label htmlFor="cleaned-on">Temizlik tarihi</label>
+                    <div className="cleaning-date-control">
+                      <input id="cleaned-on" type="date" required max={today} value={cleanedOn}
+                        aria-describedby={cleanedOn ? "cleaned-on-readable" : undefined} onChange={(event) => setCleanedOn(event.target.value)} />
+                      <CalendarDays size={17} aria-hidden="true" />
+                    </div>
+                    {cleanedOn && <time className="cleaning-date-readable" id="cleaned-on-readable" dateTime={cleanedOn}>{formatDate(cleanedOn)}</time>}
+                  </div>
+                  <button className="primary-action cleaning-submit" type="submit">{saving ? "Kaydediliyor…" : "Temizliği kaydet"}</button>
+                </fieldset>
+                {saveError && <p className="inline-error" role="alert">{saveError}</p>}
+                <p className="cleaning-status" role="status">{saved && <><Check size={17} aria-hidden="true" /> Temizlik kaydedildi.</>}</p>
+              </form>
+            ) : !loadError && <p className="cleaning-form-message" role="status">Alanlar yükleniyor…</p>}
+          </section>
+
+          <CleaningHistory logs={data?.logs} loadError={loadError} />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function formatDate(value: string) {
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
+}
+
+function CleaningHistory({ logs, loadError }: { logs: CleaningLog[] | undefined; loadError: boolean }) {
+  const [visible, setVisible] = useState(HISTORY_BATCH);
+  const byDate = new Map<string, CleaningLog[]>();
+  for (const log of logs?.slice(0, visible) ?? []) {
+    const group = byDate.get(log.cleaned_on);
+    if (group) group.push(log);
+    else byDate.set(log.cleaned_on, [log]);
+  }
+
+  return (
+    <section className="cleaning-panel cleaning-history" aria-labelledby="cleaning-history-title">
+      <h2 id="cleaning-history-title"><ClipboardList size={21} aria-hidden="true" /> Temizlik geçmişi</h2>
+      {logs?.length === 0 && <div className="cleaning-empty">
+        <Sparkles size={25} aria-hidden="true" />
+        <div><h3>Henüz temizlik kaydı yok.</h3><p>Bir alan seçip ilk temizliği kaydet.</p></div>
+      </div>}
+      {!logs && !loadError && <p className="cleaning-form-message" role="status">Geçmiş yükleniyor…</p>}
+      {[...byDate].map(([date, entries]) => <div className="cleaning-day" key={date}>
+        <h3><CalendarDays size={16} aria-hidden="true" /><time dateTime={date}>{formatDate(date)}</time></h3>
+        <ul>
+          {entries.map((log) => <li key={log.id}><strong>{log.area_name}</strong><span>{log.cleaner_name}</span></li>)}
+        </ul>
+      </div>)}
+      {logs && logs.length > visible && <button className="secondary-action cleaning-older" type="button" onClick={() => setVisible(visible + HISTORY_BATCH)}>Daha eski kayıtları göster</button>}
+    </section>
+  );
+}

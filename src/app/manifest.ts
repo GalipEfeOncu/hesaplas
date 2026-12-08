@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Ev Hesap",
     short_name: "Ev Hesap",
-    description: "Ev arkadaşlarıyla ortak harcamaları takip edin.",
+    description: "Ev veya yurt arkadaşlarınızla ortak harcamaları ve temizlik kayıtlarını takip edin.",
     start_url: "/",
     display: "standalone",
     background_color: "#EFE5D4",

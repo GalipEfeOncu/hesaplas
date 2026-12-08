@@ -6,7 +6,7 @@ import {
   ClipboardList,
   House,
   HousePlus,
-  Users,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import SettingsLink from "@/features/appearance/settings-link";
@@ -48,6 +48,7 @@ export default function HomePage() {
         </Link>
         <nav className="public-nav" aria-label="Sayfa bölümleri">
           <a href="#nasil-calisir">Nasıl çalışır?</a>
+          <a href="#temizlik">Temizlik</a>
           <a href="#hesaplama">Hesaplama</a>
         </nav>
         <div className="header-tools">
@@ -60,10 +61,10 @@ export default function HomePage() {
 
       <section className="landing-hero" id="main-content" aria-labelledby="landing-title">
         <div className="landing-copy">
-          <h1 id="landing-title">Ortak ev harcamaları <span>aynı hesapta.</span></h1>
+          <h1 id="landing-title">Ortak harcamalar <span>ve temizlik.</span></h1>
           <p>
-            Ev kodunu paylaşın; kimin ne ödediğini, harcamaya kimlerin katıldığını
-            ve açık bakiyeleri birlikte görün.
+            Evde veya yurtta giderleri paylaşın, açık bakiyeleri görün ve kimin nereyi
+            ne zaman temizlediğini birlikte kaydedin.
           </p>
           <div className="landing-actions">
             <Link className="primary-action landing-primary" href="/start?mode=create">
@@ -73,7 +74,6 @@ export default function HomePage() {
               Ev kodum var <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
           </div>
-          <p className="landing-note"><Users aria-hidden="true" size={17} /> Bir ev hesabında gideri, ödeyeni ve payları kaydedin.</p>
         </div>
 
         <section className="sample-panel" aria-label="Örnek ev hesabı">
@@ -132,6 +132,14 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <section className="calculation-note landing-cleaning" id="temizlik" aria-labelledby="landing-cleaning-title">
+        <div className="calculation-note__icon"><Sparkles aria-hidden="true" size={20} /></div>
+        <div>
+          <h2 id="landing-cleaning-title">En son kim nereyi temizledi?</h2>
+          <p>Tezgâh, ocak, masa ve tuvalet gibi hazır alanlardan seçin. Evinize özel bir alanı listeye ekleyin ve her temizlikte yeniden yazmadan seçin.</p>
+        </div>
+      </section>
+
       <section className="calculation-note" id="hesaplama" aria-labelledby="calculation-title">
         <div className="calculation-note__icon"><CircleHelp aria-hidden="true" size={20} /></div>
         <div>
@@ -146,7 +154,7 @@ export default function HomePage() {
           <span className="wordmark-symbol" aria-hidden="true"><House /></span>
           <span>Ev Hesap</span>
         </Link>
-        <p>Ev arkadaşlarının ortak gider hesabı.</p>
+        <p>Ortak harcama ve temizlik kayıtları.</p>
         <Link href="/start">Başla <ArrowUpRight aria-hidden="true" size={15} /></Link>
       </footer>
     </main>

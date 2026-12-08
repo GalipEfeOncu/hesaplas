@@ -6,13 +6,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Home,
-  Settings,
   Plus,
   Trash2,
   X,
 } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import GoogleMark from "@/features/auth/google-mark";
+import HouseholdNavigation from "../_components/household-navigation";
 import ActivityFeed from "./activity-feed";
 import MemberBalances from "./member-balances";
 import { beginGoogleSignIn } from "@/features/auth/client";
@@ -565,16 +565,12 @@ function Dashboard({ household }: { household: ReturnType<typeof useHouseholdDat
     <main className="dashboard-shell dashboard-shell--with-actionbar" id="main-content" tabIndex={-1}>
       <a className="skip-link" href="#main-content">İçeriğe geç</a>
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{actionStatus}</p>
-      <header className="account-header">
-        <Link className="dashboard-wordmark" href="/" prefetch={false} aria-label="Ev Hesap ana sayfa">Ev Hesap</Link>
-        <div className="account-household">
-          <span className="account-household__name" title={data.session.householdName}>{data.session.householdName}</span>
-          <span className="account-member-count">{activeMembers.length} kişi</span>
-        </div>
-        <div className="account-tools">
-          <Link className="settings-entry" href={`/settings?household=${encodeURIComponent(data.session.householdId)}`} aria-label="Ayarlar"><Settings aria-hidden="true" size={19} /><span>Ayarlar</span></Link>
-        </div>
-      </header>
+      <HouseholdNavigation
+        current="account"
+        householdId={data.session.householdId}
+        householdName={data.session.householdName}
+        memberCount={activeMembers.length}
+      />
 
       {remote && !data.account.hasGoogleIdentity && (
         <aside className="account-upgrade" aria-label="Google hesabını bağla">

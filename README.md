@@ -1,6 +1,6 @@
 # Ev Hesap
 
-A mobile-first progressive web app for housemates to record shared expenses, see who owes whom and close out a settlement period.
+A mobile-first progressive web app for housemates to record shared expenses and cleaning, see who owes whom and close out a settlement period.
 
 **Status:** Live PWA · in active use · **Stack:** Next.js · TypeScript · Supabase Auth and PostgreSQL
 
@@ -10,6 +10,7 @@ A mobile-first progressive web app for housemates to record shared expenses, see
 
 - Creates households with invitation codes and records expenses, member shares and direct repayments.
 - Explains open balances and archives expenses and repayments together when a period is closed.
+- Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
 - Supports Google sign-in, installable PWA behavior, optional household Telegram notifications and per-account appearance preferences.
 
 ## Getting started

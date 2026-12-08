@@ -10,9 +10,9 @@ import { PreferencesProvider } from "@/features/appearance/preferences-provider"
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
 
 export const metadata: Metadata = {
-  title: "Ev Hesap — Ortak ev harcamaları",
+  title: "Ev Hesap — Ortak harcamalar ve temizlik",
   description:
-    "Ev arkadaşlarıyla ortak giderleri kaydedin, kimin kime ödeme yapacağını görün.",
+    "Ev veya yurt arkadaşlarınızla ortak giderleri ve kimin nereyi ne zaman temizlediğini takip edin.",
   icons: {
     icon: "/icon.svg",
     apple: "/apple-icon.png",

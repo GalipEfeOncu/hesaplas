@@ -1,0 +1,25 @@
+.household-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  margin-bottom: var(--appearance-gap, 1.5rem);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.household-navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding-inline: .25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.household-navigation a:hover { color: var(--text); }
+.household-navigation a[aria-current="page"] {
+  border-bottom-color: var(--accent-text);
+  color: var(--accent-text);
+}

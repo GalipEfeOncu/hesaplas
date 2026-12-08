@@ -8,15 +8,15 @@ web
 
 ## Users
 
-People who live in the same household and need to coordinate shared expenses.
+People who share a home or dorm room and need to coordinate shared expenses and cleaning.
 
 ## Product Purpose
 
-Ev Hesap lets housemates record shared expenses, see their expense history, and understand who owes whom. Success means the household can keep a clear account without doing the split calculations by hand.
+Ev Hesap lets housemates record shared expenses, understand who owes whom, and see who cleaned each area and when.
 
 ## Positioning
 
-A lightweight shared-expense tool focused on housemates. It calculates balances from open expenses and reduces them to a short transfer list.
+A shared household record for expenses and cleaning. It calculates balances from open expenses and reduces them to a short transfer list.
 
 ## Operating Context
 
@@ -25,6 +25,7 @@ A lightweight shared-expense tool focused on housemates. It calculates balances 
 - Expenses record the payer, amount, date, description, category, and participating members. Not every expense must include every housemate.
 - Users decide when to calculate and close a settlement period; settlement is not automatic or tied to month end.
 - A settlement uses only expenses and direct debt payments that have not already been settled.
+- The cleaning history records the area, cleaner, and date. Members can choose a preset, write a one-off area, or save an area for the whole household to reuse.
 
 ## Capabilities and Constraints
 
