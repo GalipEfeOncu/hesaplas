@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import BrandLink from "../_components/brand-logo";
 import SettingsLink from "@/features/appearance/settings-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -131,10 +132,7 @@ export default function StartPage() {
   return (
     <main className="onboarding-shell">
       <header className="public-header onboarding-header">
-        <Link className="public-wordmark" href="/" aria-label="Ev Hesap ana sayfa">
-          <span className="wordmark-symbol" aria-hidden="true"><Home /></span>
-          <span>Ev Hesap</span>
-        </Link>
+        <BrandLink />
         <div className="header-tools">
           <SettingsLink />
           <Link className="header-back" href="/"><ArrowLeft aria-hidden="true" size={16} /> Ana sayfa</Link>

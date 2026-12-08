@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "../_components/brand-logo";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -502,9 +503,8 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
 function AdminHeader({ email }: { email: string }) {
   return (
     <header className="admin-topbar">
-      <Link href="/dashboard" className="admin-brand">
-        <span className="admin-brand-mark"><House size={20} aria-hidden="true" /></span>
-        <span>Ev Hesap</span>
+      <Link href="/dashboard" className="admin-brand" aria-label="Hesaplaş, panoya dön">
+        <BrandLogo />
         <span className="admin-brand-divider" aria-hidden="true" />
         <span className="admin-brand-label">Yönetim</span>
       </Link>

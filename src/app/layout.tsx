@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import "@fontsource-variable/mada";
 import "./globals.css";
 import "@/features/appearance/appearance.css";
@@ -9,19 +10,22 @@ import FocusMode from "./_components/focus-mode";
 import { PreferencesProvider } from "@/features/appearance/preferences-provider";
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
 
+const brandTitle = `${BRAND_NAME} — ${BRAND_TAGLINE}`;
+const shareImage = { url: "/hesaplas-paylasim.png", width: 1200, height: 630, alt: brandTitle };
+
 export const metadata: Metadata = {
-  title: "Ev Hesap — Ortak harcamalar ve temizlik",
-  description:
-    "Ev veya yurt arkadaşlarınızla ortak giderleri ve kimin nereyi ne zaman temizlediğini takip edin.",
-  icons: {
-    icon: "/icon.svg",
-    apple: "/apple-icon.png",
-  },
+  metadataBase: new URL("https://ev-harcama-takip.vercel.app"),
+  title: { default: brandTitle, template: `%s | ${BRAND_NAME}` },
+  description: BRAND_DESCRIPTION,
+  applicationName: BRAND_NAME,
+  icons: { icon: "/icon.svg?v=hesaplas", apple: "/apple-icon.png?v=hesaplas" },
   appleWebApp: {
     capable: true,
-    title: "Ev Hesap",
+    title: BRAND_NAME,
     statusBarStyle: "default",
   },
+  openGraph: { type: "website", locale: "tr_TR", siteName: BRAND_NAME, title: brandTitle, description: BRAND_DESCRIPTION, images: [shareImage] },
+  twitter: { card: "summary_large_image", title: brandTitle, description: BRAND_DESCRIPTION, images: [shareImage] },
 };
 
 export const viewport: Viewport = {

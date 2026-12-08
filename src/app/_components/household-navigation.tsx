@@ -1,5 +1,6 @@
 import { House, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
+import BrandLink from "./brand-logo";
 import "./household-navigation.css";
 
 export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: {
@@ -13,7 +14,7 @@ export default function HouseholdNavigation({ householdId, householdName, member
   return (
     <>
       <header className="account-header">
-        <Link className="dashboard-wordmark" href="/" prefetch={false} aria-label="Ev Hesap ana sayfa">Ev Hesap</Link>
+        <BrandLink prefetch={false} />
         <div className="account-household">
           <span className="account-household__name" title={householdName}>{householdName}</span>
           <span className="account-member-count">{memberCount} kişi</span>

@@ -12,13 +12,13 @@
 ## Ev sahibi için kurulum
 
 - Telegram’da sohbetler ekranındaki yeni mesaj simgesine dokun ve **Yeni Grup** seç. Ev arkadaşını ekle, gruba tanıyacağın bir ad ver ve grup türünü **Özel** bırak. Zaten kullandığınız özel bir ev grubu varsa onu seçebilirsin.
-- Ev Hesap’ta **Ayarlar → Telegram bildirimleri** bölümünü aç. Kurulumu başlat ve Telegram bağlantısını aç. Doğru grubu seç, botu yönetici olarak eklerken **Kullanıcı davet et** iznini aç. Bu adımı Telegram grubunda yönetici ekleyebilen kişi tamamlar.
-- Botun gruba gönderdiği onay kodunu Ev Hesap’a gir. Bağlantı etkinleşince yeni kayıtların bildirimleri bu gruba gelir. Daha önceki kayıtlar için toplu mesaj gönderilmez.
-- Gruba yönetici olarak eklenen bot grup mesajlarını alabilir. Ev Hesap kurulum komutu ve grup geçişi dışındaki sohbet metinlerini işlemeden geçer. Harcama bildiriminde kaydı giren kişi, tutar, açıklama ve kategori gösterilir. Paya dahil edilen üyeler ayrıca listelenir.
+- Hesaplaş’ta **Ayarlar → Telegram bildirimleri** bölümünü aç. Kurulumu başlat ve Telegram bağlantısını aç. Doğru grubu seç, botu yönetici olarak eklerken **Kullanıcı davet et** iznini aç. Bu adımı Telegram grubunda yönetici ekleyebilen kişi tamamlar.
+- Botun gruba gönderdiği onay kodunu Hesaplaş’a gir. Bağlantı etkinleşince yeni kayıtların bildirimleri bu gruba gelir. Daha önceki kayıtlar için toplu mesaj gönderilmez.
+- Gruba yönetici olarak eklenen bot grup mesajlarını alabilir. Hesaplaş kurulum komutu ve grup geçişi dışındaki sohbet metinlerini işlemeden geçer. Harcama bildiriminde kaydı giren kişi, tutar, açıklama ve kategori gösterilir. Paya dahil edilen üyeler ayrıca listelenir.
 
 ## Üye için kullanım
 
-Google hesabınla Ev Hesap’a girip doğru evi aç. **Ayarlar → Telegram bildirimleri** altında davet oluştur. **Telegram grubuna katıl** bağlantısını açıp Telegram’da **Katıl** seç. Bağlantıyı kendin kullan. Süresi dolarsa uygulamadan yenisini alabilirsin. Gruptaysanız tekrar katılmanız gerekmez. Bildirimin altındaki düğme ilgili evin panosunu açar ve uygulamanın üyelik denetimleri geçerlidir.
+Google hesabınla Hesaplaş’a girip doğru evi aç. **Ayarlar → Telegram bildirimleri** altında davet oluştur. **Telegram grubuna katıl** bağlantısını açıp Telegram’da **Katıl** seç. Bağlantıyı kendin kullan. Süresi dolarsa uygulamadan yenisini alabilirsin. Gruptaysanız tekrar katılmanız gerekmez. Bildirimin altındaki düğme ilgili evin panosunu açar ve uygulamanın üyelik denetimleri geçerlidir.
 
 Tek bir telefonda bildirimleri sessize almak için Telegram’da grup adına dokunup bildirim ayarını değiştir. Ev sahibi uygulamada bağlantıyı kaldırarak tüm ev için gönderimi durdurabilir. Grup ve geçmiş mesajlar Telegram’da kalır. Evden ayrılan üyeleri grup yöneticisi Telegram’dan ayrıca çıkarır. Daha önce açılmış davetler en geç beş dakika içinde sona erer.
 
@@ -51,4 +51,4 @@ $job$);
 - Geçici hatadan beş saniye sonra iş yeniden gönderime hazır olur. Cron uygun işleri her dakika alır. Tekrarlanan hatalarda bekleme bir saate kadar artar. Telegram daha uzun bir bekleme isterse bu süreye uyulur. Bot izinleri düzeltildiğinde bekleyen gönderimler otomatik devam eder. Kalıcı hatalar veya art arda 12 başarısız deneme ev sahibine uyarı olarak gösterilir.
 - Hizmeti durdurmak için Cron görevini duraklat. Tek ev için uygulamadaki bağlantıyı kaldır. Bot token’ı yenilendiğinde Vercel ortamını güncelle, tekrar dağıt ve webhook betiğini yeniden çalıştır.
 - Başarılı teslimden sonra kuyruk kaydı silinir. Bağlantı kaldırılırken Telegram’a ulaşmış veya gönderimi başlamış bir mesaj grupta görünebilir.
-- Tarayıcıdaki **Start Bot** düğmesi grup seçimini açmazsa Ev Hesap’a dön. **Telegram Web ile bağla** bölümünü kullan. Botu özel grubuna ekleyip kullanıcı davet etme izni olan yönetici yap. **Komutu kopyala** düğmesiyle aldığın komutu özel grubunun sohbetine gönder. Kurulum süresi dolmuşsa yeni kurulum başlat.
+- Tarayıcıdaki **Start Bot** düğmesi grup seçimini açmazsa Hesaplaş’a dön. **Telegram Web ile bağla** bölümünü kullan. Botu özel grubuna ekleyip kullanıcı davet etme izni olan yönetici yap. **Komutu kopyala** düğmesiyle aldığın komutu özel grubunun sohbetine gönder. Kurulum süresi dolmuşsa yeni kurulum başlat.

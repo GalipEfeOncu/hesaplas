@@ -25,13 +25,13 @@ export async function POST(request: Request) {
     if (!row || (row.chat_id && row.chat_id !== chat)) return new Response(null);
     const reply = (text: string) => telegram("sendMessage", { chat_id: chat, text });
     if (message.chat.username || message.chat.active_usernames?.length) {
-      await reply("Ev Hesap için özel bir grup seç. Grubun herkese açık kullanıcı adını grup ayarlarından kaldırabilirsin.");
+      await reply("Hesaplaş için özel bir grup seç. Grubun herkese açık kullanıcı adını grup ayarlarından kaldırabilirsin.");
       return new Response(null);
     }
     const botId = Number(process.env.TELEGRAM_BOT_TOKEN?.split(":")[0]);
     const bot = await telegram<ChatMember>("getChatMember", { chat_id: chat, user_id: botId });
     if (bot.status !== "administrator" || !bot.can_invite_users) {
-      await reply("Grup ayarlarından Ev Hesap botuna yönetici ve kullanıcı davet etme izni verip kurulum bağlantısını yeniden aç.");
+      await reply("Grup ayarlarından Hesaplaş botuna yönetici ve kullanıcı davet etme izni verip kurulum bağlantısını yeniden aç.");
       return new Response(null);
     }
     if (message.sender_chat || !message.from?.id) {
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       if (error) throw error;
       if (!data) return new Response(null);
     }
-    await reply("Ev sahibi, Ev Hesap’ta Ayarlar → Telegram bildirimleri bölümünü açıp bu grubu onaylamak için şu kodu girsin: " + confirmationCode(id, chat));
+    await reply("Ev sahibi, Hesaplaş’ta Ayarlar → Telegram bildirimleri bölümünü açıp bu grubu onaylamak için şu kodu girsin: " + confirmationCode(id, chat));
     return new Response(null);
   } catch (error) {
     // Telegram retries temporary webhook failures. An inaccessible chat cannot receive a reply.

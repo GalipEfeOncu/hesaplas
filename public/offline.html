@@ -3,32 +3,33 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#EFE5D4">
-    <title>Bağlantı yok · Ev Hesap</title>
+    <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+    <title>Bağlantı yok · Hesaplaş</title>
     <style>
-      :root { color-scheme: light dark; font-family: "Mada", "Segoe UI", sans-serif; background: #EFE5D4; color: #17211B; }
+      :root { color-scheme: light dark; font-family: "Mada", "Segoe UI", sans-serif; background: #f6f5f2; color: #1a1d1b; }
       * { box-sizing: border-box; }
       body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
-      main { width: min(100%, 440px); padding: 28px 0; border-top: 2px solid currentColor; border-bottom: 1px solid #DED4C4; }
-      img { width: 52px; height: 52px; margin-bottom: 30px; }
-      h1 { max-width: 10ch; margin: 0 0 12px; font-family: "Yantramanav", "Segoe UI", sans-serif; font-size: clamp(38px, 11vw, 56px); line-height: 0.98; letter-spacing: -0.03em; }
-      p { max-width: 38ch; margin: 0 0 24px; color: #59635D; font-size: 17px; line-height: 1.5; }
-      button { min-height: 48px; padding: 0 16px; border: 1px solid #E66E45; border-radius: 10px; background: #E66E45; color: #17211B; font: inherit; font-weight: 700; cursor: pointer; }
-      button:focus-visible { outline: 3px solid #286C56; outline-offset: 3px; }
+      main { width: min(100%, 440px); padding: 28px 0; border-top: 1px solid #b5b4ad; border-bottom: 1px solid #e3e2dd; }
+      .brand { display: block; width: 176px; height: auto; margin-bottom: 30px; }
+      h1 { max-width: 12ch; margin: 0 0 12px; font-size: 2rem; line-height: 1.05; letter-spacing: -0.03em; }
+      p { max-width: 38ch; margin: 0 0 24px; color: #626a64; font-size: 1rem; line-height: 1.5; }
+      button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #e96f4c; color: #1a1d1b; font: inherit; font-weight: 700; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #1e7a4e; outline-offset: 3px; }
       @media (prefers-color-scheme: dark) {
-        :root { background: #18130F; color: #F5EFE5; }
-        main { border-bottom-color: #4A392D; }
-        p { color: #C1B19F; }
-        button { border-color: #D97850; background: #D97850; color: #24160F; }
-        button:focus-visible { outline-color: #F0B28E; }
+        :root { background: #121412; color: #f1f3f0; }
+        main { border-color: #464c47; }
+        p { color: #a8aea8; }
+        button { background: #e97a5a; color: #26130e; }
+        button:focus-visible { outline-color: #80cba0; }
       }
     </style>
   </head>
   <body>
     <main>
-      <img src="/icon-192.png" alt="">
+      <svg class="brand" viewBox="0 0 302 64" role="img" aria-label="Hesaplaş"><use href="/hesaplas-logo.svg#hesaplas-artwork"></use></svg>
       <h1>Bağlantı kurulamadı.</h1>
-      <p>Ev Hesap verileri güncel olarak göstermek için internet bağlantısı ister. Bağlantı geldiğinde yeniden deneyebilirsin.</p>
+      <p>Hesaplaş, kayıtlarını güncel göstermek için internet bağlantısına ihtiyaç duyar. Bağlantı geldiğinde yeniden deneyebilirsin.</p>
       <button type="button" onclick="location.reload()">Tekrar dene</button>
     </main>
   </body>

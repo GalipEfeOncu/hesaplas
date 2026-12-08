@@ -1,10 +1,12 @@
-# Ev Hesap
+# Hesaplaş
+
+*Ortak işler, tek yerde.*
 
 A mobile-first progressive web app for housemates to record shared expenses and cleaning, see who owes whom and close out a settlement period.
 
 **Status:** Live PWA · in active use · **Stack:** Next.js · TypeScript · Supabase Auth and PostgreSQL
 
-[Open Ev Hesap](https://ev-harcama-takip.vercel.app/) · [Quality workflow](./.github/workflows/quality.yml)
+[Open Hesaplaş](https://ev-harcama-takip.vercel.app/) · [Quality workflow](./.github/workflows/quality.yml)
 
 ## What it does
 
@@ -50,6 +52,7 @@ Shared household data relies on Supabase Auth and row-level security. Offline sh
 ## Documentation
 
 - [Product](./PRODUCT.md)
+- [Brand preview](./docs/design/hesaplas/hesaplas-onizleme.png)
 - [Testing](./docs/testing.md)
 - [Telegram setup](./docs/telegram.md)
 - [Admin access](./docs/admin-panel.md)

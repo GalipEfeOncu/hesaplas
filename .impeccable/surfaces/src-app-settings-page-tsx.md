@@ -13,7 +13,7 @@ Operate mode. The user approved a dedicated settings page, a 24-theme catalog, f
 
 **THESIS:** Give personal preferences and household administration a readable home so the ledger header can focus on the household.
 
-**OWN-WORLD:** Inherit the current Ev Hesap neutral surfaces, Mada, quiet spacing and coral default action. Curated themes change the complete semantic palette coherently. Money states retain explicit written labels and readable contrast.
+**OWN-WORLD:** Inherit the current Hesaplaş neutral surfaces, Mada, quiet spacing and coral default action. Curated themes change the complete semantic palette coherently. Money states retain explicit written labels and readable contrast.
 
 **STORY:** A housemate finds appearance, sees an illustrative ledger preview, selects a harmonious palette independently of font and density, and understands whether changes apply to the account or this device. Household invite and identity actions live in their own sections.
 

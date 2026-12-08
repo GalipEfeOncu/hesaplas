@@ -25,7 +25,7 @@ function TelegramWebSetup({ command }: { command: string }) {
     <ol>
       <li><a href="https://web.telegram.org/a/" target="_blank" rel="noreferrer">Telegram Web’i aç</a> ve özel ev grubuna gir.</li>
       <li>Grup adına dokun. <strong>{bot}</strong> hesabını gruba ekle. Grup ayarlarından botu yönetici yap ve <strong>Kullanıcı davet et</strong> iznini aç.</li>
-      <li>Aşağıdaki komutu kopyala, kendi hesabından <strong>ev grubunun sohbetine</strong> gönder. Botun gruba yazdığı onay kodunu Ev Hesap’a gir.</li>
+      <li>Aşağıdaki komutu kopyala, kendi hesabından <strong>ev grubunun sohbetine</strong> gönder. Botun gruba yazdığı onay kodunu Hesaplaş’a gir.</li>
     </ol>
     <label htmlFor="telegram-group-command">Gruba gönderilecek komut</label>
     <input ref={field} id="telegram-group-command" readOnly value={command} onFocus={event => event.target.select()} />

@@ -3,7 +3,6 @@
   padding-bottom: calc(116px + env(safe-area-inset-bottom));
 }
 .dashboard-loading, .empty-dashboard { margin-top: 14vh; }
-.dashboard-wordmark { font-size: 16px; letter-spacing: -.025em; }
 .account-header {
   min-height: 76px;
   display: grid;
@@ -200,7 +199,6 @@
 @media (max-width: 560px) {
   .dashboard-shell.dashboard-shell--with-actionbar { padding-inline: 14px; }
   .account-header { min-height: 66px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
-  .dashboard-wordmark { font-size: 15px; letter-spacing: -.03em; }
   .account-household { display: grid; gap: 0; }
   .account-household__name { max-width: 20ch; font-size: 14px; }
   .account-member-count { font-size: 13px; }

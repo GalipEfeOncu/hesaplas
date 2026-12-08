@@ -1,7 +1,5 @@
 .settings-page { max-width: 1240px; min-height: 100dvh; margin: 0 auto; padding: 0 clamp(20px, 4vw, 52px) calc(36px + env(safe-area-inset-bottom)); }
 .settings-header { min-height: 88px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--border-subtle); }
-.settings-wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 750; letter-spacing: .025em; text-decoration: none; }
-.settings-wordmark > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--surface-soft); color: var(--accent-text); }
 .settings-back-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: .875rem; font-weight: 600; text-decoration: none; }
 .settings-back-link:hover { color: var(--text); }
 .settings-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: clamp(36px, 5vw, 68px); padding-top: 44px; align-items: start; }

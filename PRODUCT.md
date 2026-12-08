@@ -12,7 +12,7 @@ People who share a home or dorm room and need to coordinate shared expenses and 
 
 ## Product Purpose
 
-Ev Hesap lets housemates record shared expenses, understand who owes whom, and see who cleaned each area and when.
+Hesaplaş lets housemates record shared expenses, understand who owes whom, and see who cleaned each area and when.
 
 ## Positioning
 
@@ -39,7 +39,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 
 ## Brand Commitments
 
-- Product name: Ev Hesap.
+- Product name: Hesaplaş.
+- Tagline: Ortak işler, tek yerde.
 - The current app is written in Turkish.
 
 ## Evidence on Hand

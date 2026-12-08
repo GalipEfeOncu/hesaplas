@@ -1,3 +1,5 @@
+import { BRAND_NAME } from "../../lib/brand";
+
 export type ThemePreset = {
   id: string;
   label: string;
@@ -54,7 +56,7 @@ function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
 }
 
 const light: Palette[] = [
-  { id: "ev-hesap-light", label: "Ev Hesap · Açık", description: "Tanıdık mercan, sıcak beyaz ve sakin yeşil.", colors: ["#f6f5f2", "#ffffff", "#f0efeb", "#1a1d1b", "#626a64", "#e96f4c", "#b54627", "#d85f3e"] },
+  { id: "ev-hesap-light", label: `${BRAND_NAME} · Açık`, description: "Tanıdık mercan, sıcak beyaz ve sakin yeşil.", colors: ["#f6f5f2", "#ffffff", "#f0efeb", "#1a1d1b", "#626a64", "#e96f4c", "#b54627", "#d85f3e"] },
   { id: "rose-dawn", label: "Gül Şafağı", description: "Gül kurusu, krem ve soluk çam tonları.", colors: ["#faf4ed", "#fffaf5", "#f2e9e1", "#403b4e", "#6c6173", "#e6a5a8", "#914763", "#d9989d"] },
   { id: "nord-day", label: "Kuzey Günü", description: "Buz mavisi yüzeyler, dingin çelik mavisi.", colors: ["#eceff4", "#f8fafc", "#e3e8f0", "#2e3440", "#526074", "#8fbcce", "#365b78", "#81aebf"] },
   { id: "gruvbox-day", label: "Sıcak Plak", description: "Parşömen üzerinde bal ve toprak renkleri.", colors: ["#fbf1c7", "#fff8de", "#f2e5bc", "#3c3836", "#665a49", "#dba84e", "#7c481c", "#cc9740"] },
@@ -69,7 +71,7 @@ const light: Palette[] = [
 ];
 
 const dark: Palette[] = [
-  { id: "ev-hesap-dark", label: "Ev Hesap · Koyu", description: "Kömür yeşili yüzeyler ve sıcak mercan.", colors: ["#121412", "#191b19", "#252825", "#f1f3f0", "#a8aea8", "#e97a5a", "#f19a82", "#d96648"] },
+  { id: "ev-hesap-dark", label: `${BRAND_NAME} · Koyu`, description: "Kömür yeşili yüzeyler ve sıcak mercan.", colors: ["#121412", "#191b19", "#252825", "#f1f3f0", "#a8aea8", "#e97a5a", "#f19a82", "#d96648"] },
   { id: "rose-night", label: "Gül Gecesi", description: "Gece moru, toz pembe ve soluk altın.", colors: ["#191724", "#1f1d2e", "#26233a", "#e0def4", "#aba6c1", "#ebbcba", "#ebbcba", "#dbabaa"] },
   { id: "nord-night", label: "Kuzey Gecesi", description: "Derin kutup mavisi ve buzlu mavi vurgular.", colors: ["#242b36", "#2e3440", "#353e4c", "#eceff4", "#b8c3d3", "#88c0d0", "#a2d2df", "#79afbf"] },
   { id: "gruvbox-night", label: "Gece Plağı", description: "Koyu toprak yüzeylerde yumuşak kehribar.", colors: ["#211f1d", "#282623", "#32302c", "#f2e5bc", "#c2b393", "#e2b75c", "#e2b75c", "#d2a84e"] },
@@ -89,7 +91,7 @@ export const THEMES: ThemePreset[] = [
   ...dark.map((palette) => preset("dark", palette)),
 ];
 
-// Preserve the established Ev Hesap colors, with only the light supporting text
+// Preserve the established brand colors, with only the light supporting text
 // darkened slightly to remain readable on the ledger's off-white surface.
 Object.assign(THEMES[0].tokens, {
   "--on-accent": "#1a1d1b",

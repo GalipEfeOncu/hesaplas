@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="hesaplas-icon-title">
+  <title id="hesaplas-icon-title">Hesaplaş ikonu</title>
+  <rect width="64" height="64" rx="16" fill="#e96f4c"/>
+  <path d="M19 45V24a5 5 0 0 1 5-5h7M45 19v21a5 5 0 0 1-5 5h-7M19 32h26" fill="none" stroke="#241a16" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

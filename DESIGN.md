@@ -1,5 +1,5 @@
 ---
-name: Ev Hesap
+name: Hesaplaş
 description: A clear shared household ledger with personal appearance preferences.
 colors:
   primary: "#e96f4c"
@@ -100,13 +100,13 @@ components:
     padding: "6px 12px"
 ---
 
-# Design System: Ev Hesap
+# Design System: Hesaplaş
 
 ## Overview
 
 **Creative North Star: "Sade Ortak Ev Defteri"**
 
-Ev Hesap should feel like a clear, shared household record: welcoming, dependable, and easy to scan while several people coordinate everyday expenses. Use familiar household language and precise money labels. Keep ledger clarity in aligned amounts, explicit alacaklı/borçlu states, and traceable expense details.
+Hesaplaş should feel like a clear, shared household record: welcoming, dependable, and easy to scan while several people coordinate everyday expenses. Use familiar household language and precise money labels. Keep ledger clarity in aligned amounts, explicit alacaklı/borçlu states, and traceable expense details.
 
 The incumbent neutral surfaces and coral default action remain the starting point. Personal appearance is an approved extension of that direction: curated palettes and independent reading preferences preserve the same semantic hierarchy and household flows. Build hierarchy with three quiet layers: room/page, working surface, and focal ledger. Avoid industrial panel motifs, rails, dense borders, decorative gradients, glass, fake testimonials, and unsupported claims.
 
@@ -121,7 +121,7 @@ The rebuild rationale remains in [the UI/UX rebuild specification](./docs/design
 
 ## Colors
 
-The frontmatter records the current Ev Hesap default light and dark palettes. `THEMES` in `src/features/appearance/appearance-catalog.ts` is normative for all 24 complete semantic presets: 12 light and 12 dark. Each preset supplies page, surface, ledger, text, accent, positive, negative, warning, borders, focus, scrim, and shadow tokens together. Do not transplant an accent onto an unrelated surface palette.
+The frontmatter records the current Hesaplaş default light and dark palettes. `THEMES` in `src/features/appearance/appearance-catalog.ts` is normative for all 24 complete semantic presets: 12 light and 12 dark. Each preset supplies page, surface, ledger, text, accent, positive, negative, warning, borders, focus, scrim, and shadow tokens together. Do not transplant an accent onto an unrelated surface palette.
 
 ### Primary
 
@@ -193,6 +193,10 @@ Use gently rounded controls (10px), working surfaces (18px), and sheets (24px). 
 
 Primary actions use the selected accent and on-accent pair; hover uses accent-hover. Secondary actions use working surfaces, subtle borders, and soft hover fill. Fields use raised-control surfaces and strong borders. Keep semantic labels, announced save/error status, and visible keyboard focus. Keyboard focus uses the selected focus token; pointer interaction must not leave a persistent focus ring. Destructive confirmation remains an accessible `alertdialog`; dialogs contain keyboard focus and restore it when closed.
 
+### Brand mark
+
+The Hesaplaş logo pairs the coral H tile with Mada lettering. Shared page headers use the full wordmark with the selected theme's foreground color. The fixed coral tile also serves as the browser and install icon. The maskable and Apple assets extend its background to the full square so platform cropping preserves the H. The link preview pairs the wordmark with “Ortak işler, tek yerde.” [Source artwork](./docs/design/hesaplas/hesaplas-logo.svg) · [Application artwork](./public/hesaplas-logo.svg) · [Link preview](./public/hesaplas-paylasim.png)
+
 ### Ledger and expense forms
 
 Member balances remain vertically stacked with written alacaklı/borçlu states and comparable amounts. Activity is one filterable feed with traceable payer and participant context. Keep equal split as the default; progressively disclose custom shares, show their derived total, and retain entered values when switching modes. Preserve local-storage prototype behavior, Supabase access, expense CRUD, direct payments, and user-controlled settlement.
@@ -201,7 +205,7 @@ Member balances remain vertically stacked with written alacaklı/borçlu states 
 
 Dashboard and settlement headers link directly to `/settings`, retaining household context. On narrow screens the header entry uses an accessible gear icon. Appearance belongs to the dedicated settings page rather than a three-choice secondary account menu. Settings sections are Görünüm, Arayüz, Ev ve üyeler, and Hesap.
 
-Theme controls offer name search, all/light/dark/favorite filters, a favorite action per tile, a selected checkmark, and a live illustrative ledger preview. In addition to the 24 fixed presets, “Cihaz temasını izle” follows the OS between the two default Ev Hesap palettes. Defaults are system theme, Mada, standard font size, standard density, reduced-motion override off, and no favorites. Selection applies live; undo and reset act on the current scope.
+Theme controls offer name search, all/light/dark/favorite filters, a favorite action per tile, a selected checkmark, and a live illustrative ledger preview. In addition to the 24 fixed presets, “Cihaz temasını izle” follows the OS between the two default Hesaplaş palettes. Defaults are system theme, Mada, standard font size, standard density, reduced-motion override off, and no favorites. Selection applies live; undo and reset act on the current scope.
 
 Theme, font stack, reading size, density, reduced motion, and favorites belong to one appearance preference record. Account scope is implemented through Supabase `user_preferences`, with a per-user local cache and queued writes; a device override applies a separate local record without changing the account appearance. Returning to account scope removes that override and applies the account values. Guests retain preferences in the browser. Account changes isolate caches by user; returning to the same account restores its device override and pending local choices. Apply cached appearance before first paint and expose loading, saving, saved/local, and error states with retry. The additive migration was applied to the production Supabase project on 2026-10-23; live OAuth and real account synchronization remain unverified.
 

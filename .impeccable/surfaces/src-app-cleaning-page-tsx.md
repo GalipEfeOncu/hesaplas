@@ -15,7 +15,7 @@ Ev veya yurt arkadaşları için ortak temizlik geçmişi. Pano, Ev hesabı ve T
 
 **THESIS**  Ev arkadaşları neyin, kim tarafından, hangi tarihte temizlendiğini tek bakışta görür.
 
-**OWN-WORLD**  Mevcut Ev Hesap tipografisi, tema renkleri, yüzeyler ve form kontrolleri kullanılır.
+**OWN-WORLD**  Mevcut Hesaplaş tipografisi, tema renkleri, yüzeyler ve form kontrolleri kullanılır.
 
 **STORY**  Alanı listeden seç veya adını yaz. Yazılan alan tek seferlik kullanılabilir veya evin ortak listesine eklenebilir. Temizleyen kişi varsayılan olarak oturumdaki üyedir. Tarih bugünden başlar ve değiştirilebilir.
 

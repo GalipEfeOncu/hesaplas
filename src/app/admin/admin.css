@@ -22,21 +22,7 @@
 .admin-brand {
   min-height: 44px;
   gap: 10px;
-  color: var(--text);
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: -.025em;
   text-decoration: none;
-}
-
-.admin-brand-mark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--surface-soft);
-  color: var(--accent-text);
 }
 
 .admin-brand-divider { width: 1px; height: 20px; margin: 0 2px; background: var(--border-strong); }
@@ -190,8 +176,7 @@
 @media (max-width: 600px) {
   .admin-shell { padding: 0 15px 25px; }
   .admin-topbar { min-height: 64px; gap: 10px; }
-  .admin-brand { gap: 7px; font-size: 15px; }
-  .admin-brand-mark { width: 31px; height: 31px; }
+  .admin-brand { gap: 7px; }
   .admin-brand-label { font-size: 13px; }
   .admin-header-actions { gap: 8px; }
   .admin-identity { display: none; }

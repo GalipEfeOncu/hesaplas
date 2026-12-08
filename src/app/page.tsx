@@ -11,6 +11,8 @@ import {
 import Link from "next/link";
 import SettingsLink from "@/features/appearance/settings-link";
 import RestoreAccount from "@/features/auth/restore-account";
+import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import BrandLink from "./_components/brand-logo";
 
 const sampleMembers = [
   { name: "Ece", amount: "+₺1.100", state: "alacaklı" },
@@ -42,10 +44,7 @@ export default function HomePage() {
       <RestoreAccount />
       <a className="skip-link" href="#main-content">İçeriğe geç</a>
       <header className="public-header">
-        <Link className="public-wordmark" href="/" aria-label="Ev Hesap ana sayfa">
-          <span className="wordmark-symbol" aria-hidden="true"><House /></span>
-          <span>Ev Hesap</span>
-        </Link>
+        <BrandLink />
         <nav className="public-nav" aria-label="Sayfa bölümleri">
           <a href="#nasil-calisir">Nasıl çalışır?</a>
           <a href="#temizlik">Temizlik</a>
@@ -61,11 +60,8 @@ export default function HomePage() {
 
       <section className="landing-hero" id="main-content" aria-labelledby="landing-title">
         <div className="landing-copy">
-          <h1 id="landing-title">Ortak harcamalar <span>ve temizlik.</span></h1>
-          <p>
-            Evde veya yurtta giderleri paylaşın, açık bakiyeleri görün ve kimin nereyi
-            ne zaman temizlediğini birlikte kaydedin.
-          </p>
+          <h1 id="landing-title">{BRAND_TAGLINE}</h1>
+          <p>{BRAND_DESCRIPTION}</p>
           <div className="landing-actions">
             <Link className="primary-action landing-primary" href="/start?mode=create">
               <House aria-hidden="true" size={18} /> Ev oluştur <ArrowRight aria-hidden="true" size={18} />
@@ -144,17 +140,13 @@ export default function HomePage() {
         <div className="calculation-note__icon"><CircleHelp aria-hidden="true" size={20} /></div>
         <div>
           <h2 id="calculation-title">Kapanış kararı ev arkadaşlarında.</h2>
-          <p>Ev Hesap açık harcamalardan ödeme listesini çıkarır. Dönemi ne zaman kapatacağınıza siz karar verirsiniz; uygulama para transferi yapmaz.</p>
+          <p>{BRAND_NAME} açık harcamalardan ödeme listesini çıkarır. Dönemi ne zaman kapatacağınıza siz karar verirsiniz; uygulama para transferi yapmaz.</p>
         </div>
         <ClipboardList aria-hidden="true" className="calculation-note__mark" size={28} />
       </section>
 
       <footer className="public-footer">
-        <Link className="public-wordmark" href="#top">
-          <span className="wordmark-symbol" aria-hidden="true"><House /></span>
-          <span>Ev Hesap</span>
-        </Link>
-        <p>Ortak harcama ve temizlik kayıtları.</p>
+        <BrandLink href="#top" label={`${BRAND_NAME}, sayfa başına dön`} />
         <Link href="/start">Başla <ArrowUpRight aria-hidden="true" size={15} /></Link>
       </footer>
     </main>

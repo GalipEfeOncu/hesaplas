@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLink from "../_components/brand-logo";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Home, LockKeyhole, Settings } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -96,7 +97,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   return (
     <main className="settle-shell dashboard-shell">
       <header className="account-header">
-        <Link className="dashboard-wordmark" href="/" prefetch={false} aria-label="Ev Hesap ana sayfa">Ev Hesap</Link>
+        <BrandLink prefetch={false} />
         <div className="account-household">
           <span className="account-household__name" title={data.session.householdName}>{data.session.householdName}</span>
           <span className="account-member-count">{data.members.filter((member) => member.active).length} kişi</span>

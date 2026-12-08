@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLink from "../_components/brand-logo";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, Copy, History, Home, LayoutList, LogOut, Monitor, Palette, RefreshCw, RotateCcw, Search, SlidersHorizontal, Star, UserRound, Users, X } from "lucide-react";
@@ -181,14 +182,14 @@ function Settings({ section, requestedId, household }: {
   return (
     <main className={`settings-page${section ? " settings-page--detail" : ""}`} id="main-content">
       <header className="settings-header">
-        <Link className="settings-wordmark" href={dashboardHref} aria-label="Ev Hesap, panoya dön"><span><Home size={20} aria-hidden="true" /></span>EV HESAP</Link>
+        <BrandLink href={dashboardHref} label="Hesaplaş, panoya dön" />
         <Link className="settings-back-link" href={dashboardHref}><ArrowLeft size={17} aria-hidden="true" />Panoya dön</Link>
       </header>
 
       <div className="settings-layout">
         <aside className="settings-sidebar" aria-label="Ayarlar bölümleri">
           <h1>Ayarlar</h1>
-          <p>Kendine göre bir Ev Hesap.</p>
+          <p>Hesaplaş’ı kendine göre ayarla.</p>
           <nav>
             {SECTIONS.map(({ id, label, description, icon: Icon }) => (
               <button key={id} type="button" className={`settings-nav-item${activeSection === id ? " is-active" : ""}`} aria-current={activeSection === id ? "page" : undefined} onClick={() => navigateSection(id)}>
@@ -225,7 +226,7 @@ function Settings({ section, requestedId, household }: {
 
             <section className="settings-block" aria-labelledby="themes-heading">
               <div className="settings-block-heading"><div><h3 id="themes-heading">Temalar</h3><p>Birbirine yakışan renkler, okumaya uygun kontrast.</p></div><span className="settings-count">{THEMES.length} palet</span></div>
-              <button className="settings-system-theme" type="button" aria-pressed={preferences.themeId === "system"} onClick={() => { updatePreferences({ themeId: "system" }); setNotice("Açık ve koyu görünüm cihazınla birlikte değişecek."); }}><Monitor size={17} aria-hidden="true" /><span><strong>Cihaz temasını izle</strong><small>Açık ve koyu Ev Hesap temaları arasında otomatik geçiş.</small></span>{preferences.themeId === "system" && <Check size={17} aria-hidden="true" />}</button>
+              <button className="settings-system-theme" type="button" aria-pressed={preferences.themeId === "system"} onClick={() => { updatePreferences({ themeId: "system" }); setNotice("Açık ve koyu görünüm cihazınla birlikte değişecek."); }}><Monitor size={17} aria-hidden="true" /><span><strong>Cihaz temasını izle</strong><small>Açık ve koyu Hesaplaş temaları arasında otomatik geçiş.</small></span>{preferences.themeId === "system" && <Check size={17} aria-hidden="true" />}</button>
               <label className="settings-search"><Search size={18} aria-hidden="true" /><span className="visually-hidden">Tema ara</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bir tema ara…" /></label>
               <div className="settings-theme-tools"><div className="settings-filter-group" role="group" aria-label="Temaları filtrele">{([{ id: "all", label: "Tümü" }, { id: "light", label: "Açık" }, { id: "dark", label: "Koyu" }, { id: "favorites", label: "Favoriler" }] as const).map((item) => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.id === "favorites" && <Star size={14} aria-hidden="true" />}{item.label}</button>)}</div><span className="settings-result-count" role="status">{filteredThemes.length} tema</span></div>
               <div className="settings-theme-grid" role="group" aria-label="Tema seçimi">

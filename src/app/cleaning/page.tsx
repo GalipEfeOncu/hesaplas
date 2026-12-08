@@ -4,7 +4,7 @@ import CleaningClient from "./cleaning-client";
 import "../dashboard/dashboard.css";
 import "./cleaning.css";
 
-export const metadata: Metadata = { title: "Temizlik | Ev Hesap" };
+export const metadata: Metadata = { title: "Temizlik" };
 
 export default function CleaningPage() {
   return (

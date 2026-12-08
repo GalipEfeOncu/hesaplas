@@ -40,7 +40,7 @@ html[data-density] :is(input:not([type="checkbox"]):not([type="radio"]), select,
 
 /* The incumbent views use fixed px type. Rem values let all preference sizes
    propagate while preserving the current hierarchy and minimum touch targets. */
-html[data-font-size] :is(.dashboard-wordmark, .account-household__name, .member-balance-copy > strong, .activity-amount, .transfer-row > b, .share-input-wrap input) { font-size: 1rem; }
+html[data-font-size] :is(.account-household__name, .member-balance-copy > strong, .activity-amount, .transfer-row > b, .share-input-wrap input) { font-size: 1rem; }
 html[data-font-size] :is(.account-member-count, .account-period, .account-total > span, .account-net > span, .member-balances-section > header > span, .activity-count, .activity-heading p, .activity-meta, .activity-actions button, .activity-shares summary, .debt-payment-hint, .debt-payment-empty, .modal-header p, .derived-total span, .share-total span, .share-amount-hint, .settle-rule, .transfer-card-head p, .transfer-count, .settle-card-foot > p, .history-heading > span, .settlement-history-row b, .settlement-history-row strong) { font-size: .875rem; }
 html[data-font-size] :is(.account-total small, .member-balance-copy .member-you, .participant-option small, .share-amount-row small, .transfer-person small) { font-size: .8125rem; }
 html[data-font-size] :is(.member-balance-copy > span, .activity-kind, .activity-status) { font-size: .875rem; }
@@ -64,7 +64,6 @@ html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, 
   html[data-density="standard"] { --appearance-panel-padding: 1.0625rem; }
   html[data-density="comfortable"] { --appearance-panel-padding: 1.25rem; }
   html[data-density="compact"] { --appearance-panel-padding: .875rem; }
-  html[data-font-size] .dashboard-wordmark { font-size: .9375rem; }
   html[data-font-size] .account-household__name { font-size: .875rem; }
   html[data-font-size] .account-member-count { font-size: .8125rem; }
   html[data-font-size] .account-heading h1 { font-size: 1.3125rem; }

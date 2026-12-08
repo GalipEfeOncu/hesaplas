@@ -4,7 +4,7 @@ import AdminPanel from "./panel";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "Yönetim — Ev Hesap",
+  title: "Yönetim",
   robots: { index: false, follow: false },
 };
 
