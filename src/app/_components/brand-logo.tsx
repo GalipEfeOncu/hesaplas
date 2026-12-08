@@ -4,7 +4,7 @@ import { BRAND_NAME } from "@/lib/brand";
 export function BrandLogo() {
   return (
     <svg className="brand-logo" viewBox="0 0 302 64" aria-hidden="true" focusable="false">
-      <use href="/hesaplas-logo.svg#hesaplas-artwork" />
+      <use href="/hesaplas-wordmark.svg#hesaplas-artwork" />
     </svg>
   );
 }

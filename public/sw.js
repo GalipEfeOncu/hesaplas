@@ -1,5 +1,5 @@
-const CACHE_NAME = "hesaplas-shell-v1";
-const SHELL_ASSETS = ["/hesaplas-logo.svg", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/apple-icon.png"];
+const CACHE_NAME = "hesaplas-shell-v2";
+const SHELL_ASSETS = ["/hesaplas-wordmark.svg", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/apple-icon.png"];
 const APP_SHELL = ["/offline.html", ...SHELL_ASSETS];
 
 self.addEventListener("install", (event) => {

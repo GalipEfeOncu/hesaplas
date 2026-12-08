@@ -113,7 +113,7 @@ Canlı OAuth adres uyumsuzluğu artık tahmin değildir. Bunun kullanıcının v
 ## Kaynaklar
 
 - [Üretim dağıtımı](https://vercel.com/galipefeoncu-8204/ev-harcama-takip/7GDPRccDq7ujF4W1wG6hoLs5rTNT)
-- [Quality CI](https://github.com/GalipEfeOncu/ev-harcama-takip/actions/runs/36899550855)
+- [Quality CI](https://github.com/GalipEfeOncu/hesaplas/actions/runs/36899550855)
 - [Supabase oturum ömrü ve refresh token kuralları](https://supabase.com/docs/guides/auth/sessions)
 - [Supabase SSR, stale refresh token ve logout kapsamı](https://supabase.com/docs/guides/auth/server-side/advanced-guide)
 - [MDN localStorage: origin, kalıcılık, gizli mod ve engellenme](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)

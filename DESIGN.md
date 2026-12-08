@@ -195,7 +195,7 @@ Primary actions use the selected accent and on-accent pair; hover uses accent-ho
 
 ### Brand mark
 
-The Hesaplaş logo pairs the coral H tile with Mada lettering. Shared page headers use the full wordmark with the selected theme's foreground color. The fixed coral tile also serves as the browser and install icon. The maskable and Apple assets extend its background to the full square so platform cropping preserves the H. The link preview pairs the wordmark with “Ortak işler, tek yerde.” [Source artwork](./docs/design/hesaplas/hesaplas-logo.svg) · [Application artwork](./public/hesaplas-logo.svg) · [Link preview](./public/hesaplas-paylasim.png)
+The Hesaplaş logo pairs the H tile with Mada lettering. In shared headers the tile uses the active theme's accent, the H uses its on-accent color, and the wordmark uses its foreground. The browser icon, app icons and link preview use the default coral palette. The maskable and Apple assets extend the background to the full square so platform cropping preserves the H. The link preview pairs the wordmark with “Ortak işler, tek yerde.” [Source artwork](./docs/design/hesaplas/hesaplas-logo.svg) · [Application artwork](./public/hesaplas-wordmark.svg) · [Link preview](./public/hesaplas-paylasim.png)
 
 ### Ledger and expense forms
 
