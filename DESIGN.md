@@ -18,7 +18,7 @@ colors:
   focus: "#1e7a4e"
   border-subtle: "#e3e2dd"
   border-strong: "#b5b4ad"
-  control-border: "#626a64"
+  control-border: "#848a84"
   dark-primary: "#e97a5a"
   dark-primary-hover: "#d96648"
   dark-accent-text: "#f19a82"
@@ -35,7 +35,7 @@ colors:
   dark-focus: "#80cba0"
   dark-border-subtle: "#2c302c"
   dark-border-strong: "#464c47"
-  dark-control-border: "#a8aea8"
+  dark-control-border: "#6e736e"
 typography:
   display:
     fontFamily: '"Mada Variable", "Mada", sans-serif'
@@ -195,7 +195,7 @@ Use gently rounded controls (10px), working surfaces (18px), and sheets (24px). 
 
 ### Buttons and fields
 
-Primary actions use the selected accent and on-accent pair, with accent-hover on hover. Secondary actions use working surfaces and soft hover fill. Meaningful field boundaries and switch states use the dedicated control border with at least 3:1 contrast. Decorative dividers use the subtle border. Keep semantic labels, visible save/error status announced to assistive technology, and native `:focus-visible` styling. Destructive confirmations begin on a safe control. Keep actions reachable in short viewports and restore focus to the trigger or result.
+Primary actions use the selected accent and on-accent pair, with accent-hover on hover. Secondary actions use working surfaces and soft hover fill. Text entry boundaries and switch states use the dedicated control border near 3:1 contrast. Select and date fields use a quiet edge and a visible native indicator. Show selected segments with a tonal fill and a checkmark. Decorative dividers use the subtle border. Keep semantic labels, visible save/error status announced to assistive technology, and native `:focus-visible` styling. Destructive confirmations begin on a safe control. Keep actions reachable in short viewports and restore focus to the trigger or result.
 
 ### Brand mark
 

@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calculator,
+  Check,
   Home,
   Plus,
   Trash2,
@@ -752,8 +753,8 @@ function Dashboard({ household, paymentIntent }: { household: ReturnType<typeof 
                 <fieldset className="share-mode-fieldset">
                   <legend>Paylaşım şekli</legend>
                   <div className="share-mode-switch" role="group" aria-label="Harcama paylaşım şekli">
-                    <button aria-pressed={splitMode === "equal"} className={splitMode === "equal" ? "is-selected" : ""} onClick={() => changeSplitMode("equal")} type="button">Eşit paylaş</button>
-                    <button aria-pressed={splitMode === "custom"} className={splitMode === "custom" ? "is-selected" : ""} onClick={() => changeSplitMode("custom")} type="button">Kişi başı tutar</button>
+                    <button aria-pressed={splitMode === "equal"} onClick={() => changeSplitMode("equal")} type="button">{splitMode === "equal" && <Check className="segment-check" size={14} aria-hidden="true" />}Eşit paylaş</button>
+                    <button aria-pressed={splitMode === "custom"} onClick={() => changeSplitMode("custom")} type="button">{splitMode === "custom" && <Check className="segment-check" size={14} aria-hidden="true" />}Kişi başı tutar</button>
                   </div>
                 </fieldset>
                 {splitMode === "custom" && (

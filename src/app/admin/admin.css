@@ -68,7 +68,7 @@
 .admin-tabs button[aria-pressed="true"] { background: var(--surface-soft); color: var(--text); }
 .admin-tabs button span { min-width: 22px; height: 22px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 99px; background: var(--surface); color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-.admin-search { width: min(100%, 320px); min-height: 44px; padding: 0 4px 0 10px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface-raised); color: var(--text-muted); }
+.admin-search { width: min(100%, 320px); min-height: 44px; padding: 0 4px 0 10px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--control-fill); color: var(--text-muted); }
 .admin-search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 18%, transparent); }
 .admin-search input { width: 100%; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; }
 .admin-search input::placeholder { color: var(--text-muted); opacity: 1; }
@@ -114,7 +114,7 @@
 .admin-preview-empty { margin: 10px 0 0; }
 
 .admin-inline-edit { width: 100%; display: flex; align-items: center; gap: 4px; }
-.admin-inline-edit input { width: 100%; min-width: 0; min-height: 44px; padding: 0 9px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface-raised); }
+.admin-inline-edit input { width: 100%; min-width: 0; min-height: 44px; padding: 0 9px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--control-fill); }
 .admin-icon-action { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--surface-soft); color: var(--text); }
 .admin-icon-action:hover { color: var(--positive); }
 .admin-icon-action:disabled { opacity: .5; }
@@ -152,7 +152,7 @@
 .admin-delete-dialog > p { margin-bottom: 14px; overflow-wrap: anywhere; color: var(--text-muted); font-size: 14px; }
 .admin-delete-dialog > p strong { color: var(--text); }
 .admin-delete-dialog > label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 650; }
-.admin-delete-dialog > input { width: 100%; min-height: 46px; padding: 0 11px; scroll-margin-block: 8px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface-raised); }
+.admin-delete-dialog > input { width: 100%; min-height: 46px; padding: 0 11px; scroll-margin-block: 8px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--control-fill); }
 .admin-confirm-target { margin: 0 0 8px !important; overflow-wrap: anywhere; color: var(--text) !important; font-size: 13px !important; }
 .admin-dialog-error { margin: 9px 0 0; color: var(--negative); font-size: 13px; }
 .admin-dialog-actions { margin-top: 17px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 8px; }

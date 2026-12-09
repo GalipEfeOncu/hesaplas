@@ -41,6 +41,7 @@ describe("appearance catalog", () => {
           expect(contrast(t[indicator], t[surface]), `${theme.id}: ${indicator} on ${surface}`).toBeGreaterThanOrEqual(3);
         }
       }
+      expect(contrast(t["--control-border"], t["--surface-soft"]), theme.id).toBeLessThan(3.4);
       readable("--ledger-text", "--ledger-surface");
       readable("--ledger-muted", "--ledger-surface");
       readable("--on-accent", "--accent");

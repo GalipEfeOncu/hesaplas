@@ -16,6 +16,15 @@ type Palette = {
   colors: [string, string, string, string, string, string, string, string];
 };
 
+function blendHex(foreground: string, background: string, weight: number) {
+  const channels = [1, 3, 5].map((offset) => {
+    const from = parseInt(foreground.slice(offset, offset + 2), 16);
+    const to = parseInt(background.slice(offset, offset + 2), 16);
+    return Math.round(from * weight + to * (1 - weight)).toString(16).padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
 function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
   const [bg, surface, soft, text, muted, accent, accentText, hover] = palette.colors;
   const dark = mode === "dark";
@@ -42,7 +51,7 @@ function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
       "--warning-surface": dark ? "#302a21" : "#f7efd9",
       "--border-subtle": dark ? `color-mix(in srgb, ${text} 12%, ${surface})` : `color-mix(in srgb, ${text} 13%, ${surface})`,
       "--border-strong": `color-mix(in srgb, ${text} 34%, ${surface})`,
-      "--control-border": muted,
+      "--control-border": blendHex(muted, soft, dark ? .56 : .76),
       "--focus": accentText,
       "--danger-surface": dark ? "#35201f" : "#fdecec",
       "--success-surface": dark ? "#183124" : "#e8f4ec",

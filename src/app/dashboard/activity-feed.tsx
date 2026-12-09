@@ -127,11 +127,11 @@ export default function ActivityFeed({
         ] as const).map(([value, label]) => (
           <button
             aria-pressed={filter === value}
-            className={filter === value ? "is-selected" : ""}
             key={value}
             onClick={() => selectFilter(value)}
             type="button"
           >
+            {filter === value && <Check className="segment-check" size={14} aria-hidden="true" />}
             {label}
           </button>
         ))}
