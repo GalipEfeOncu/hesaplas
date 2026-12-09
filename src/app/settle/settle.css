@@ -1,83 +1,172 @@
-.dashboard-shell.settle-shell { padding-bottom: 50px; }
-.settle-header-tools { justify-self: end; }
-.settle-header-tools .settle-theme-menu { display: none; position: relative; }
-.settle-theme-menu > summary { width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--surface); cursor: pointer; list-style: none; }
-.settle-theme-menu > summary:hover { background: var(--surface-soft); }
-.settle-theme-menu > summary::-webkit-details-marker { display: none; }
-.settle-theme-menu .account-menu-popover { position: absolute; z-index: 30; top: calc(100% + 9px); right: 0; width: min(250px, calc(100vw - 28px)); padding: 7px; border-radius: 16px; background: var(--surface-raised); box-shadow: var(--shadow-sheet); }
-.settle-theme-menu .account-menu-theme { padding: 9px 10px 10px; display: grid; gap: 6px; }
-.settle-theme-menu .account-menu-theme > span { color: var(--text-muted); font-size: 13px; font-weight: 650; }
-.settle-theme-menu .theme-control { width: 100%; }
-.settle-theme-menu .theme-control > summary { border: 0; background: var(--surface-soft); }
-.settle-main { max-width: 1080px; margin: 30px auto 0; }
-.settle-heading { margin-bottom: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
-.settle-heading h1 { margin-bottom: 7px; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.04em; line-height: 1.1; }
-.settle-heading > div > p { max-width: 58ch; margin: 0; color: var(--text-muted); }
-.settle-rule { max-width: 300px; margin: 0 0 2px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 9px; border-radius: 12px; background: var(--surface-soft); color: var(--text-muted); font-size: 14px; }
-.settle-rule svg { margin-top: 2px; }
-.transfer-card { padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-surface); background: var(--surface); }
-.transfer-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
-.transfer-card-head h2 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
-.transfer-card-head p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
-.transfer-count { padding: 6px 10px; border-radius: 99px; background: var(--surface-soft); color: var(--text-muted); font-size: 14px; white-space: nowrap; }
-.transfer-list { margin-top: 18px; display: grid; gap: 8px; }
-.transfer-row { min-height: 74px; padding: 11px 14px; display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 12px; background: var(--surface-soft); }
-.transfer-person { min-width: 0; display: flex; flex-direction: column; }
-.transfer-person span { overflow-wrap: anywhere; font-weight: 700; }
-.transfer-person small { color: var(--text-muted); font-size: 13px; }
-.transfer-person--receiver { text-align: left; }
-.transfer-arrow { display: grid; place-items: center; color: var(--text-muted); }
-.transfer-row > b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.settle-card-foot { margin-top: 19px; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.settle-card-foot > p { max-width: 56ch; margin: 0; color: var(--text-muted); font-size: 14px; }
-.settle-card-foot > .primary-action { flex: 0 0 auto; }
-.settle-confirm { flex: 0 1 530px; padding: 15px; border-radius: 13px; background: var(--warning-surface, var(--surface-soft)); }
-.settle-confirm > p { margin: 0 0 11px; font-weight: 650; }
-.settle-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.settle-empty { min-height: 220px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }
-.settle-empty > svg { margin-bottom: 12px; color: var(--positive); }
-.settle-empty h3 { margin: 0 0 5px; color: var(--text); font-size: 20px; }
-.settle-empty p { max-width: 45ch; margin: 0 0 10px; }
-.settle-success { max-width: 620px; margin: 32px auto; padding: clamp(24px, 5vw, 42px); border-radius: var(--radius-surface); background: var(--surface); text-align: center; }
-.settle-success h2 { margin: 0 0 8px; font-size: 26px; }
-.settle-success > p { max-width: 47ch; margin: 0 auto 12px; color: var(--text-muted); }
-.settle-success > .success-icon { margin-inline: auto; }
-.settle-success > .primary-action { margin-top: 7px; }
-.settlement-history { margin-top: 28px; padding: 21px 23px; border-radius: var(--radius-surface); background: var(--surface); }
-.history-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.history-heading h2 { margin: 0; font-size: 20px; }
-.history-heading > span { color: var(--text-muted); font-size: 14px; }
-.history-empty { margin: 11px 0 0; color: var(--text-muted); }
-.settlement-history-row { min-height: 58px; padding: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 15px; }
-.settlement-history-row + .settlement-history-row { border-top: 1px solid color-mix(in srgb, var(--border-subtle), transparent 35%); }
-.settlement-history-row > span { display: flex; align-items: center; gap: 7px; }
-.settlement-history-row > span svg { color: var(--positive); }
-.settlement-history-row b { color: var(--text-muted); font-size: 14px; font-weight: 500; }
-.settlement-history-row strong { font-size: 14px; }
-@media (max-width: 760px) {
-  .settle-heading { align-items: stretch; flex-direction: column; gap: 14px; }
-  .settle-rule { max-width: none; }
-  .settle-card-foot { align-items: stretch; flex-direction: column; gap: 13px; }
-  .settle-card-foot > .primary-action { width: 100%; }
+.dashboard-shell.settle-shell { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+
+.settle-shell .account-upgrade {
+  margin: 1rem auto;
+  max-width: 1080px;
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border-radius: var(--radius-surface);
+  background: var(--surface-soft);
 }
+.settle-shell .account-upgrade p { margin: 0; color: var(--text-muted); }
+
+.settle-main { max-width: 1080px; margin: clamp(1.25rem, 3vw, 2.5rem) auto 0; }
+.settle-heading { margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+.settle-heading h1 {
+  margin: 0 0 .375rem;
+  font-size: clamp(1.875rem, 4vw, 2.625rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+.settle-heading p, .transfer-card-head p { max-width: 66ch; margin: 0; color: var(--text-muted); }
+
+.transfer-card, .settlement-history, .settle-success {
+  padding: var(--appearance-panel-padding, clamp(1rem, 3vw, 1.75rem));
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+.transfer-card-head h2, .settlement-history h2, .settle-success h2 {
+  margin: 0 0 .25rem;
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+.settle-totals {
+  margin: 1.25rem 0 .5rem;
+  padding: .875rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--ledger-surface);
+  color: var(--ledger-text);
+}
+.settle-totals div { display: grid; align-content: start; gap: .125rem; min-width: 0; }
+.settle-totals dt { color: var(--ledger-muted); font-size: .875rem; }
+.settle-totals dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.settle-totals > div:last-child dd { font-size: 1.375rem; line-height: 1.25; }
+
+.transfer-list { margin: .5rem 0 0; padding: 0; list-style: none; }
+.transfer-row {
+  min-width: 0;
+  padding: .625rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem .75rem;
+}
+.transfer-row + .transfer-row { border-top: 1px solid var(--border-subtle); }
+.transfer-person { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.transfer-person small, .history-total small { color: var(--text-muted); font-size: .875rem; }
+.transfer-arrow { display: grid; place-items: center; color: var(--text-muted); }
+.transfer-amount, .history-total { text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.transfer-payment { grid-column: 1 / -1; justify-self: end; min-height: 44px; padding-inline: .5rem; text-align: start; }
+
+.settle-card-foot {
+  margin-top: .75rem;
+  padding-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.settle-card-foot > p { max-width: 59ch; margin: 0; color: var(--text-muted); }
+.settle-card-foot > button { justify-content: space-between; }
+.settle-empty { padding: 1.25rem 0 .5rem; display: flex; align-items: start; gap: .75rem; }
+.settle-empty > svg { flex: none; margin-top: .125rem; color: var(--positive); }
+.settle-empty h3 { margin: 0; font-size: 1.125rem; }
+.settle-empty p, .settle-success p, .history-detail p { margin: .125rem 0 0; color: var(--text-muted); }
+
+.settle-feedback {
+  margin-block: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.settle-feedback p { margin: 0; }
+.settle-update, .history-empty { margin: .75rem 0; color: var(--text-muted); }
+
+.settle-success { margin-bottom: 1rem; display: flex; align-items: flex-start; gap: .875rem; }
+.settle-success .success-icon { margin: 0; flex: none; }
+.settle-success .text-action { min-height: 44px; margin-top: .25rem; }
+.settlement-history { margin-top: clamp(1rem, 3vw, 1.75rem); }
+.history-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.history-heading span { color: var(--text-muted); font-size: .875rem; }
+#history-title { scroll-margin-top: 1rem; }
+.settlement-history-row + .settlement-history-row { border-top: 1px solid var(--border-subtle); }
+.settlement-history-row > summary {
+  padding: .75rem .25rem;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .125rem .75rem;
+  border-radius: var(--radius-control);
+  list-style: none;
+  cursor: pointer;
+}
+.settlement-history-row > summary::-webkit-details-marker { display: none; }
+.settlement-history-row > summary:hover { background: var(--surface-soft); }
+.settlement-history-row time, .history-total { font-weight: 700; }
+.history-total small { display: block; font-weight: 500; }
+.history-records { color: var(--text-muted); font-size: .875rem; }
+.history-chevron { color: var(--text-muted); }
+.settlement-history-row[open] .history-chevron { rotate: 180deg; }
+.history-detail { padding: .25rem .25rem 1rem; }
+.history-detail h3 { margin: 0 0 .125rem; font-size: 1rem; }
+.history-detail .transfer-list { padding-inline: .75rem; border-radius: var(--radius-control); background: var(--surface-soft); }
+
+.settle-dialog {
+  width: min(31rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sheet);
+}
+.settle-dialog::backdrop { background: var(--scrim); }
+.settle-dialog h2 { margin: 0 0 .75rem; font-size: 1.375rem; letter-spacing: -.025em; line-height: 1.2; }
+.settle-dialog p { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+.settle-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.settle-danger-action { border-color: var(--negative); color: var(--negative); }
+.settle-danger-action:hover { border-color: var(--negative); background: var(--danger-surface); }
+.settle-shell button[aria-disabled="true"] { opacity: .6; cursor: default; }
+
+@media (min-width: 761px) {
+  .transfer-row:has(.transfer-payment) { grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr) minmax(0, .8fr) minmax(0, 10rem); }
+  .transfer-payment { grid-column: 5; }
+}
+
 @media (max-width: 560px) {
   .dashboard-shell.settle-shell { padding-inline: 13px; }
-  .account-header { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .settle-header-tools { gap: 5px; }
-  .settle-header-tools > .desktop-theme-control { display: none; }
-  .settle-header-tools .settle-theme-menu { display: block; }
-  .settle-header-tools .header-back { width: 44px; padding: 0; overflow: hidden; font-size: 0; }
-  .settle-header-tools .header-back svg { width: 20px; height: 20px; }
-  .settle-main { margin-top: 20px; }
-  .settle-heading { margin-bottom: 19px; }
-  .transfer-card { padding: 17px 14px; }
-  .transfer-card-head h2 { font-size: 20px; }
-  .transfer-card-head p { max-width: 28ch; line-height: 1.4; }
-  .transfer-row { padding: 10px; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); gap: 6px; }
-  .transfer-row > b { grid-column: 1 / -1; justify-self: end; }
-  .settlement-history { padding: 18px 15px; }
-  .settlement-history-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
-  .settlement-history-row > span { grid-column: 1 / -1; }
-  .settlement-history-row b { font-size: 13px; }
-  .settlement-history-row strong { text-align: right; }
+  .settle-totals { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .settle-totals div { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: baseline; gap: .5rem; }
+  .settle-totals dd { text-align: end; }
+  .transfer-row { grid-template-columns: minmax(0, 1fr) 1.25rem minmax(0, 1fr); gap: .25rem .5rem; }
+  .transfer-amount { grid-column: 1 / -1; }
+  .transfer-row:has(.transfer-payment) .transfer-amount { grid-column: 3; grid-row: 2; }
+  .transfer-payment { grid-column: 1 / 3; grid-row: 2; justify-self: start; margin-inline-start: -.5rem; }
+  .settle-card-foot > button { width: 100%; text-align: start; }
+  .settlement-history-row > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .history-records, .history-total { grid-column: 1; text-align: start; }
+  .history-chevron { grid-column: 2; grid-row: 1 / 4; }
 }

@@ -6,7 +6,6 @@ import "@fontsource-variable/mada";
 import "./globals.css";
 import "@/features/appearance/appearance.css";
 import PwaRegistration from "./_components/pwa-registration";
-import FocusMode from "./_components/focus-mode";
 import { PreferencesProvider } from "@/features/appearance/preferences-provider";
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
 
@@ -43,7 +42,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: getPreferencesBootstrapScript() }} />
       </head>
       <body>
-        <PreferencesProvider><FocusMode /><PwaRegistration />{children}</PreferencesProvider>
+        <PreferencesProvider><PwaRegistration />{children}</PreferencesProvider>
         <Analytics />
       </body>
     </html>

@@ -4,19 +4,24 @@ import { readAllPages } from "@/lib/supabase/pagination";
 export type CleaningArea = { id: string; name: string; preset_group: string | null };
 export type CleaningLog = { id: string; area_name: string; cleaner_name: string; cleaned_on: string };
 
-export async function loadCleaning(householdId: string, signal: AbortSignal) {
+export function loadCleaningAreas(householdId: string, signal: AbortSignal) {
   const supabase = createClient();
-  const [areas, logs] = await Promise.all([
-    readAllPages<CleaningArea>((from, to) => supabase.from("cleaning_areas")
-      .select("id,name,preset_group")
-      .or(`household_id.is.null,household_id.eq.${householdId}`)
-      .order("id").range(from, to).abortSignal(signal)),
-    readAllPages<CleaningLog>((from, to) => supabase.from("cleaning_logs")
+  return readAllPages<CleaningArea>((from, to) => supabase.from("cleaning_areas")
+    .select("id,name,preset_group")
+    .or(`household_id.is.null,household_id.eq.${householdId}`)
+    .order("id").range(from, to).abortSignal(signal));
+}
+
+export async function loadCleaningHistory(householdId: string, limit: number, signal: AbortSignal) {
+  const supabase = createClient();
+  const logs = await readAllPages<CleaningLog>(async (from, to) => {
+    if (from > limit) return { data: [], error: null };
+    return supabase.from("cleaning_logs")
       .select("id,area_name,cleaner_name,cleaned_on").eq("household_id", householdId)
       .order("cleaned_on", { ascending: false }).order("created_at", { ascending: false })
-      .order("id", { ascending: false }).range(from, to).abortSignal(signal)),
-  ]);
-  return { areas, logs };
+      .order("id", { ascending: false }).range(from, Math.min(to, limit)).abortSignal(signal);
+  });
+  return { logs: logs.slice(0, limit), hasMore: logs.length > limit };
 }
 
 export type CleaningInput = {

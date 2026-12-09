@@ -78,7 +78,7 @@ function HouseholdRow({
   const activeMembers = household.members.filter((member) => member.active).length;
 
   return (
-    <article className="admin-house-row">
+    <article aria-label={household.name} className="admin-house-row">
       <div className="admin-house-primary">
         <div className="admin-house-mark" aria-hidden="true"><House size={19} /></div>
         <div className="admin-house-copy">
@@ -121,9 +121,9 @@ function HouseholdRow({
       </div>
       <div className="admin-house-created">
         <span className="admin-mobile-label">Oluşturulma</span>
-        <span>{formatDate(household.createdAt)}</span>
+        <time dateTime={household.createdAt}>{formatDate(household.createdAt)}</time>
       </div>
-      <div className="admin-house-actions" aria-label={`${household.name} evi işlemleri`}>
+      <div className="admin-house-actions" role="group" aria-label={`${household.name} evi işlemleri`}>
         <button
           type="button"
           className="admin-row-action"
@@ -204,10 +204,13 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
   }, [isDialogOpen, activeTab]);
 
   useEffect(() => {
+    if (isDialogOpen) cancelRef.current?.focus();
+  }, [isDialogOpen]);
+
+  useEffect(() => {
     if (!isDialogOpen) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    cancelRef.current?.focus();
 
     function handleKeys(event: KeyboardEvent) {
       if (event.key === "Escape" && !isPending) {
@@ -224,7 +227,10 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (!dialog!.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -241,7 +247,25 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
     if (!isDialogOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    const viewport = window.visualViewport;
+    const scrim = dialogRef.current?.parentElement;
+    function updateViewport() {
+      if (!viewport || !scrim) return;
+      scrim.style.setProperty("height", `${viewport.height}px`);
+      scrim.style.setProperty("top", `${viewport.offsetTop}px`);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLInputElement && scrim.contains(focused)) {
+        focused.scrollIntoView({ block: "nearest" });
+      }
+    }
+    updateViewport();
+    viewport?.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("scroll", updateViewport);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      viewport?.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("scroll", updateViewport);
+    };
   }, [isDialogOpen]);
 
   if (setupIncomplete || !data) {
@@ -378,20 +402,21 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
               Kullanıcılar <span>{data.accounts.length}</span>
             </button>
           </div>
-          <label className="admin-search">
+          <div className="admin-search">
             <Search size={18} aria-hidden="true" />
-            <span className="visually-hidden">{activeTab === "households" ? "Evlerde ara" : "Kullanıcılarda ara"}</span>
+            <label className="visually-hidden" htmlFor="admin-record-search">{activeTab === "households" ? "Evlerde ara" : "Kullanıcılarda ara"}</label>
             <input
+              id="admin-record-search"
               type="search"
               placeholder={activeTab === "households" ? "Ev, ev sahibi ara" : "Ad, e-posta veya ev ara"}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
             {query && <button type="button" aria-label="Aramayı temizle" onClick={() => setQuery("")}><X size={16} /></button>}
-          </label>
+          </div>
         </div>
 
-        {feedback && <p className={`admin-feedback ${feedback.ok ? "is-success" : "is-error"}`} role={feedback.ok ? "status" : "alert"}>{feedback.message}</p>}
+        {feedback && !isDialogOpen && <p className={`admin-feedback ${feedback.ok ? "is-success" : "is-error"}`} role={feedback.ok ? "status" : "alert"}>{feedback.message}</p>}
         {error && <p className="admin-feedback is-error" role="alert">{error}</p>}
 
         {activeTab === "households" ? (
@@ -407,7 +432,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
                 onEdit={(item) => { setFeedback(null); setEditing({ id: item.id, name: item.name }); }}
                 onCancelEdit={() => setEditing(null)}
                 onSave={handleEdit}
-                onDelete={(item, trigger) => { deleteTriggerRef.current = trigger; setEditing(null); setDeleting(item); setConfirmation(""); }}
+                onDelete={(item, trigger) => { deleteTriggerRef.current = trigger; setFeedback(null); setEditing(null); setDeleting(item); setConfirmation(""); }}
               />
             )) : <EmptyState label={query ? "Aramayla eşleşen ev yok." : "Henüz ev oluşturulmamış."} />}
           </div>
@@ -415,7 +440,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
           <div className="admin-user-list">
             <p className="admin-list-note">Yalnızca hiçbir eve bağlı olmayan ve ev sahibi olmayan hesaplar silinebilir.</p>
             {visibleAccounts.length > 0 ? visibleAccounts.map((account) => (
-              <article className="admin-user-row" key={account.id}>
+              <article aria-label={account.name} className="admin-user-row" key={account.id}>
                 <div className="admin-user-primary">
                   <div className="admin-user-mark" aria-hidden="true">{account.name.trim().slice(0, 1).toLocaleUpperCase("tr-TR")}</div>
                   <div className="admin-user-copy">
@@ -424,7 +449,12 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
                   </div>
                 </div>
                 <div className="admin-user-homes"><span className="admin-mobile-label">Üye olduğu evler</span><HouseholdNames households={account.households} /></div>
-                <div className="admin-user-seen"><span className="admin-mobile-label">Son giriş</span><span>{formatDate(account.lastSignInAt)}</span></div>
+                <div className="admin-user-seen">
+                  <span className="admin-mobile-label">Son giriş</span>
+                  {account.lastSignInAt
+                    ? <time dateTime={account.lastSignInAt}>{formatDate(account.lastSignInAt)}</time>
+                    : <span>Henüz giriş yok</span>}
+                </div>
                 <div className="admin-user-actions">
                   {account.id === data.adminUserId ? (
                     <span className="admin-user-protected">Bu oturum</span>
@@ -454,8 +484,10 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
             <h2 id="admin-delete-title">Bu evi kalıcı olarak sil?</h2>
             <p id="admin-delete-description"><strong>{deleting.name}</strong> evi, üyelikleri, harcamaları ve ödeme kayıtlarıyla birlikte silinecek. İşlem geçmişi veritabanında saklanacak. Ev silme işlemi geri alınamaz.</p>
             <label htmlFor="admin-delete-confirm">Onaylamak için ev adını yazın</label>
+            <p className="admin-confirm-target" id="admin-delete-target">{deleting.name}</p>
             <input
               id="admin-delete-confirm"
+              aria-describedby="admin-delete-target"
               autoComplete="off"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
@@ -478,9 +510,10 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
             <h2 id="admin-delete-user-title">Bu kullanıcıyı kalıcı olarak sil?</h2>
             <p id="admin-delete-user-description"><strong>{deletingAccount.name}</strong> hesabı silinecek. Bu kişi artık bu hesapla giriş yapamayacak. İşlem geri alınamaz.</p>
             <label htmlFor="admin-delete-user-confirm">Onaylamak için {deletingAccount.email ? "e-posta adresini" : "hesap kimliğini"} yazın</label>
-            {!deletingAccount.email && <p className="admin-confirm-target">{deletingAccount.id}</p>}
+            <p className="admin-confirm-target" id="admin-delete-user-target">{deletingAccount.email ?? deletingAccount.id}</p>
             <input
               id="admin-delete-user-confirm"
+              aria-describedby="admin-delete-user-target"
               autoComplete="off"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}

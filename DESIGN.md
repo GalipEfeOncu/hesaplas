@@ -18,6 +18,7 @@ colors:
   focus: "#1e7a4e"
   border-subtle: "#e3e2dd"
   border-strong: "#b5b4ad"
+  control-border: "#626a64"
   dark-primary: "#e97a5a"
   dark-primary-hover: "#d96648"
   dark-accent-text: "#f19a82"
@@ -34,6 +35,7 @@ colors:
   dark-focus: "#80cba0"
   dark-border-subtle: "#2c302c"
   dark-border-strong: "#464c47"
+  dark-control-border: "#a8aea8"
 typography:
   display:
     fontFamily: '"Mada Variable", "Mada", sans-serif'
@@ -56,7 +58,7 @@ typography:
     fontWeight: 650
   amount:
     fontFamily: '"Mada Variable", "Mada", sans-serif'
-    fontSize: "clamp(1.5625rem, 3vw, 2rem)"
+    fontSize: "clamp(1.625rem, 3vw, 2rem)"
     lineHeight: 1.2
     letterSpacing: "-.035em"
 rounded:
@@ -161,7 +163,9 @@ The frontmatter captures default display, settings title, body, label, and dashb
 
 ## Layout
 
-Use a centered work area with a maximum width of 1240px. On desktop the dashboard has account summary, members, and secondary actions on the left and activity on the right. On mobile, household identity precedes the open account, vertically stacked member balances, one filtered activity feed, and reachable primary actions. Bottom actions open the expense and direct-payment forms from the same place; settlement remains a review route.
+Use a centered work area with a maximum width of 1240px. On desktop the dashboard shows the summary, primary action, and members on the left and activity on the right. On mobile the personal balance, household total, and payment summary precede activity. A link to all member balances sits immediately before the feed. The bottom bar holds the primary expense action. Open payment recording from the balance summary or the corresponding suggested transfer.
+
+On mobile, Cleaning shows recent records and opens its entry form on demand. On desktop the form and history appear side by side. The public homepage explains the shared household ledger and offers both create and invite entry points. Onboarding puts the current task and Google entry before extended explanations.
 
 Density is independent of font, font size, theme, and reduced motion. `src/features/appearance/appearance.css` defines the actual affected panels, rows, and forms:
 
@@ -191,7 +195,7 @@ Use gently rounded controls (10px), working surfaces (18px), and sheets (24px). 
 
 ### Buttons and fields
 
-Primary actions use the selected accent and on-accent pair; hover uses accent-hover. Secondary actions use working surfaces, subtle borders, and soft hover fill. Fields use raised-control surfaces and strong borders. Keep semantic labels, announced save/error status, and visible keyboard focus. Keyboard focus uses the selected focus token; pointer interaction must not leave a persistent focus ring. Destructive confirmation remains an accessible `alertdialog`; dialogs contain keyboard focus and restore it when closed.
+Primary actions use the selected accent and on-accent pair, with accent-hover on hover. Secondary actions use working surfaces and soft hover fill. Meaningful field boundaries and switch states use the dedicated control border with at least 3:1 contrast. Decorative dividers use the subtle border. Keep semantic labels, visible save/error status announced to assistive technology, and native `:focus-visible` styling. Destructive confirmations begin on a safe control. Keep actions reachable in short viewports and restore focus to the trigger or result.
 
 ### Brand mark
 
@@ -199,13 +203,13 @@ The Hesaplaş logo pairs the H tile with Mada lettering. In shared headers the t
 
 ### Ledger and expense forms
 
-Member balances remain vertically stacked with written alacaklı/borçlu states and comparable amounts. Activity is one filterable feed with traceable payer and participant context. Keep equal split as the default; progressively disclose custom shares, show their derived total, and retain entered values when switching modes. Preserve local-storage prototype behavior, Supabase access, expense CRUD, direct payments, and user-controlled settlement.
+Member balances remain vertically stacked with written alacaklı/borçlu states and comparable amounts. Activity is one filterable feed with traceable payer and participant context. Keep equal split as the default. With custom shares, preserve the entered total, identify the shares edited by hand, and show the amount left for automatic distribution. Retain entered values when switching modes or setting the form aside. Preserve local-storage prototype behavior, Supabase access, expense CRUD, direct payments, and user-controlled settlement.
 
 ### Settings navigation and appearance controls
 
-Dashboard and settlement headers link directly to `/settings`, retaining household context. On narrow screens the header entry uses an accessible gear icon. Appearance belongs to the dedicated settings page rather than a three-choice secondary account menu. Settings sections are Görünüm, Arayüz, Ev ve üyeler, and Hesap.
+Dashboard and settlement headers link directly to `/settings`, retaining household context. On narrow screens the header entry uses an accessible gear icon. Settings sections are Görünüm, Arayüz, Ev ve üyeler, İşlem geçmişi, Telegram bildirimleri, and Hesap. Each mobile detail has a visible main heading and returns focus to the section in the index.
 
-Theme controls offer name search, all/light/dark/favorite filters, a favorite action per tile, a selected checkmark, and a live illustrative ledger preview. In addition to the 24 fixed presets, “Cihaz temasını izle” follows the OS between the two default Hesaplaş palettes. Defaults are system theme, Mada, standard font size, standard density, reduced-motion override off, and no favorites. Selection applies live; undo and reset act on the current scope.
+Show reading size early. The theme catalog starts with the most relevant choices and discloses all 24 presets on request. Theme controls offer name search, all/light/dark/favorite filters, a favorite action per tile, a selected checkmark, and a live illustrative ledger preview. “Cihaz temasını izle” follows the OS between the two default Hesaplaş palettes. Defaults are system theme, Mada, standard font size, standard density, reduced-motion override off, and no favorites. Selection applies live. Undo and reset act on the current scope.
 
 Theme, font stack, reading size, density, reduced motion, and favorites belong to one appearance preference record. Account scope is implemented through Supabase `user_preferences`, with a per-user local cache and queued writes; a device override applies a separate local record without changing the account appearance. Returning to account scope removes that override and applies the account values. Guests retain preferences in the browser. Account changes isolate caches by user; returning to the same account restores its device override and pending local choices. Apply cached appearance before first paint and expose loading, saving, saved/local, and error states with retry. The additive migration was applied to the production Supabase project on 2026-10-23; live OAuth and real account synchronization remain unverified.
 

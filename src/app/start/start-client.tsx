@@ -15,7 +15,7 @@ import Link from "next/link";
 import BrandLink from "../_components/brand-logo";
 import SettingsLink from "@/features/appearance/settings-link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { beginGoogleSignIn, getAccountSnapshot } from "@/features/auth/client";
 import GoogleMark from "@/features/auth/google-mark";
 import { createRemoteHousehold, joinRemoteHousehold } from "@/features/household/data-service";
@@ -25,6 +25,7 @@ import { invalidateLatestHousehold } from "@/features/household/use-household-da
 
 type Mode = "create" | "join";
 type AuthState = "checking" | "unavailable" | "signed-out" | "anonymous" | "unlinked" | "account";
+type SetupField = "household" | "code" | "member";
 
 export default function StartPage() {
   const searchParams = useSearchParams();
@@ -37,11 +38,18 @@ export default function StartPage() {
   const [memberName, setMemberName] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState<SetupField | null>(null);
   const [authState, setAuthState] = useState<AuthState>(supabaseConfigured ? "checking" : "unavailable");
   const [authBusy, setAuthBusy] = useState(false);
   const [session, setSession] = useState<LocalSession | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"copied" | "manual" | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const successTitle = useRef<HTMLHeadingElement>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (session) successTitle.current?.focus();
+  }, [session]);
 
   useEffect(() => {
     if (!supabaseConfigured) return;
@@ -61,6 +69,7 @@ export default function StartPage() {
   function switchMode(nextMode: Mode) {
     setMode(nextMode);
     setError("");
+    setInvalidField(null);
     setSession(null);
     router.replace(`/start?mode=${nextMode}`, { scroll: false });
   }
@@ -81,24 +90,31 @@ export default function StartPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setInvalidField(null);
+
+    function showFieldError(field: SetupField, message: string) {
+      setInvalidField(field);
+      setError(message);
+      document.getElementById(`setup-${field}`)?.focus();
+    }
 
     if (authState !== "account") {
       setError("Ev oluşturmak veya katılmak için önce Google hesabıyla giriş yap.");
       return;
     }
 
-    if (memberName.trim().length < 2) {
-      setError("Görünen adın en az 2 karakter olmalı.");
-      return;
-    }
-
     if (mode === "create" && householdName.trim().length < 2) {
-      setError("Ev adı en az 2 karakter olmalı.");
+      showFieldError("household", "Ev adı en az 2 karakter olmalı.");
       return;
     }
 
     if (mode === "join" && !/^EV-[A-Z0-9]{8}$/.test(joinCode.trim().toUpperCase())) {
-      setError("Geçerli bir ev kodu gir: EV-XXXXXXXX.");
+      showFieldError("code", "EV-XXXXXXXX biçiminde bir ev kodu gir.");
+      return;
+    }
+
+    if (memberName.trim().length < 2) {
+      showFieldError("member", "Görünen adın en az 2 karakter olmalı.");
       return;
     }
 
@@ -114,6 +130,7 @@ export default function StartPage() {
         router.replace(`/dashboard?household=${encodeURIComponent(nextSession.householdId)}`);
         return;
       }
+      setCopyStatus(null);
       setSession(nextSession);
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Ev işlemi tamamlanamadı.");
@@ -124,10 +141,26 @@ export default function StartPage() {
 
   async function copyCode() {
     if (!session) return;
-    await navigator.clipboard.writeText(session.joinCode);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(session.joinCode);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("manual");
+      codeInput.current?.focus();
+      codeInput.current?.select();
+    }
   }
+
+  function errorProps(field: SetupField, hint?: string) {
+    return {
+      id: `setup-${field}`,
+      "aria-invalid": invalidField === field || undefined,
+      "aria-describedby": [hint, invalidField === field ? "setup-error" : null].filter(Boolean).join(" ") || undefined,
+    };
+  }
+
+  const linkingAccount = authState === "anonymous" || authState === "unlinked";
+  const authError = error || (authFailed ? "Google girişi tamamlanmadı. Yeniden deneyebilirsin." : "");
 
   return (
     <main className="onboarding-shell">
@@ -142,80 +175,70 @@ export default function StartPage() {
       <section className="onboarding-layout" aria-label="Ev hesabı kurulumu">
         <div className="onboarding-intro">
           <h1>Önce aynı evde buluşun.</h1>
-          <p className="onboarding-lede">
-            Google hesabınla giriş yap; yeni bir ev hesabı açabilir veya ev koduyla
-            katılabilirsin. Harcama eklerken ödeyeni ve katılımcı paylarını seçebilirsin.
-          </p>
-          <ul className="onboarding-points">
-            <li><KeyRound aria-hidden="true" size={18} /><span><strong>Ev kodu</strong><small>Katılmak için ev sahibinin kodunu kullan.</small></span></li>
-            <li><Users aria-hidden="true" size={18} /><span><strong>Kişi ve pay</strong><small>Harcamanın kimleri ilgilendirdiğini seç.</small></span></li>
-            <li><ArrowRight aria-hidden="true" size={18} /><span><strong>Google hesabıyla devam et</strong><small>Girişten sonra yeni bir ev açabilir veya kodla katılabilirsin.</small></span></li>
-          </ul>
+          <p className="onboarding-lede">Ev arkadaşlarınla açık giderleri ve kişi paylarını tek yerde takip et.</p>
         </div>
 
         <section className="onboarding-panel" aria-label="Ev oluştur veya katıl">
           {!session ? (
             <>
+              <div className="mode-switch" role="group" aria-label="Ev işlemi">
+                <button aria-pressed={mode === "create"} className={mode === "create" ? "active" : ""} disabled={submitting || authBusy || authState === "checking"} onClick={() => switchMode("create")} type="button">Yeni ev oluştur</button>
+                <button aria-pressed={mode === "join"} className={mode === "join" ? "active" : ""} disabled={submitting || authBusy || authState === "checking"} onClick={() => switchMode("join")} type="button">Ev koduyla katıl</button>
+              </div>
               {authState === "checking" ? (
                 error ? (
                   <div>
-                    <p className="form-error" role="alert">{error}</p>
-                    <button className="secondary-action" onClick={() => window.location.reload()} type="button">Yeniden dene</button>
+                    <p className="form-error" id="setup-check-error" role="alert">{error}</p>
+                    <button aria-describedby="setup-check-error" className="secondary-action" onClick={() => window.location.reload()} type="button">Yeniden dene</button>
                   </div>
                 ) : <p className="form-footnote" role="status">Hesap kontrol ediliyor…</p>
               ) : authState !== "account" ? (
                 <div className="google-sign-in">
                   <div className="form-heading">
                     <span className="form-heading__icon" aria-hidden="true"><LockKeyhole size={20} /></span>
-                    <h2>{authState === "anonymous" || authState === "unlinked" ? "Mevcut evini koru." : "Google hesabınla devam et."}</h2>
+                    <h2>{linkingAccount ? "Mevcut evini koru." : "Google hesabınla devam et."}</h2>
                   </div>
-                  {authState === "anonymous" || authState === "unlinked" ? (
+                  {linkingAccount ? (
                     <p className="google-sign-in__copy">Bu cihazdaki mevcut ev üyeliğini ve kayıtlarını korumak için Google hesabını aynı oturuma bağla.</p>
                   ) : authState === "unavailable" ? (
-                    <p className="google-sign-in__copy">Google girişi için Supabase bağlantısı yapılandırılmalı.</p>
+                    <p className="google-sign-in__copy">Google girişi şu anda kullanılamıyor. Daha sonra yeniden deneyebilirsin.</p>
                   ) : (
-                    <p className="google-sign-in__copy">Ev oluşturmak, davet koduyla katılmak ve hesabına yeniden dönmek için Google ile giriş yap.</p>
+                    <p className="google-sign-in__copy">{mode === "join" ? "Ev sahibinden aldığın kodu girişten sonra girebilirsin." : "Evinin adını girişten sonra belirleyip davet kodunu oluşturabilirsin."}</p>
                   )}
-                  {(error || authFailed) && <p className="form-error" role="alert">{error || "Giriş bu kez tamamlanmadı. Bağlantını kontrol edip yeniden deneyebilirsin."}</p>}
-                  <button className="secondary-action google-action" disabled={authBusy || authState === "unavailable"} onClick={() => void continueWithGoogle()} type="button">
+                  {authError && <p className="form-error" id="setup-auth-error" role="alert">{authError}</p>}
+                  <button aria-describedby={authError ? "setup-auth-error" : undefined} className="secondary-action google-action" disabled={authBusy || authState === "unavailable"} onClick={() => void continueWithGoogle()} type="button">
                     <GoogleMark />
-                    {authBusy ? "Google açılıyor…" : authState === "anonymous" || authState === "unlinked" ? "Google hesabını bağla" : "Google ile devam et"}
+                    {authBusy ? "Google açılıyor…" : linkingAccount ? "Google hesabını bağla" : "Google ile devam et"}
                   </button>
-                  <p className="form-footnote"><ArrowRight aria-hidden="true" size={14} /> Girişten sonra ev açma ya da davet koduyla katılma seçeneği sunulur.</p>
                 </div>
               ) : (
                 <>
-                  <div className="mode-switch" role="group" aria-label="Ev işlemi">
-                    <button aria-pressed={mode === "create"} className={mode === "create" ? "active" : ""} onClick={() => switchMode("create")} type="button">Yeni ev oluştur</button>
-                    <button aria-pressed={mode === "join"} className={mode === "join" ? "active" : ""} onClick={() => switchMode("join")} type="button">Ev koduyla katıl</button>
-                  </div>
                   <div className="form-heading">
                     <span className="form-heading__icon" aria-hidden="true">{mode === "create" ? <Home size={20} /> : <KeyRound size={20} />}</span>
                     <h2 id="setup-title">{mode === "create" ? "Yeni bir ev hesabı aç." : "Arkadaşının evine katıl."}</h2>
                   </div>
 
                   <div className="setup-panel">
-                    <form onSubmit={handleSubmit} noValidate>
-                  {mode === "create" && (
-                    <label className="field-label">
-                      Ev adı
-                      <input autoComplete="organization" onChange={(event) => setHouseholdName(event.target.value)} placeholder="Örn. Çamlık Ev" value={householdName} />
-                    </label>
-                  )}
-                  {mode === "join" && (
-                    <label className="field-label">
-                      Ev kodu
-                      <input autoCapitalize="characters" autoComplete="off" maxLength={11} onChange={(event) => setJoinCode(event.target.value.toUpperCase())} placeholder="EV-7K4P2M9Q" spellCheck={false} value={joinCode} />
-                      <small>Ev sahibinin paylaştığı EV-XXXXXXXX kodunu gir.</small>
-                    </label>
-                  )}
-                  <label className="field-label">
-                    Görünen adın
-                    <input autoComplete="name" onChange={(event) => setMemberName(event.target.value)} placeholder="Örn. Ece" value={memberName} />
-                    <small>Ev arkadaşların harcama kayıtlarında bu adı görür.</small>
-                  </label>
+                    <form aria-labelledby="setup-title" onSubmit={handleSubmit} noValidate>
+                      {mode === "create" ? (
+                        <div className="field-label">
+                          <label htmlFor="setup-household">Ev adı</label>
+                          <input {...errorProps("household")} autoComplete="organization" onChange={(event) => setHouseholdName(event.target.value)} placeholder="Örn. Çamlık Ev" required value={householdName} />
+                        </div>
+                      ) : (
+                        <div className="field-label">
+                          <label htmlFor="setup-code">Ev kodu</label>
+                          <input {...errorProps("code", "setup-code-hint")} autoCapitalize="characters" autoComplete="off" maxLength={11} onChange={(event) => setJoinCode(event.target.value.toUpperCase())} placeholder="EV-7K4P2M9Q" required spellCheck={false} value={joinCode} />
+                          <small id="setup-code-hint">Ev sahibinin paylaştığı EV-XXXXXXXX kodunu gir.</small>
+                        </div>
+                      )}
+                      <div className="field-label">
+                        <label htmlFor="setup-member">Görünen adın</label>
+                        <input {...errorProps("member", "setup-member-hint")} autoComplete="name" onChange={(event) => setMemberName(event.target.value)} placeholder="Örn. Ece" required value={memberName} />
+                        <small id="setup-member-hint">Ev arkadaşların harcama kayıtlarında bu adı görür.</small>
+                      </div>
 
-                      {error && <p className="form-error" role="alert">{error}</p>}
+                      {error && <p className="form-error" id="setup-error" role="alert">{error}</p>}
                       <button className="primary-action form-submit" disabled={submitting} type="submit">
                         {submitting ? "Hazırlanıyor…" : mode === "create" ? "Ev kodumu oluştur" : "Eve katıl"}
                         <ArrowRight aria-hidden="true" size={17} />
@@ -227,24 +250,29 @@ export default function StartPage() {
               )}
             </>
           ) : (
-            <div className="success-state" aria-live="polite">
+            <div className="success-state">
               <span className="success-icon"><CheckCircle2 aria-hidden="true" size={24} /></span>
-              <h2>{session.role === "owner" ? "Evin hazır." : "Eve katıldın."}</h2>
+              <h2 ref={successTitle} tabIndex={-1}>{session.role === "owner" ? "Evin hazır." : "Eve katıldın."}</h2>
               <p className="success-copy">
                 {session.role === "owner" ? "Bu kodu ev arkadaşlarınla paylaş:" : `${session.householdName} için oturumun hazır.`}
               </p>
               <div className="code-box">
-                <strong>{session.joinCode}</strong>
-                <button aria-label={copied ? "Ev kodu kopyalandı" : "Ev kodunu kopyala"} onClick={copyCode} type="button">
-                  {copied ? <Check aria-hidden="true" size={18} /> : <Clipboard aria-hidden="true" size={18} />}
+                <input aria-label="Ev kodu" ref={codeInput} readOnly value={session.joinCode} />
+                <button aria-label="Ev kodunu kopyala" onClick={copyCode} type="button">
+                  {copyStatus === "copied" ? <Check aria-hidden="true" size={18} /> : <Clipboard aria-hidden="true" size={18} />}
                 </button>
               </div>
+              <p className="code-caption" role="status">{copyStatus === "copied" ? "Ev kodu kopyalandı." : copyStatus === "manual" ? "Kod seçildi. Cihazının kopyalama komutunu kullan." : ""}</p>
               <p className="code-caption">Bu evin açık harcamalarını ve bakiyelerini görmek için devam et.</p>
               <Link className="primary-action form-submit" href={`/dashboard?household=${encodeURIComponent(session.householdId)}`}>Ev hesabına dön <ArrowRight aria-hidden="true" size={17} /></Link>
               <button className="text-action" onClick={() => setSession(null)} type="button">Başka bir ev seç</button>
             </div>
           )}
         </section>
+        <ul className="onboarding-points">
+          <li><KeyRound aria-hidden="true" size={18} /><span><strong>Ev kodu</strong><small>Katılmak için ev sahibinin kodunu kullan.</small></span></li>
+          <li><Users aria-hidden="true" size={18} /><span><strong>Kişi ve pay</strong><small>Gideri kimin ödediğini ve kimin ne kadar pay aldığını kaydet.</small></span></li>
+        </ul>
       </section>
     </main>
   );

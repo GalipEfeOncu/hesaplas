@@ -277,14 +277,9 @@ export function useHouseholdData(requestedId: string | null, {
     return historyCache.load(sessionKey, () => loadRemoteActivityHistory(session), FRESH_FOR, historyCache.get(sessionKey).error !== undefined);
   }
 
-  function retry() {
-    if (browserAuth.error) void refreshAuth();
-    else {
-      void selected.refresh(true);
-      void memberQuery.refresh(true);
-      void ledgerQuery.refresh(true);
-      void runQuery.refresh(true);
-    }
+  async function retry() {
+    if (browserAuth.error) return refreshAuth();
+    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true)]);
   }
 
   return {

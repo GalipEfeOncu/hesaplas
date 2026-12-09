@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, History, RefreshCw } from "lucide-react";
 import { formatCurrency } from "@/features/household/calculations";
 import { loadHouseholdAuditPage, type HouseholdAuditAction, type HouseholdAuditEntry } from "@/features/household/data-service";
@@ -169,9 +169,13 @@ function HistoryEntries({ householdId, action }: { householdId: string; action: 
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const focusEntry = useRef<HouseholdAuditEntry["id"] | null>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const requests = new AbortController();
+    request.current = requests;
     loadHouseholdAuditPage(householdId, action, undefined, requests.signal).then((page) => {
       if (requests.signal.aborted) return;
       setEntries(page.entries);
@@ -185,26 +189,45 @@ function HistoryEntries({ householdId, action }: { householdId: string; action: 
   }, [householdId, action]);
 
   async function loadMore() {
-    setFailed(false);
+    const signal = request.current?.signal;
+    if (loading || !signal || signal.aborted) return;
+    const trigger = document.activeElement;
     setLoading(true);
     try {
-      const page = await loadHouseholdAuditPage(householdId, action, entries.at(-1)?.id);
+      const page = await loadHouseholdAuditPage(householdId, action, entries.at(-1)?.id, signal);
+      if (signal.aborted) return;
+      if (trigger === document.activeElement) {
+        focusEntry.current = page.entries[0]?.id ?? null;
+        if (!focusEntry.current) feedback.current?.focus();
+      }
       setEntries((current) => [...current, ...page.entries]);
       setHasMore(page.hasMore);
+      setFailed(false);
     } catch {
-      setFailed(true);
+      if (!signal.aborted) {
+        if (!failed && trigger === document.activeElement) feedback.current?.focus();
+        setFailed(true);
+      }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }
 
   return (
     <>
+      <p ref={feedback} className="household-history-results settings-muted" role="status" tabIndex={-1}>
+        {loading ? "Geçmiş yükleniyor…" : failed ? "İşlem geçmişi güncellenemedi." : `${entries.length} işlem gösteriliyor.`}
+      </p>
       {entries.length > 0 && <ol className="household-history-list">
         {entries.map((entry) => (
           <li key={entry.id}>
             <details>
-              <summary>
+              <summary ref={(node) => {
+                if (node && focusEntry.current === entry.id) {
+                  focusEntry.current = null;
+                  node.focus();
+                }
+              }}>
                 <span className="household-history-entry">
                   <strong>{entryTitle(entry)}</strong>
                   {entry.entity_label && <span>{entry.entity_label}</span>}
@@ -220,19 +243,18 @@ function HistoryEntries({ householdId, action }: { householdId: string; action: 
           </li>
         ))}
       </ol>}
-      {failed && <div className="settings-error" role="alert">
+      {failed && <div className="settings-error">
         <strong>İşlem geçmişi yüklenemedi.</strong>
-        <button className="settings-button" type="button" onClick={() => void loadMore()}>
+        <button className="settings-button" type="button" aria-disabled={loading} onClick={() => void loadMore()}>
           <RefreshCw size={16} aria-hidden="true" /> Tekrar dene
         </button>
       </div>}
-      {loading && entries.length === 0 && <p className="settings-loading" role="status">Geçmiş yükleniyor…</p>}
       {!loading && !failed && entries.length === 0 && <div className="settings-empty">
         <History size={26} aria-hidden="true" />
         <h3>{action ? "Bu türde işlem bulunamadı." : "Henüz kayıtlı işlem yok."}</h3>
         <p>{action ? "Diğer işlemleri görmek için filtreyi değiştir." : "Evde bir değişiklik yapıldığında burada görünecek."}</p>
       </div>}
-      {!failed && hasMore && <button className="settings-button household-history-more" type="button" disabled={loading} onClick={() => void loadMore()}>
+      {!failed && hasMore && <button className="settings-button household-history-more" type="button" aria-disabled={loading} onClick={() => void loadMore()}>
         {loading ? "Yükleniyor…" : "Daha eski işlemleri göster"}
       </button>}
     </>
@@ -244,7 +266,7 @@ export function HouseholdHistory({ householdId, householdName }: { householdId: 
   return (
     <section className="settings-block settings-block--first" aria-label={`${householdName} işlem geçmişi`}>
       <div className="household-history-toolbar">
-        <h3>{householdName}</h3>
+        <h2>{householdName}</h2>
         <select aria-label="İşlem türü" value={action} onChange={(event) => setAction(event.target.value as HouseholdAuditAction | "")}>
           <option value="">Tüm işlemler</option>
           <option value="insert">Eklemeler</option>

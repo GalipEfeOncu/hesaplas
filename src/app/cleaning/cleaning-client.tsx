@@ -4,7 +4,7 @@ import { CalendarDays, Check, ClipboardList, Plus, Sparkles } from "lucide-react
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { loadCleaning, recordCleaning, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
+import { loadCleaningAreas, loadCleaningHistory, recordCleaning, type CleaningArea, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { LocalSession } from "@/features/household/local-store";
 import type { Member } from "@/features/household/types";
@@ -70,9 +70,11 @@ export default function CleaningClient() {
 
 function CleaningWorkspace({ session, members, canWrite }: { session: LocalSession; members: Member[]; canWrite: boolean }) {
   const { householdId, householdName, memberId } = session;
-  const [data, setData] = useState<Awaited<ReturnType<typeof loadCleaning>>>();
-  const [loadError, setLoadError] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [areas, setAreas] = useState<CleaningArea[]>();
+  const [areaError, setAreaError] = useState(false);
+  const [areaRetry, setAreaRetry] = useState(0);
+  const [entryOpen, setEntryOpen] = useState(false);
   const [areaId, setAreaId] = useState("");
   const [areaName, setAreaName] = useState("");
   const [saveArea, setSaveArea] = useState(false);
@@ -85,16 +87,17 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
   const today = localDateInputValue();
 
   useEffect(() => {
+    if (!canWrite) return;
     const controller = new AbortController();
-    void loadCleaning(householdId, controller.signal).then((nextData) => {
+    void loadCleaningAreas(householdId, controller.signal).then((nextAreas) => {
       if (controller.signal.aborted) return;
-      setData(nextData);
-      setLoadError(false);
+      setAreas(nextAreas);
+      setAreaError(false);
     }, () => {
-      if (!controller.signal.aborted) setLoadError(true);
+      if (!controller.signal.aborted) setAreaError(true);
     });
     return () => controller.abort();
-  }, [householdId, revision]);
+  }, [householdId, canWrite, revision, areaRetry]);
 
   useEffect(() => {
     const refresh = () => setRevision((current) => current + 1);
@@ -157,24 +160,30 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
           <p>Evde kimin nereyi ne zaman temizlediğini gör.</p>
         </header>
 
-        {loadError && <div className="cleaning-load-error inline-error" role="alert">
-          <span>Temizlik verileri alınamadı.</span>
-          <button className="secondary-action" type="button" onClick={() => {
-            setLoadError(false);
-            setRevision((current) => current + 1);
-          }}>Tekrar dene</button>
-        </div>}
+        <button className="primary-action cleaning-entry-toggle" type="button" aria-controls="cleaning-entry"
+          aria-expanded={entryOpen} onClick={() => setEntryOpen(!entryOpen)}>
+          {!entryOpen && <Plus size={18} aria-hidden="true" />}
+          {entryOpen ? "Kayıt formunu kapat" : "Kayıt ekle"}
+        </button>
 
         <div className="cleaning-layout">
-          <section className="cleaning-panel cleaning-entry" aria-labelledby="cleaning-entry-title">
+          <section id="cleaning-entry" className={`cleaning-panel cleaning-entry${entryOpen ? " is-open" : ""}`} aria-labelledby="cleaning-entry-title">
             <h2 id="cleaning-entry-title"><Plus size={20} aria-hidden="true" /> Kayıt ekle</h2>
             {!canWrite ? (
               <div className="cleaning-form-message">
                 <p>Kayıt eklemek için Google hesabını bağla.</p>
                 <Link className="secondary-action" href={`/dashboard?household=${encodeURIComponent(householdId)}`}>Ev hesabına dön</Link>
               </div>
-            ) : data ? (
+            ) : (
               <form onSubmit={save} onChange={() => { setSaved(false); setSaveError(""); }}>
+                {areaError && <div className="cleaning-load-error inline-error">
+                  <span role="alert">Alan listesi alınamadı. Alanı elle yazabilirsin.</span>
+                  <button className="secondary-action" type="button" onClick={() => {
+                    setAreaError(false);
+                    setAreaRetry((current) => current + 1);
+                  }}>Tekrar dene</button>
+                </div>}
+                {!areas && !areaError && <p className="cleaning-form-message" role="status">Alan listesi yükleniyor…</p>}
                 <fieldset className="cleaning-fields" disabled={saving}>
                   <label className="cleaning-field">
                     <span>Temizlenen alan</span>
@@ -182,9 +191,9 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                       <option value="" disabled>Alan seç</option>
                       <option value={CUSTOM_AREA}>Listede olmayan bir alan yaz</option>
                       {AREA_GROUPS.map((group) => {
-                        const options = data.areas.filter((area) => area.preset_group === group)
+                        const options = areas?.filter((area) => area.preset_group === group)
                           .sort((left, right) => left.name.localeCompare(right.name, "tr"));
-                        if (!options.length) return null;
+                        if (!options?.length) return null;
                         return <optgroup key={group ?? "custom"} label={group ?? "Eve özel alanlar"}>
                           {options.map((area) => <option value={area.id} key={area.id}>{area.name}</option>)}
                         </optgroup>;
@@ -221,10 +230,10 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                 {saveError && <p className="inline-error" role="alert">{saveError}</p>}
                 <p className="cleaning-status" role="status">{saved && <><Check size={17} aria-hidden="true" /> Temizlik kaydedildi.</>}</p>
               </form>
-            ) : !loadError && <p className="cleaning-form-message" role="status">Alanlar yükleniyor…</p>}
+            )}
           </section>
 
-          <CleaningHistory logs={data?.logs} loadError={loadError} />
+          <CleaningHistory householdId={householdId} revision={revision} />
         </div>
       </div>
     </main>
@@ -236,10 +245,34 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
 }
 
-function CleaningHistory({ logs, loadError }: { logs: CleaningLog[] | undefined; loadError: boolean }) {
+function CleaningHistory({ householdId, revision }: { householdId: string; revision: number }) {
   const [visible, setVisible] = useState(HISTORY_BATCH);
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadCleaningHistory>>>();
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadCleaningHistory(householdId, visible, controller.signal).then((nextData) => {
+      if (controller.signal.aborted) return;
+      if (!nextData.hasMore && document.activeElement === moreButton.current) heading.current?.focus();
+      setData(nextData);
+      setLoadError(false);
+      setLoadingMore(false);
+    }, () => {
+      if (controller.signal.aborted) return;
+      setLoadError(true);
+      setLoadingMore(false);
+    });
+    return () => controller.abort();
+  }, [householdId, revision, retry, visible]);
+
+  const logs = data?.logs;
   const byDate = new Map<string, CleaningLog[]>();
-  for (const log of logs?.slice(0, visible) ?? []) {
+  for (const log of logs ?? []) {
     const group = byDate.get(log.cleaned_on);
     if (group) group.push(log);
     else byDate.set(log.cleaned_on, [log]);
@@ -247,7 +280,14 @@ function CleaningHistory({ logs, loadError }: { logs: CleaningLog[] | undefined;
 
   return (
     <section className="cleaning-panel cleaning-history" aria-labelledby="cleaning-history-title">
-      <h2 id="cleaning-history-title"><ClipboardList size={21} aria-hidden="true" /> Temizlik geçmişi</h2>
+      <h2 ref={heading} id="cleaning-history-title" tabIndex={-1}><ClipboardList size={21} aria-hidden="true" /> Temizlik geçmişi</h2>
+      {loadError && <div className="cleaning-load-error inline-error">
+        <span role="alert">Temizlik geçmişi güncellenemedi.</span>
+        <button className="secondary-action" type="button" onClick={() => {
+          if (!data) setLoadError(false);
+          setRetry((current) => current + 1);
+        }}>Tekrar dene</button>
+      </div>}
       {logs?.length === 0 && <div className="cleaning-empty">
         <Sparkles size={25} aria-hidden="true" />
         <div><h3>Henüz temizlik kaydı yok.</h3><p>Bir alan seçip ilk temizliği kaydet.</p></div>
@@ -259,7 +299,13 @@ function CleaningHistory({ logs, loadError }: { logs: CleaningLog[] | undefined;
           {entries.map((log) => <li key={log.id}><strong>{log.area_name}</strong><span>{log.cleaner_name}</span></li>)}
         </ul>
       </div>)}
-      {logs && logs.length > visible && <button className="secondary-action cleaning-older" type="button" onClick={() => setVisible(visible + HISTORY_BATCH)}>Daha eski kayıtları göster</button>}
+      {data?.hasMore && <button ref={moreButton} className="secondary-action cleaning-older" type="button"
+        aria-disabled={loadingMore || loadError} onClick={() => {
+          if (loadingMore || loadError) return;
+          setLoadingMore(true);
+          setVisible((current) => current + HISTORY_BATCH);
+        }}>{loadingMore ? "Geçmiş yükleniyor…" : "Daha eski kayıtları göster"}</button>}
+      {logs && <p className="visually-hidden" role="status">{logs.length} temizlik kaydı gösteriliyor.</p>}
     </section>
   );
 }

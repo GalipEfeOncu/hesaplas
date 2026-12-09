@@ -32,6 +32,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - The existing create-household, join-household, dashboard, expense, and settlement flows are to remain intact during the UI/UX refactor.
 - The dashboard should stay legible for the user's usual four-person household and fit five household members without clipping or hiding balances. This is a layout target, not a new backend membership limit.
 - Expenses can be added, edited, and deleted; balances and a simplified transfer list are derived from open expense and direct-payment records.
+- When sharing an expense by individual amounts, the expense total stays fixed. A manually edited share stays fixed while the remaining amount is divided among the other selected members.
 - A member can record a partial payment to a creditor without closing the whole settlement period; the payment is dated, attributed, and limited to the open balances.
 - New household creation, joining, and shared-data changes require a Google identity through Supabase Auth; existing anonymous sessions can link Google without changing their user ID.
 - Existing local-storage sessions may still be read as a prototype fallback when Supabase is not configured, but they cannot create shared households.

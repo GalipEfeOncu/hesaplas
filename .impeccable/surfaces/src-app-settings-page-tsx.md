@@ -17,7 +17,7 @@ Operate mode. The user approved a dedicated settings page, a 24-theme catalog, f
 
 **STORY:** A housemate finds appearance, sees an illustrative ledger preview, selects a harmonious palette independently of font and density, and understands whether changes apply to the account or this device. Household invite and identity actions live in their own sections.
 
-**FIRST VIEWPORT:** Desktop: persistent section navigation on the left, appearance controls and a meaningful ledger preview on the right. Mobile: a clear section index opens one detail page with a visible back action. Theme search, favorite and light/dark filters make a large catalog manageable.
+**FIRST VIEWPORT:** Desktop uses persistent section navigation beside appearance controls and a ledger preview. Mobile opens one detail view with its own main heading. The back action restores focus to the originating section. Reading size appears early, and the full catalog is available behind the initial palette selection.
 
 **FORM:** Code-led extension of the user-approved plan; no new identity or concept selection. Themes are presets, no arbitrary color editor. Apply changes live, expose sync failures and retry, offer undo and reset. Preserve 44px controls and large-type money readability.
 

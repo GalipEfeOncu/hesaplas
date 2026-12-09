@@ -4,7 +4,7 @@
 .settings-back-link:hover { color: var(--text); }
 .settings-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: clamp(36px, 5vw, 68px); padding-top: 44px; align-items: start; }
 .settings-sidebar { position: sticky; top: 32px; }
-.settings-sidebar h1 { margin: 0 0 4px; font-size: 2rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+.settings-index-title { margin: 0 0 4px; font-size: 2rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
 .settings-sidebar > p { margin: 0 0 28px; color: var(--text-muted); font-size: .875rem; }
 .settings-sidebar nav { display: grid; gap: 5px; }
 .settings-nav-item { width: 100%; min-height: var(--appearance-row-min-height, 62px); display: flex; align-items: center; gap: 12px; padding: calc(var(--appearance-row-padding, 17px) * .7) 14px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); text-align: left; }
@@ -19,8 +19,9 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-content { min-width: 0; padding-bottom: 16px; }
 .settings-mobile-back { display: none; }
 .settings-content-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
-.settings-content-heading h2 { margin: 0 0 6px; font-size: 1.875rem; font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
-.settings-content-heading h2:focus { outline: none; }
+.settings-content-heading :is(h1, h2) { margin: 0 0 6px; font-size: 1.875rem; font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
+.settings-content-heading :is(h1, h2):focus { outline: none; }
+.settings-theme-disclosure { margin-bottom: .5rem; }
 .settings-content-heading p { margin: 0; color: var(--text-muted); font-size: .9375rem; }
 .settings-save-status { min-height: 30px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: .75rem; }
 .settings-save-status.is-error { color: var(--negative); }
@@ -30,13 +31,13 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-scope p { max-width: 52ch; margin: 2px 0 0; color: var(--text-muted); font-size: .8125rem; line-height: 1.45; }
 .settings-switch-label { position: relative; min-height: 44px; display: inline-flex; align-items: center; flex: 0 0 auto; gap: 12px; font-size: .8125rem; cursor: pointer; }
 .settings-switch-label input { position: absolute; width: 44px; height: 28px; right: 0; margin: 0; opacity: 0; cursor: pointer; }
-.settings-switch { width: 44px; height: 26px; position: relative; border-radius: 20px; background: var(--border-strong); pointer-events: none; }
+.settings-switch { --switch-off: var(--control-border, var(--border-strong)); width: 44px; height: 26px; position: relative; border-radius: 20px; background: var(--switch-off); pointer-events: none; }
 .settings-switch::after { content: ""; position: absolute; width: 18px; height: 18px; top: 4px; left: 4px; border-radius: 50%; background: var(--surface-raised); }
 .settings-switch-label input:checked + .settings-switch { background: var(--accent); }
 .settings-switch-label input:checked + .settings-switch::after { left: 22px; background: var(--on-accent); }
 .settings-switch-label input:focus-visible + .settings-switch { outline: 3px solid var(--focus); outline-offset: 3px; }
 .settings-switch-label input:disabled + .settings-switch { opacity: .5; cursor: not-allowed; }
-.settings-preview { overflow: hidden; margin-bottom: var(--appearance-section-gap, 32px); border-radius: 16px; background: var(--surface); }
+.settings-preview { overflow: hidden; margin-block: var(--appearance-gap, 24px) var(--appearance-section-gap, 32px); border-radius: 16px; background: var(--surface); }
 .settings-preview-heading { display: flex; justify-content: space-between; gap: 12px; padding: 13px 20px; color: var(--text-muted); background: var(--surface-soft); font-size: .75rem; }
 .settings-preview-heading > span:first-child { color: var(--text); font-weight: 650; }
 .settings-preview-body { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.2fr); gap: var(--appearance-gap, 24px); padding: var(--appearance-panel-padding, 24px); }
@@ -56,7 +57,7 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-preview-expense > strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .settings-block { margin-top: var(--appearance-section-gap, 32px); }
 .settings-block--first { margin-top: 0; }
-.settings-block h3 { margin: 0 0 5px; font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; }
+.settings-block :is(h2, h3) { margin: 0 0 5px; font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; }
 .settings-block-heading { margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .settings-block-heading p, .settings-control-row p { max-width: 65ch; margin: 0; color: var(--text-muted); font-size: .875rem; }
 .settings-count { color: var(--text-muted); font-size: .8125rem; white-space: nowrap; }
@@ -68,7 +69,7 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-system-theme span { display: flex; flex-direction: column; }
 .settings-system-theme strong { font-size: .875rem; font-weight: 650; }
 .settings-system-theme small { color: var(--text-muted); font-size: .8125rem; }
-.settings-search { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-raised); color: var(--text-muted); }
+.settings-search { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--control-border, var(--border-strong)); border-radius: 10px; background: var(--surface-raised); color: var(--text-muted); }
 .settings-search:focus-within { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 2px; }
 .settings-search input { width: 100%; min-width: 0; min-height: 44px; padding: 10px 0; border: 0; outline: none !important; background: transparent; color: var(--text); font-size: .875rem; }
 .settings-search input::placeholder { color: var(--text-muted); opacity: 1; }
@@ -146,13 +147,13 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-error p { margin: 3px 0 0; }
 .settings-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 32px 20px; background: var(--surface-soft); border-radius: 12px; }
 .settings-empty > svg { margin-bottom: 4px; color: var(--text-muted); }
-.settings-empty strong, .settings-empty h3 { margin: 0; font-size: 1rem; }
+.settings-empty :is(strong, h2, h3) { margin: 0; font-size: 1rem; }
 .settings-empty p { max-width: 52ch; margin: 0; color: var(--text-muted); font-size: .875rem; }
 .settings-empty .settings-button { margin-top: 8px; }
 .settings-loading { padding: 32px 0; color: var(--text-muted); }
 .settings-home-heading, .settings-account-identity { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
 .settings-home-icon, .settings-account-avatar { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; background: var(--surface-soft); color: var(--accent-text); }
-.settings-home-heading h3, .settings-account-identity h3 { margin: 0 0 4px; font-size: 1.375rem; overflow-wrap: anywhere; }
+.settings-home-heading strong, .settings-account-identity h2 { margin: 0 0 4px; font-size: 1.375rem; overflow-wrap: anywhere; }
 .settings-home-heading p, .settings-account-identity p { margin: 0; color: var(--text-muted); font-size: .875rem; overflow-wrap: anywhere; }
 .settings-home-heading > div, .settings-account-identity > div { min-width: 0; }
 .settings-member-list { list-style: none; padding: 0; margin: 0; }
@@ -177,12 +178,12 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
   gap: 8px 16px;
   margin-bottom: 14px;
 }
-.household-history-toolbar h3 { margin: 0; overflow-wrap: anywhere; }
+.household-history-toolbar h2 { margin: 0; overflow-wrap: anywhere; }
 .household-history-toolbar select {
   min-height: 44px;
   max-width: 100%;
   padding: 6px 12px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border, var(--border-strong));
   border-radius: 10px;
   background: var(--surface-raised);
   color: var(--text);
@@ -264,7 +265,6 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
   .settings-header { min-height: 72px; }
   .settings-layout { display: block; padding-top: 30px; }
   .settings-sidebar { position: static; }
-  .settings-sidebar h1 { font-size: 2rem; }
   .settings-sidebar > p { margin-bottom: 26px; }
   .settings-sidebar nav { gap: 0; }
   .settings-nav-item { min-height: 85px; padding: 17px 0; border-radius: 0; border-bottom: 1px solid var(--border-subtle); gap: 16px; }
@@ -280,7 +280,7 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
   .settings-page--detail .settings-content { display: block; }
   .settings-mobile-back { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; margin: -12px 0 20px; background: transparent; color: var(--text-muted); font-size: .875rem; font-weight: 600; }
   .settings-content-heading { margin-bottom: 22px; }
-  .settings-content-heading h2 { font-size: 1.75rem; }
+  .settings-content-heading :is(h1, h2) { font-size: 1.75rem; }
   .settings-theme-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .settings-scope { margin-bottom: 22px; }
   .settings-preview-body { padding: var(--appearance-panel-padding, 20px); }
@@ -339,7 +339,7 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .telegram-settings ol { padding-inline-start: 1.4rem; list-style: decimal; }
 .telegram-settings li + li { margin-top: .5rem; }
 .telegram-web-setup { display: grid; gap: .75rem; justify-items: start; width: 100%; min-width: 0; }
-.telegram-web-setup h4 { margin: .5rem 0 0; }
+.telegram-web-setup h3 { margin: .5rem 0 0; font-size: 1rem; }
 .telegram-web-setup a { color: var(--accent-text); text-decoration: underline; }
 .telegram-web-setup input[readonly] { width: min(100%, 38rem); }
-.telegram-settings input { width: min(100%, 16rem); min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text); background: var(--surface); font: inherit; }
+.telegram-settings input { width: min(100%, 16rem); min-height: 44px; padding: 8px 12px; border: 1px solid var(--control-border, var(--border-strong)); border-radius: 8px; color: var(--text); background: var(--surface); font: inherit; }

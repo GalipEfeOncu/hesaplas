@@ -42,6 +42,7 @@ function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
       "--warning-surface": dark ? "#302a21" : "#f7efd9",
       "--border-subtle": dark ? `color-mix(in srgb, ${text} 12%, ${surface})` : `color-mix(in srgb, ${text} 13%, ${surface})`,
       "--border-strong": `color-mix(in srgb, ${text} 34%, ${surface})`,
+      "--control-border": muted,
       "--focus": accentText,
       "--danger-surface": dark ? "#35201f" : "#fdecec",
       "--success-surface": dark ? "#183124" : "#e8f4ec",

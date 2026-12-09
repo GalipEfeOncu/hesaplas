@@ -1,16 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import BrandLink from "../_components/brand-logo";
+import { HouseholdHeader } from "../_components/household-navigation";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Home, LockKeyhole, Settings } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBalances, formatCurrency, simplifyDebts } from "@/features/household/calculations";
 import { closeRemoteSettlement } from "@/features/household/data-service";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
-import type { SettlementRun } from "@/features/household/types";
+import type { Member, SettlementRun, Transfer } from "@/features/household/types";
 import "./settle.css";
+
+const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+
+function transferTotal(transfers: Transfer[]) {
+  return transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
+}
+
+function TransferList({ transfers, memberById, paymentHref }: {
+  transfers: Transfer[];
+  memberById: Map<string, Member>;
+  paymentHref?: string;
+}) {
+  return (
+    <ul className="transfer-list">
+      {transfers.map((transfer) => {
+        const from = memberById.get(transfer.fromMemberId)?.name ?? "Eski üye";
+        const to = memberById.get(transfer.toMemberId)?.name ?? "Eski üye";
+        const paymentParams = new URLSearchParams({ payFrom: transfer.fromMemberId, payTo: transfer.toMemberId });
+        return (
+          <li className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
+            <div className="transfer-person"><strong>{from}</strong><small>Ödeyecek</small></div>
+            <span className="transfer-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
+            <div className="transfer-person"><strong>{to}</strong><small>Alacak</small></div>
+            <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
+            {paymentHref && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export default function SettlePage() {
   return <Suspense fallback={<SettlementLoading />}><SettlementRoute /></Suspense>;
@@ -32,51 +63,96 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   const dataError = household.membershipError ?? household.membersError ?? household.ledgerError;
   const [closedRunId, setClosedRunId] = useState<string | null>(null);
   const closedRun = runs.find((run) => run.id === closedRunId);
-  const [closeArmed, setCloseArmed] = useState(false);
-  const [loadError, setLoadError] = useState("");
+  const [closeError, setCloseError] = useState(false);
+  const [reviewedLedger, setReviewedLedger] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
-  const openConfirmButtonRef = useRef<HTMLButtonElement | null>(null);
-  const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
-  const wasCloseArmedRef = useRef(false);
+  const [retryingLedger, setRetryingLedger] = useState(false);
+  const [retryingHistory, setRetryingHistory] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const successTitle = useRef<HTMLHeadingElement>(null);
+  const closingRef = useRef(false);
+  const isCurrent = !dataError && !retryingLedger;
 
   useEffect(() => {
-    if (closeArmed) confirmButtonRef.current?.focus();
-    else if (wasCloseArmedRef.current) openConfirmButtonRef.current?.focus();
-    wasCloseArmedRef.current = closeArmed;
-  }, [closeArmed]);
+    if (closedRunId) successTitle.current?.focus();
+  }, [closedRunId]);
 
   const openExpenses = useMemo(() => ledger?.expenses.filter((expense) => !expense.settlementRunId) ?? [], [ledger]);
   const openPayments = useMemo(() => ledger?.debtPayments.filter((payment) => !payment.settlementRunId) ?? [], [ledger]);
-  const balances = useMemo(() => calculateBalances(members?.filter((member) => member.active) ?? [], openExpenses, openPayments), [members, openExpenses, openPayments]);
+  const balances = useMemo(() => members && ledger
+    ? calculateBalances(members.filter((member) => member.active), openExpenses, openPayments)
+    : [], [members, ledger, openExpenses, openPayments]);
   const transfers = useMemo(() => simplifyDebts(balances), [balances]);
   const memberById = new Map((data?.members ?? []).map((member) => [member.id, member]));
   const canWrite = Boolean(data && (!remote || data.account.hasGoogleIdentity));
   const hasOpenItems = openExpenses.length > 0 || openPayments.length > 0;
+  const expenseIds = openExpenses.map((expense) => expense.id);
+  const paymentIds = openPayments.map((payment) => payment.id);
+  const expenseTotal = openExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
+  const paymentTotal = openPayments.reduce((sum, payment) => sum + payment.amountCents, 0);
+  const suggestedTotal = transferTotal(transfers);
+  const ledgerVersion = JSON.stringify([expenseIds.slice().sort(), paymentIds.slice().sort(), expenseTotal, paymentTotal, transfers]);
+  const confirmationChanged = reviewedLedger !== null && reviewedLedger !== ledgerVersion;
+
+  async function retryLedger() {
+    if (retryingLedger) return;
+    setRetryingLedger(true);
+    try {
+      await household.retry();
+    } finally {
+      setRetryingLedger(false);
+    }
+  }
+
+  async function retryHistory() {
+    if (retryingHistory) return;
+    setRetryingHistory(true);
+    try {
+      await household.refreshRuns(true);
+    } finally {
+      setRetryingHistory(false);
+    }
+  }
+
+  function openConfirmation() {
+    if (!isCurrent || closingRef.current) return;
+    setReviewedLedger(ledgerVersion);
+    dialog.current?.showModal();
+    cancelButton.current?.focus();
+  }
 
   async function closeCurrentPeriod() {
-    if (!data || !canWrite || !hasOpenItems) return;
+    if (!data || !canWrite || !hasOpenItems || !isCurrent || confirmationChanged || closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
+    setCloseError(false);
     try {
+      let runId;
       if (remote) {
-        const expenseIds = openExpenses.map((expense) => expense.id);
-        const runId = await closeRemoteSettlement(data.session, expenseIds);
-        household.refreshAfterWrite({ expenseIds, paymentIds: openPayments.map((payment) => payment.id) });
-        setClosedRunId(runId);
+        runId = await closeRemoteSettlement(data.session, expenseIds);
+        household.refreshAfterWrite({ expenseIds, paymentIds });
       } else {
-        const run: SettlementRun = { id: `settlement-${crypto.randomUUID()}`, householdId: data.session.householdId, createdAt: new Date().toISOString(), expenseIds: openExpenses.map((expense) => expense.id), paymentIds: openPayments.map((payment) => payment.id), transfers };
-        const expenses = data.expenses.map((expense) => openExpenses.some((openExpense) => openExpense.id === expense.id) ? { ...expense, settlementRunId: run.id } : expense);
-        const debtPayments = data.debtPayments.map((payment) => openPayments.some((openPayment) => openPayment.id === payment.id) ? { ...payment, settlementRunId: run.id } : payment);
+        runId = `settlement-${crypto.randomUUID()}`;
+        const run: SettlementRun = { id: runId, householdId: data.session.householdId, createdAt: new Date().toISOString(), expenseIds, paymentIds, transfers };
+        const expenseIdSet = new Set(expenseIds);
+        const paymentIdSet = new Set(paymentIds);
+        const expenses = data.expenses.map((expense) => expenseIdSet.has(expense.id) ? { ...expense, settlementRunId: run.id } : expense);
+        const debtPayments = data.debtPayments.map((payment) => paymentIdSet.has(payment.id) ? { ...payment, settlementRunId: run.id } : payment);
         const runs = [run, ...data.runs];
         saveLocalExpenses(data.session, expenses);
         saveLocalDebtPayments(data.session, debtPayments);
         saveLocalSettlementRuns(data.session, runs);
         household.updateOpen({ members: data.members, expenses, debtPayments }, runs);
-        setClosedRunId(run.id);
       }
-    } catch (closeFailure) {
-      setLoadError(closeFailure instanceof Error ? closeFailure.message : "Hesap kapatılamadı.");
-      setCloseArmed(false);
+      dialog.current?.close();
+      setClosedRunId(runId);
+    } catch {
+      setCloseError(true);
+      dialog.current?.close();
+      void retryLedger();
     } finally {
+      closingRef.current = false;
       setClosing(false);
     }
   }
@@ -96,17 +172,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
   return (
     <main className="settle-shell dashboard-shell">
-      <header className="account-header">
-        <BrandLink prefetch={false} />
-        <div className="account-household">
-          <span className="account-household__name" title={data.session.householdName}>{data.session.householdName}</span>
-          <span className="account-member-count">{data.members.filter((member) => member.active).length} kişi</span>
-        </div>
-        <div className="settle-header-tools">
-          <Link className="settings-entry" href={`/settings?household=${encodeURIComponent(data.session.householdId)}`} aria-label="Ayarlar"><Settings aria-hidden="true" size={19} /><span>Ayarlar</span></Link>
-          <Link className="header-back" href={dashboardHref} aria-label="Ev hesabına dön"><ArrowLeft aria-hidden="true" size={16} /> Ev hesabı</Link>
-        </div>
-      </header>
+      <HouseholdHeader householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} backHref={dashboardHref} />
 
       {remote && !data.account.hasGoogleIdentity && (
         <aside className="account-upgrade">
@@ -117,95 +183,128 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
       <section className="settle-main" aria-labelledby="settle-title">
         <div className="settle-heading">
-          <div>
-            <h1 id="settle-title">Hesabı birlikte gözden geçirin</h1>
-            <p>Açık gider ve ödemelerden çıkan öneriye bakın. Dönemi ne zaman kapatacağınıza ev arkadaşlarınızla birlikte karar verin.</p>
-          </div>
-          <p className="settle-rule"><LockKeyhole aria-hidden="true" size={17} /> Kapatınca açık giderler ve ödemeler geçmişe eklenir. Para gönderilmez.</p>
+          <h1 id="settle-title">Dönem hesabı</h1>
+          <p>Ev arkadaşlarınla açık bakiyeleri gözden geçir. Yapılan ödemeleri kaydedebilir veya dönemi kapatabilirsin.</p>
         </div>
 
-        {loadError && <p className="inline-error" role="alert">{loadError}</p>}
-        {dataError != null && <p className="inline-error" role="alert">Ev verileri güncellenemedi. <button type="button" className="secondary-action" onClick={household.retry}>Tekrar dene</button></p>}
-
-        {closedRunId ? (
-          <section className="settle-success" aria-labelledby="settle-success-title" aria-live="polite">
-            <span className="success-icon"><CheckCircle2 aria-hidden="true" size={25} /></span>
-            <h2 id="settle-success-title">Dönem kapandı.</h2>
-            <p>{closedRun ? `${closedRun.expenseIds.length} gider ve ${closedRun.paymentIds?.length ?? 0} ödeme` : "Dönemin giderleri ve ödemeleri"} bu evin hesap geçmişine taşındı. Yeni giderler açık hesapta görünür.</p>
-            <p className="settle-success-reassurance">Bu işlem para göndermez; yalnızca kayıtları geçmişe taşır.</p>
-            <Link className="primary-action" href={dashboardHref}>Ev hesabına dön <ArrowRight aria-hidden="true" size={17} /></Link>
-          </section>
-        ) : (
-          <>
-            <section className="transfer-card" aria-labelledby="transfer-title">
-              <div className="transfer-card-head">
-                <div><h2 id="transfer-title">Kim kime ödeyecek?</h2><p>{openExpenses.length} açık gider · {openPayments.length} yapılan ödeme · güncel bakiye</p></div>
-                <span className="transfer-count">{transfers.length} öneri</span>
-              </div>
-              {!hasOpenItems ? (
-                <div className="settle-empty">
-                  <CheckCircle2 aria-hidden="true" size={24} />
-                  <h3>Açık hesap yok.</h3>
-                  <p>Yeni bir gider veya ödeme kaydedildiğinde öneri burada görünür.</p>
-                  <Link className="text-action" href={dashboardHref}>Ev hesabına dön <ArrowRight aria-hidden="true" size={15} /></Link>
-                </div>
-              ) : transfers.length === 0 ? (
-                <div className="settle-empty">
-                  <CheckCircle2 aria-hidden="true" size={24} />
-                  <h3>Herkes dengede.</h3>
-                  <p>Şu anki açık gider ve ödemelere göre kimsenin birbirine ödeme yapması gerekmiyor.</p>
-                </div>
-              ) : (
-                <div className="transfer-list">
-                  {transfers.map((transfer) => (
-                    <div className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
-                      <div className="transfer-person"><span>{memberById.get(transfer.fromMemberId)?.name}</span><small>ödeyecek</small></div>
-                      <span className="transfer-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
-                      <div className="transfer-person transfer-person--receiver"><span>{memberById.get(transfer.toMemberId)?.name}</span><small>alacak</small></div>
-                      <b>{formatCurrency(transfer.amountCents)}</b>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {hasOpenItems && (
-                <div className="settle-card-foot">
-                  <p>Bu işlem {openExpenses.length} gider ve {openPayments.length} yapılan ödemeyi geçmişe taşır; para göndermez.</p>
-                  {!canWrite ? (
-                    <Link className="primary-action" href="/start?mode=create">Google hesabını bağla <ArrowRight aria-hidden="true" size={17} /></Link>
-                  ) : !closeArmed ? (
-                    <button className="primary-action" disabled={closing} onClick={() => setCloseArmed(true)} ref={openConfirmButtonRef} type="button">Dönemi kapat <CheckCircle2 aria-hidden="true" size={17} /></button>
-                  ) : (
-                    <div className="settle-confirm" role="group" aria-label="Dönemi kapatma onayı">
-                      <p>{openExpenses.length} gider ve {openPayments.length} ödeme geçmişe taşınacak. Para transferi yapılmayacak.</p>
-                      <div>
-                        <button className="primary-action" disabled={closing} onClick={() => void closeCurrentPeriod()} ref={confirmButtonRef} type="button">{closing ? "Kayıtlar taşınıyor…" : "Evet, dönemi kapat"}</button>
-                        <button className="secondary-action" disabled={closing} onClick={() => setCloseArmed(false)} type="button">Geri dön</button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
-
-            <section className="settlement-history" aria-labelledby="history-title">
-              <div className="history-heading"><h2 id="history-title">Hesap geçmişi</h2>{!household.runsLoading && !household.runsError && <span>{data.runs.length} kapanış</span>}</div>
-              {household.runsError != null && <p className="history-empty" role="alert">Hesap geçmişi güncellenemedi. <button type="button" className="secondary-action" onClick={() => void household.refreshRuns(true)}>Tekrar dene</button></p>}
-              {household.runsLoading ? <p className="history-empty" role="status">Hesap geçmişi yükleniyor…</p> : data.runs.length === 0 ? (
-                !household.runsError &&
-                <p className="history-empty">Kapatılan dönemler burada listelenir.</p>
-              ) : (
-                data.runs.map((run) => (
-                  <div className="settlement-history-row" key={run.id}>
-                    <span><CheckCircle2 aria-hidden="true" size={15} /> {new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(run.createdAt))}</span>
-                    <b>{run.expenseIds.length} harcama · {run.paymentIds?.length ?? 0} yapılan ödeme</b>
-                    <strong>{run.transfers.length} önerilen ödeme</strong>
-                  </div>
-                ))
-              )}
-            </section>
-          </>
+        {(dataError != null || retryingLedger) && (
+          <div className="settle-feedback inline-error">
+            {retryingLedger ? <p role="status">Açık hesap güncelleniyor…</p> : <p role="alert">Açık hesap güncellenemedi. Son yüklenen kayıtları görüyorsun.</p>}
+            <button type="button" className="secondary-action" aria-disabled={retryingLedger} onClick={() => void retryLedger()}>Açık hesabı yenile</button>
+          </div>
         )}
+
+        {closeError && (
+          <p className="inline-error" role="alert">Kapatma sonucu doğrulanamadı. Hesap yenilendikten sonra açık kayıtları ve geçmişi kontrol et.</p>
+        )}
+
+        {closedRunId && (
+          <section className="settle-success" aria-labelledby="settle-success-title">
+            <span className="success-icon"><CheckCircle2 aria-hidden="true" size={25} /></span>
+            <div>
+              <h2 id="settle-success-title" tabIndex={-1} ref={successTitle}>Dönem kapandı</h2>
+              <p>{closedRun ? `${closedRun.expenseIds.length} harcama ve ${closedRun.paymentIds?.length ?? 0} kayıtlı ödeme` : "Dönemin kayıtları"} hesap geçmişine taşındı. Bu işlem para göndermez.</p>
+              <a className="text-action" href="#history-title">Hesap geçmişini gör <ArrowRight aria-hidden="true" size={16} /></a>
+            </div>
+          </section>
+        )}
+
+        {(!closedRunId || hasOpenItems) && (
+          <section className="transfer-card" aria-labelledby="transfer-title">
+            <div className="transfer-card-head">
+              <h2 id="transfer-title">Kim kime ödeyecek?</h2>
+              <p>Öneriler açık harcamalar ve kayıtlı ödemeler üzerinden hesaplanır.</p>
+            </div>
+
+            {hasOpenItems && (
+              <dl className="settle-totals">
+                <div><dt>{openExpenses.length} açık harcama</dt><dd>{formatCurrency(expenseTotal)}</dd></div>
+                <div><dt>{openPayments.length} kayıtlı ödeme</dt><dd>{formatCurrency(paymentTotal)}</dd></div>
+                <div><dt>Kalan transfer toplamı</dt><dd>{formatCurrency(suggestedTotal)}</dd></div>
+              </dl>
+            )}
+
+            {transfers.length > 0 ? (
+              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} />
+            ) : (
+              <div className="settle-empty">
+                <CheckCircle2 aria-hidden="true" size={22} />
+                <div>
+                  <h3>{hasOpenItems ? "Bakiye dengede" : "Açık hesap yok"}</h3>
+                  <p>{hasOpenItems ? "Açık kayıtlara göre ödeme önerisi yok." : "Yeni harcamalar ve ödemeler açık hesaba eklenir."}</p>
+                </div>
+              </div>
+            )}
+
+            {hasOpenItems && (
+              <div className="settle-card-foot">
+                <p>Dönemi kapatınca açık kayıtlar geçmişe taşınır ve bu kayıtlardan doğan bakiyeler açık hesaptan düşer.</p>
+                {canWrite && <button className="secondary-action" aria-disabled={!isCurrent || closing} onClick={openConfirmation} type="button">Kapatmayı gözden geçir <ArrowRight aria-hidden="true" size={17} /></button>}
+              </div>
+            )}
+          </section>
+        )}
+
+        <section className="settlement-history" aria-labelledby="history-title">
+          <div className="history-heading">
+            <h2 id="history-title" tabIndex={-1}>Hesap geçmişi</h2>
+            {data.runs.length > 0 && <span>{data.runs.length} kapanış</span>}
+          </div>
+          {(household.runsError != null || retryingHistory) ? (
+            <div className="settle-feedback inline-error">
+              {retryingHistory ? <p role="status">Hesap geçmişi yenileniyor…</p> : (
+                <p role="alert">{data.runs.length ? "Hesap geçmişi güncellenemedi. Son yüklenen kapanışları görüyorsun." : "Hesap geçmişi yüklenemedi."}</p>
+              )}
+              <button type="button" className="secondary-action" aria-disabled={retryingHistory} onClick={() => void retryHistory()}>Geçmişi yenile</button>
+            </div>
+          ) : household.runsLoading && <p className="history-empty" role="status">Hesap geçmişi yükleniyor…</p>}
+          {!retryingHistory && !household.runsLoading && !household.runsError && data.runs.length === 0 && (
+            <p className="history-empty">Kapatılan dönemler burada listelenir.</p>
+          )}
+          {data.runs.map((run) => (
+            <details className="settlement-history-row" key={run.id}>
+              <summary>
+                <time dateTime={run.createdAt}>{settlementDate.format(new Date(run.createdAt))}</time>
+                <span className="history-records">{run.expenseIds.length} harcama · {run.paymentIds?.length ?? 0} kayıtlı ödeme</span>
+                <span className="history-total">{formatCurrency(transferTotal(run.transfers))}<small>Önerilen transfer toplamı</small></span>
+                <ChevronDown className="history-chevron" aria-hidden="true" size={18} />
+              </summary>
+              <div className="history-detail">
+                {run.transfers.length > 0 ? (
+                  <>
+                    <h3>Kapanışta önerilen transferler</h3>
+                    <p>Bu öneriler kapanış anındaki bakiyeyi gösterir. Gerçekleşen ödemeler ayrı kaydedilir.</p>
+                    <TransferList transfers={run.transfers} memberById={memberById} />
+                  </>
+                ) : <p>Kapanışta ödeme önerisi yoktu.</p>}
+              </div>
+            </details>
+          ))}
+        </section>
+
+        <dialog
+          className="settle-dialog"
+          ref={dialog}
+          role="alertdialog"
+          aria-labelledby="settle-confirm-title"
+          aria-describedby="settle-confirm-impact"
+          onCancel={(event) => { if (closingRef.current) event.preventDefault(); }}
+        >
+          <h2 id="settle-confirm-title">Dönemi kapat?</h2>
+          <div id="settle-confirm-impact">
+            <p>{openExpenses.length} harcama ve {openPayments.length} kayıtlı ödeme geçmişe taşınacak. Bu kayıtlardan doğan bakiyeler açık hesaptan düşecek.</p>
+            {suggestedTotal > 0 && <p><strong>{formatCurrency(suggestedTotal)} tutarında önerilen transfer var.</strong> Kapatırsan bu öneriler geçmişte kalır.</p>}
+            <p>Bu işlem para göndermez ve geri alınamaz.</p>
+          </div>
+          {!closing && (!isCurrent || confirmationChanged) && (
+            <p className="inline-error" role="alert">Açık hesap değişmiş olabilir. Vazgeçip güncel bakiyeyi gözden geçir.</p>
+          )}
+          {closing && <p className="settle-update" role="status">Dönem kapatılıyor…</p>}
+          <div className="settle-dialog-actions">
+            <button className="secondary-action" aria-disabled={closing} onClick={() => { if (!closingRef.current) dialog.current?.close(); }} ref={cancelButton} type="button">Vazgeç</button>
+            <button className="secondary-action settle-danger-action" aria-disabled={closing || !isCurrent || confirmationChanged || !hasOpenItems || !canWrite} onClick={() => void closeCurrentPeriod()} type="button">Dönemi kapat</button>
+          </div>
+        </dialog>
       </section>
     </main>
   );

@@ -36,6 +36,7 @@ html[data-density] .transfer-row { min-height: calc(var(--appearance-row-min-hei
 html[data-density] .settlement-history-row { min-height: var(--appearance-row-min-height); padding-block: calc(var(--appearance-row-padding) * .6); }
 html[data-density] :is(.expense-form-group, .expense-form-group + .expense-form-group) { padding-block: calc(var(--appearance-row-padding) * .7); }
 html[data-density] :is(button, summary, .primary-action, .secondary-action, .header-back, .text-action, .text-link, .settings-nav a) { min-height: 44px; }
+html[data-density] .primary-action { min-height: 48px; }
 html[data-density] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: 48px; }
 
 /* The incumbent views use fixed px type. Rem values let all preference sizes
@@ -46,14 +47,13 @@ html[data-font-size] :is(.account-total small, .member-balance-copy .member-you,
 html[data-font-size] :is(.member-balance-copy > span, .activity-kind, .activity-status) { font-size: .875rem; }
 html[data-font-size] :is(.member-balance-row > b, .share-mode-switch button) { font-size: .9375rem; }
 html[data-font-size] :is(.activity-item h3, .derived-total strong, .share-total strong) { font-size: 1.0625rem; }
-html[data-font-size] :is(.account-heading h1, .transfer-card-head h2) { font-size: 1.4375rem; }
+html[data-font-size] .transfer-card-head h2 { font-size: 1.4375rem; }
 html[data-font-size] :is(.activity-heading h2, .delete-modal h2) { font-size: 1.5rem; }
-html[data-font-size] :is(.member-balances-section > header h2, .account-net > strong) { font-size: 1.1875rem; }
+html[data-font-size] .member-balances-section > header h2 { font-size: 1.1875rem; }
 html[data-font-size] :is(.modal-header h2, .history-heading h2, .settle-empty h3) { font-size: 1.25rem; }
 html[data-font-size] .expense-form-group h3 { font-size: 1.125rem; }
 html[data-font-size] .share-amount-section h4 { font-size: 1rem; }
 html[data-font-size] .settle-success h2 { font-size: 1.625rem; }
-html[data-font-size] .account-total > strong { font-size: clamp(1.5625rem, 3vw, 2rem); }
 html[data-font-size] .settle-heading h1 { font-size: clamp(1.8125rem, 4vw, 2.625rem); }
 html[data-font-size] :is(.member-balance-row > b, .account-net > strong, .transfer-row > b, .activity-amount) { font-variant-numeric: tabular-nums; }
 
@@ -66,10 +66,8 @@ html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, 
   html[data-density="compact"] { --appearance-panel-padding: .875rem; }
   html[data-font-size] .account-household__name { font-size: .875rem; }
   html[data-font-size] .account-member-count { font-size: .8125rem; }
-  html[data-font-size] .account-heading h1 { font-size: 1.3125rem; }
   html[data-font-size] .activity-heading h2 { font-size: 1.375rem; }
   html[data-font-size] .activity-filters > button { font-size: .875rem; }
-  html[data-font-size] .account-total > strong { font-size: clamp(1.5rem, 8vw, 1.875rem); }
   html[data-font-size] .activity-item h3 { font-size: 1rem; }
   html[data-font-size="large"] .activity-item article { grid-template-columns: minmax(0, 1fr); }
   html[data-font-size="large"] .activity-amount { padding-top: .25rem; text-align: left; }

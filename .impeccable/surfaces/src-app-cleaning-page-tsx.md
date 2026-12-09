@@ -19,7 +19,7 @@ Ev veya yurt arkadaşları için ortak temizlik geçmişi. Pano, Ev hesabı ve T
 
 **STORY**  Alanı listeden seç veya adını yaz. Yazılan alan tek seferlik kullanılabilir veya evin ortak listesine eklenebilir. Temizleyen kişi varsayılan olarak oturumdaki üyedir. Tarih bugünden başlar ve değiştirilebilir.
 
-**FIRST VIEWPORT**  Temizlik başlığının altında masaüstünde form ve tarih sıralı geçmiş yan yana durur. Telefonda form önce gelir ve geçmiş hemen altında devam eder.
+**FIRST VIEWPORT**  Temizlik başlığının altında masaüstünde form ve tarih sıralı geçmiş yan yana durur. Telefonda son kayıtlar görünür ve “Temizlik kaydı ekle” formu açar. Form kapatılıp yeniden açıldığında taslak korunur.
 
 **FORM**  Mevcut sitenin bir uzantısı. Hazır alanlar mutfak, banyo ve ortak alan gruplarına ayrılır. Eve özel seçimler aynı listede yer alır. Kayıtlar ev üyeliğiyle korunur. Görev atama ve nöbet sırası kapsam dışıdır.
 

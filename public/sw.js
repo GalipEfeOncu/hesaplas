@@ -1,4 +1,4 @@
-const CACHE_NAME = "hesaplas-shell-v2";
+const CACHE_NAME = "hesaplas-shell-v3";
 const SHELL_ASSETS = ["/hesaplas-wordmark.svg", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/apple-icon.png"];
 const APP_SHELL = ["/offline.html", ...SHELL_ASSETS];
 

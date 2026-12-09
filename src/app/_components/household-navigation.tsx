@@ -1,30 +1,39 @@
-import { House, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, House, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
 import BrandLink from "./brand-logo";
 import "./household-navigation.css";
 
-export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: {
+type HouseholdHeaderProps = {
   householdId: string;
   householdName: string;
   memberCount: number;
-  current: "account" | "cleaning";
-}) {
-  const query = `?household=${encodeURIComponent(householdId)}`;
+};
 
+export function HouseholdHeader({ householdId, householdName, memberCount, backHref }: HouseholdHeaderProps & { backHref?: string }) {
+  return (
+    <header className="account-header">
+      <BrandLink prefetch={false} />
+      <div className="account-household">
+        <span className="account-household__name" title={householdName}>{householdName}</span>
+        <span className="account-member-count">{memberCount} kişi</span>
+      </div>
+      <div className="account-tools">
+        <Link className="settings-entry" href={`/settings?household=${encodeURIComponent(householdId)}`} aria-label="Ayarlar">
+          <Settings aria-hidden="true" size={19} /><span>Ayarlar</span>
+        </Link>
+        {backHref && <Link className="header-back account-header-back" href={backHref} aria-label="Ev hesabına dön">
+          <ArrowLeft aria-hidden="true" size={17} /><span>Ev hesabı</span>
+        </Link>}
+      </div>
+    </header>
+  );
+}
+
+export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: HouseholdHeaderProps & { current: "account" | "cleaning" }) {
+  const query = `?household=${encodeURIComponent(householdId)}`;
   return (
     <>
-      <header className="account-header">
-        <BrandLink prefetch={false} />
-        <div className="account-household">
-          <span className="account-household__name" title={householdName}>{householdName}</span>
-          <span className="account-member-count">{memberCount} kişi</span>
-        </div>
-        <div className="account-tools">
-          <Link className="settings-entry" href={`/settings${query}`} aria-label="Ayarlar">
-            <Settings aria-hidden="true" size={19} /><span>Ayarlar</span>
-          </Link>
-        </div>
-      </header>
+      <HouseholdHeader householdId={householdId} householdName={householdName} memberCount={memberCount} />
       <nav className="household-navigation" aria-label="Ev bölümleri">
         <Link href={`/dashboard${query}`} aria-current={current === "account" ? "page" : undefined}>
           <House size={17} aria-hidden="true" /> Ev hesabı

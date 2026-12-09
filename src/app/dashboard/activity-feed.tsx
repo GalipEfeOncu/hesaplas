@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRightLeft, Check, Edit2, History, ReceiptText, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
 import type { DebtPayment, Expense, SettlementRun } from "@/features/household/types";
 
@@ -10,6 +10,7 @@ type HistoryState = "idle" | "loading" | "error" | ActivityHistory;
 
 const activityDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+const activityPageSize = 8;
 
 function dateLabel(date: string) {
   return activityDate.format(new Date(`${date}T12:00:00`));
@@ -51,9 +52,11 @@ export default function ActivityFeed({
 }) {
   const [filter, setFilter] = useState("open");
   const [historyState, setHistoryState] = useState<HistoryState>("idle");
+  const [visibleCount, setVisibleCount] = useState(activityPageSize);
+  const itemRefs = useRef(new Map<number, HTMLLIElement>());
   const history = typeof historyState === "string" ? null : historyState;
   const showStatus = filter !== "open";
-  const showItems = !showStatus || !loadHistory || history !== null;
+  const awaitingHistory = showStatus && Boolean(loadHistory) && !history;
 
   async function requestHistory() {
     if (!loadHistory || history || historyState === "loading") return;
@@ -67,15 +70,17 @@ export default function ActivityFeed({
 
   function selectFilter(value: string) {
     setFilter(value);
+    setVisibleCount(activityPageSize);
     if (value !== "open") void requestHistory();
   }
 
   const availableYears = useMemo(() => [...new Set([
     ...expenses.map((expense) => expense.expenseDate.slice(0, 4)),
     ...payments.map((payment) => payment.paidAt.slice(0, 4)),
+    ...(history?.runs ?? runs).map((run) => run.createdAt.slice(0, 4)),
     ...history?.expenses.map((expense) => expense.expenseDate.slice(0, 4)) ?? [],
     ...history?.payments.map((payment) => payment.paidAt.slice(0, 4)) ?? [],
-  ])].sort((a, b) => b.localeCompare(a)), [expenses, payments, history]);
+  ])].sort((a, b) => b.localeCompare(a)), [expenses, payments, runs, history]);
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
@@ -109,10 +114,9 @@ export default function ActivityFeed({
     <section className="activity-section" aria-labelledby="activity-title">
       <header className="activity-heading">
         <div>
-        <h2 id="activity-title" tabIndex={-1}>Hareketler</h2>
-          <p>Harcamalar ve yapılan ödemeler aynı ev hesabında.</p>
+          <h2 id="activity-title" tabIndex={-1}>Hareketler</h2>
         </div>
-        {showItems && <span className="activity-count">{items.length} hareket</span>}
+        {!awaitingHistory && <span className="activity-count">{items.length} hareket</span>}
       </header>
 
       <div className="activity-filters" role="group" aria-label="Hareketleri filtrele">
@@ -147,22 +151,30 @@ export default function ActivityFeed({
         )}
       </div>
 
-      {historyState === "loading" && <p className="activity-history-status" role="status">Geçmiş yükleniyor…</p>}
-      {historyState === "error" && (
+      {showStatus && historyState === "loading" && <p className="activity-history-status" role="status">Eski kayıtlar yükleniyor…</p>}
+      {showStatus && historyState === "error" && (
         <div className="activity-history-status">
           <p role="alert">Hareket geçmişi yüklenemedi.</p>
           <button className="secondary-action" onClick={() => void requestHistory()} type="button">Tekrar dene</button>
         </div>
       )}
-      {showItems && (items.length === 0 ? (
+      {items.length === 0 ? (!awaitingHistory && (
         <div className="activity-empty">
           <ReceiptText aria-hidden="true" size={21} />
           <p>{emptyText}</p>
         </div>
-      ) : (
+      )) : (
         <ul className="activity-list">
-          {items.map((item) => item.kind === "expense" ? (
-            <li className="activity-item" key={`expense-${item.expense.id}`}>
+          {items.slice(0, visibleCount).map((item, index) => {
+            const focusProps = {
+              tabIndex: -1,
+              ref: (element: HTMLLIElement | null) => {
+                if (element) itemRefs.current.set(index, element);
+                else itemRefs.current.delete(index);
+              },
+            };
+            return item.kind === "expense" ? (
+            <li className="activity-item" key={`expense-${item.expense.id}`} {...focusProps}>
               <article>
                 <div className="activity-item-main">
                   <span className="activity-kind"><ReceiptText aria-hidden="true" size={15} /> Harcama</span>
@@ -199,7 +211,7 @@ export default function ActivityFeed({
               </article>
             </li>
           ) : item.kind === "payment" ? (
-            <li className="activity-item" key={`payment-${item.payment.id}`}>
+            <li className="activity-item" key={`payment-${item.payment.id}`} {...focusProps}>
               <article>
                 <div className="activity-item-main">
                   <span className="activity-kind"><ArrowRightLeft aria-hidden="true" size={15} /> Yapılan ödeme</span>
@@ -215,7 +227,7 @@ export default function ActivityFeed({
               </article>
             </li>
           ) : (
-            <li className="activity-item activity-item--settlement" key={`settlement-${item.run.id}`}>
+            <li className="activity-item activity-item--settlement" key={`settlement-${item.run.id}`} {...focusProps}>
               <article>
                 <div className="activity-item-main">
                   <span className="activity-kind"><History aria-hidden="true" size={15} /> Dönem kapatıldı</span>
@@ -224,9 +236,14 @@ export default function ActivityFeed({
                 </div>
               </article>
             </li>
-          ))}
+            );
+          })}
         </ul>
-      ))}
+      )}
+      {items.length > visibleCount && <button className="secondary-action activity-more" type="button" onClick={() => {
+        setVisibleCount(visibleCount + activityPageSize);
+        window.requestAnimationFrame(() => itemRefs.current.get(visibleCount)?.focus());
+      }}>Daha fazla hareket göster</button>}
     </section>
   );
 }

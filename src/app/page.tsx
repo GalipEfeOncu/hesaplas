@@ -70,6 +70,7 @@ export default function HomePage() {
               Ev kodum var <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
           </div>
+          <p className="landing-account-note">Ev oluşturmak veya ev koduyla katılmak için Google hesabı gerekir.</p>
         </div>
 
         <section className="sample-panel" aria-label="Örnek ev hesabı">

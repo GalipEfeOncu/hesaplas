@@ -15,7 +15,7 @@ function contrast(a: string, b: string) {
 const requiredTokens = [
   "--bg", "--surface", "--surface-raised", "--surface-soft", "--text", "--text-muted",
   "--accent", "--accent-text", "--accent-hover", "--on-accent", "--positive", "--negative",
-  "--on-negative", "--warning", "--warning-surface", "--border-subtle", "--border-strong",
+  "--on-negative", "--warning", "--warning-surface", "--border-subtle", "--border-strong", "--control-border",
   "--focus", "--danger-surface", "--success-surface", "--ledger-surface", "--ledger-text",
   "--ledger-muted", "--scrim", "--shadow-selection", "--shadow-sheet",
 ].sort();
@@ -37,6 +37,9 @@ describe("appearance catalog", () => {
       };
       for (const surface of ["--bg", "--surface", "--surface-raised", "--surface-soft"]) {
         for (const foreground of ["--text", "--text-muted", "--accent-text", "--positive", "--negative"]) readable(foreground, surface);
+        for (const indicator of ["--control-border", "--focus", "--accent-text"]) {
+          expect(contrast(t[indicator], t[surface]), `${theme.id}: ${indicator} on ${surface}`).toBeGreaterThanOrEqual(3);
+        }
       }
       readable("--ledger-text", "--ledger-surface");
       readable("--ledger-muted", "--ledger-surface");

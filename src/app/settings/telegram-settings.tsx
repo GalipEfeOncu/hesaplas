@@ -21,7 +21,7 @@ function TelegramWebSetup({ command }: { command: string }) {
   }
 
   return <div className="telegram-web-setup">
-    <h4>Telegram Web ile bağla</h4>
+    <h3>Telegram Web ile bağla</h3>
     <ol>
       <li><a href="https://web.telegram.org/a/" target="_blank" rel="noreferrer">Telegram Web’i aç</a> ve özel ev grubuna gir.</li>
       <li>Grup adına dokun. <strong>{bot}</strong> hesabını gruba ekle. Grup ayarlarından botu yönetici yap ve <strong>Kullanıcı davet et</strong> iznini aç.</li>
@@ -39,9 +39,14 @@ export function TelegramSettings({ household, owner }: { household: string; owne
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
-  const [invite, setInvite] = useState("");
+  const [invite, setInvite] = useState<{ link: string; expiresAt: number }>();
+  const [notice, setNotice] = useState("");
   const [removing, setRemoving] = useState(false);
   const version = useRef(0);
+  const setupInProgress = useRef(false);
+  const inviteLink = useRef<HTMLAnchorElement>(null);
+  const inviteTrigger = useRef<HTMLButtonElement>(null);
+  const restoreInviteFocus = useRef(false);
 
   const request = useCallback(async (action: string, extra: object = {}) => {
     const res = await fetch("/api/telegram/group", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -54,8 +59,17 @@ export function TelegramSettings({ household, owner }: { household: string; owne
   const refresh = useCallback(async () => {
     const sequence = ++version.current;
     try {
-      const data = await request("status");
-      if (sequence === version.current) { setGroup(data); setError(""); }
+      const data: Group = await request("status");
+      if (sequence === version.current) {
+        if (setupInProgress.current && data.state === "off") {
+          setNotice("Kurulum sona erdi. Grubu bağlamak için kurulumu yeniden başlat.");
+          setCode("");
+          setRemoving(false);
+        }
+        setupInProgress.current = data.state === "pending" || data.state === "confirm";
+        setGroup(data);
+        setError("");
+      }
     } catch (err) {
       if (sequence === version.current) setError(err instanceof Error ? err.message : "Bağlantı durumu alınamadı.");
     }
@@ -75,23 +89,51 @@ export function TelegramSettings({ household, owner }: { household: string; owne
 
   useEffect(() => {
     if (!invite) return;
-    const timer = window.setTimeout(() => setInvite(""), 295000);
-    return () => window.clearTimeout(timer);
+    const expireInvite = () => {
+      restoreInviteFocus.current = document.activeElement === inviteLink.current;
+      setInvite(undefined);
+      setNotice("Katılım bağlantısının süresi doldu. Yeni bir bağlantı oluşturabilirsin.");
+    };
+    const checkInvite = () => { if (Date.now() >= invite.expiresAt) expireInvite(); };
+    const timer = window.setTimeout(expireInvite, Math.max(0, invite.expiresAt - Date.now()));
+    document.addEventListener("visibilitychange", checkInvite);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", checkInvite);
+    };
+  }, [invite]);
+
+  useEffect(() => {
+    if (restoreInviteFocus.current) {
+      restoreInviteFocus.current = false;
+      (invite ? inviteLink.current : inviteTrigger.current)?.focus();
+    }
   }, [invite]);
 
   async function act(action: string) {
-    setBusy(true); setError("");
+    const requestedAt = Date.now();
+    setBusy(true); setError(""); setNotice("");
     try {
       const data = await request(action, { id: group?.id, code });
-      if (action === "invite") setInvite(data.invite);
-      else { setCode(""); setInvite(""); setRemoving(false); await refresh(); }
+      if (action === "invite") {
+        restoreInviteFocus.current = document.activeElement === inviteTrigger.current;
+        setInvite({ link: data.invite, expiresAt: requestedAt + 295_000 });
+        setNotice("Katılım bağlantın hazır.");
+      } else {
+        if (action === "disconnect") {
+          setupInProgress.current = false;
+          setNotice(group?.state === "active" ? "Telegram grup bağlantısı kaldırıldı." : "Telegram kurulumu iptal edildi.");
+        }
+        setCode(""); setInvite(undefined); setRemoving(false);
+        await refresh();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bağlantını kontrol edip tekrar dene.");
     } finally { setBusy(false); }
   }
 
   return <section className="settings-block telegram-settings" aria-labelledby="telegram-heading">
-    <h3 id="telegram-heading">Ev grubu</h3>
+    <h2 id="telegram-heading">Ev grubu</h2>
     <p className="settings-muted">Gruptaki herkes harcamayı ekleyen kişiyi, tutarı, açıklamayı, kategoriyi ve paya dahil olan üyeleri görebilir. Ödemeler ve kapanan dönemler de gruba bildirilir.</p>
     {!group && !error && <p role="status">Bağlantı kontrol ediliyor…</p>}
     {group?.state === "off" && (owner ? <>
@@ -103,12 +145,14 @@ export function TelegramSettings({ household, owner }: { household: string; owne
       <button className="settings-button settings-button--primary" disabled={busy} onClick={() => void act("begin")}>Grup kurulumunu başlat</button>
     </> : <p>Ev sahibi bir grup bağladığında katılım bağlantını burada alabilirsin.</p>)}
     {group?.state === "pending" && <>
-      <p>Özel ev grubunu seç ve botun kullanıcı davet etme iznini onayla. Bot gruba bir kod gönderecek. Kurulumu 10 dakika içinde tamamla.</p>
+      <p role="status">Grup seçimi bekleniyor.</p>
+      <p>Özel ev grubunu seç ve botun kullanıcı davet etme iznini onayla. Bot gruba bir kod gönderecek. Kurulum başlatıldıktan sonra 10 dakika geçerlidir.</p>
       <a className="settings-button settings-button--primary" href={group.link} rel="noreferrer" target="_blank">Telegram uygulamasında grup seç</a>
       {group.command && <TelegramWebSetup key={group.command} command={group.command} />}
       <p className="settings-footnote">Yönetici olan bot grup mesajlarını alabilir. Kurulumu bitirmek için bu ekrana dön.</p>
     </>}
     {group?.state === "confirm" && <form onSubmit={event => { event.preventDefault(); void act("confirm"); }}>
+      <p role="status">Grup seçildi. Onay kodunu girerek kurulumu tamamla.</p>
       <label htmlFor="telegram-code"><strong>{group.title}</strong> grubuna gelen onay kodu</label>
       <input id="telegram-code" required maxLength={10} autoComplete="off" spellCheck={false} value={code}
         onChange={event => setCode(event.target.value.trim())} />
@@ -117,8 +161,8 @@ export function TelegramSettings({ household, owner }: { household: string; owne
     {group?.state === "active" && <>
       <p role="status"><strong>{group.title}</strong> bu eve bağlı.</p>
       {group.failed && <p role="alert">Bazı bildirimler gönderilemedi. Botun grupta olduğunu ve mesaj yazabildiğini kontrol et.</p>}
-      {invite ? <a className="settings-button settings-button--primary" href={invite} target="_blank" rel="noreferrer">Telegram grubuna katıl</a> :
-        <button className="settings-button settings-button--primary" disabled={busy} onClick={() => void act("invite")}>Katılım bağlantımı oluştur</button>}
+      {invite ? <a ref={inviteLink} className="settings-button settings-button--primary" href={invite.link} target="_blank" rel="noreferrer">Telegram grubuna katıl</a> :
+        <button ref={inviteTrigger} className="settings-button settings-button--primary" aria-disabled={busy} onClick={() => { if (!busy) void act("invite"); }}>{busy ? "Bağlantı hazırlanıyor…" : "Katılım bağlantımı oluştur"}</button>}
       <p className="settings-footnote">Davet 5 dakika geçerlidir. Bağlantıyı kendin açıp Telegram’da Katıl’a dokun. Zaten gruptaysan bildirimler aynı sohbete gelir.</p>
     </>}
     {owner && group && group.state !== "off" && (removing ? <div>
@@ -128,6 +172,7 @@ export function TelegramSettings({ household, owner }: { household: string; owne
     </div> : <button className="settings-text-button" disabled={busy} onClick={() => setRemoving(true)}>
       {group.state === "active" ? "Grup bağlantısını kaldır" : "Kurulumu iptal et"}</button>)}
     {error && <p role="alert">{error}</p>}
-    {(error || group?.state === "pending") && <button className="settings-text-button" disabled={busy} onClick={() => void refresh()}>Durumu yenile</button>}
+    <p className="settings-inline-notice" role="status">{notice}</p>
+    {(error || group?.state === "pending" || group?.state === "confirm") && <button className="settings-text-button" disabled={busy} onClick={() => void refresh()}>Durumu yenile</button>}
   </section>;
 }
