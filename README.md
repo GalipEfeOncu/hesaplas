@@ -2,16 +2,21 @@
 
 *Ortak işler, tek yerde.*
 
+![Hesaplaş logo and tagline](./docs/design/hesaplas/hesaplas-onizleme.png)
+
+[![Quality](https://github.com/GalipEfeOncu/hesaplas/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/GalipEfeOncu/hesaplas/actions/workflows/quality.yml)
+
 A mobile-first progressive web app for housemates to record shared expenses and cleaning, see who owes whom and close out a settlement period.
 
 **Status:** Live PWA · in active use · **Stack:** Next.js · TypeScript · Supabase Auth and PostgreSQL
 
-[Open Hesaplaş](https://ev-harcama-takip.vercel.app/) · [Quality workflow](./.github/workflows/quality.yml)
+**[Open Hesaplaş](https://ev-harcama-takip.vercel.app/)** (the interface is in Turkish)
 
 ## What it does
 
 - Creates households with invitation codes and records expenses, member shares and direct repayments.
-- Explains open balances and archives expenses and repayments together when a period is closed.
+- Splits an expense equally or by individual amounts, and supports partial repayments without closing the period.
+- Reduces open balances to a short list of who pays whom, and archives expenses and repayments together when a period is closed.
 - Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
 - Supports Google sign-in, installable PWA behavior, optional household Telegram notifications and per-account appearance preferences.
 
@@ -23,6 +28,10 @@ Use Node.js and npm. Copy [`.env.example`](./.env.example) to `.env.local`, fill
 npm ci
 npm run dev
 ```
+
+The admin panel and Telegram notifications are optional. Their server-only variables are listed in `.env.example` and explained in the [admin](./docs/admin-panel.md) and [Telegram](./docs/telegram.md) guides.
+
+### Authentication setup
 
 Enable Google in Supabase Auth and configure its Google OAuth client using the callback shown in the Supabase dashboard. Allow `http://localhost:3000/auth/callback` for local development and `https://ev-harcama-takip.vercel.app/auth/callback` for production. Use `https://ev-harcama-takip.vercel.app` as the production Site URL and browser origin. Preserve manual account linking while migrating existing anonymous households. Without Supabase configuration, Google sign-in and new households are unavailable.
 
@@ -43,7 +52,7 @@ npm run lint
 npm run build
 ```
 
-See the [testing guide](./docs/testing.md) for manual PWA, authentication and end-to-end checks.
+CI runs the same checks and tests the database migrations against a local Supabase instance. See the [testing guide](./docs/testing.md) for manual PWA, authentication and end-to-end checks.
 
 ## Scope and limitations
 
@@ -58,3 +67,7 @@ Shared household data relies on Supabase Auth and row-level security. Offline sh
 - [Admin access](./docs/admin-panel.md)
 - [Feature roadmap](./docs/planning/feature-roadmap.md)
 - [Product and technical plan](./docs/planning/product-plan.md)
+
+## License
+
+[MIT License](./LICENSE). Third-party material, including the agent skills under `.agents/`, remains under its own license.
