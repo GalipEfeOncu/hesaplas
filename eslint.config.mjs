@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Project guidance and generated design artifacts are not application source.
-    ".agents/**",
+    ".claude/**",
     ".impeccable/**",
   ]),
 ]);

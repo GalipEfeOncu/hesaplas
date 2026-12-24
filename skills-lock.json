@@ -11,7 +11,7 @@
       "commit": "179c3919db60d1b097268e241c96cd198698a929",
       "computedHash": "f73d98c88105cd9aa4e99477528cd8c04b03b8796aebd9a0dd58c4761bb99f2f",
       "ref": "skill-v4.13.2",
-      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "skillPath": ".claude/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
       "sourceType": "github"
     },
