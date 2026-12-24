@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { isAuthApiError, isAuthSessionMissingError, type User } from "@supabase/supabase-js";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { toAccountSnapshot } from "@/features/auth/client";
+import { loadConsistentLedger } from "./consistent-ledger";
 import {
   HouseholdMembershipNotFoundError,
   loadRemoteActivityHistory,
@@ -13,9 +14,10 @@ import {
   loadRemoteSettlementRuns,
 } from "./data-service";
 import {
-  readLocalDebtPayments, readLocalExpenses, readLocalMembers, readLocalSession, readLocalSettlementRuns,
+  forgetLocalSession, preferredHouseholdId, readLocalDebtPayments, readLocalExpenses, readLocalMembers, readLocalSession, readLocalSettlementRuns,
   saveLocalSession, SESSION_KEY, type LocalSession,
 } from "./local-store";
+import { listRemoteHouseholds, type HouseholdMembership } from "./membership-service";
 import { RequestCache } from "./request-cache";
 import type { SettlementRun } from "./types";
 
@@ -30,6 +32,7 @@ const EMPTY_RUNS: Runs = [];
 const LOCAL_ACCOUNT = { isAnonymous: false, hasGoogleIdentity: false, email: null, displayName: "" };
 const membershipCache = new RequestCache<LocalSession | null>((error) =>
   error instanceof HouseholdMembershipNotFoundError || isAuthSessionMissingError(error));
+const householdListCache = new RequestCache<HouseholdMembership[]>();
 const memberCache = new RequestCache<Members>();
 const ledgerCache = new RequestCache<Ledger>();
 const runCache = new RequestCache<Runs>();
@@ -45,6 +48,15 @@ let authEpoch = 0;
 let hiddenSince: number | null = null;
 let resumeCheck: Promise<void> | null = null;
 
+function clearCaches() {
+  membershipCache.clear();
+  householdListCache.clear();
+  memberCache.clear();
+  ledgerCache.clear();
+  runCache.clear();
+  historyCache.clear();
+}
+
 function publishAuth(user: User | null, error?: unknown) {
   if (!auth.pending && auth.user === user && auth.error === error) return;
   const changed = auth.user?.id !== user?.id;
@@ -55,11 +67,7 @@ function publishAuth(user: User | null, error?: unknown) {
     if (scope === null || authEpoch > 1) {
       try { window.localStorage.removeItem(SESSION_KEY); } catch { /* Browser storage can be unavailable. */ }
     }
-    membershipCache.clear();
-    memberCache.clear();
-    ledgerCache.clear();
-    runCache.clear();
-    historyCache.clear();
+    clearCaches();
   }
   authListeners.forEach((listener) => listener());
 }
@@ -140,9 +148,15 @@ function cacheKey(scope: string | null, householdId: string | null) {
   return scope === null ? null : JSON.stringify([scope, householdId]);
 }
 
+/** Call after joining or creating a household. A returning member must not see results cached before the return. */
 export function invalidateLatestHousehold() {
-  const key = cacheKey(auth.scope, null);
-  if (key) membershipCache.invalidate(key);
+  clearCaches();
+}
+
+/** Call after leaving a household, so no screen can reopen it from this browser. */
+export function forgetHousehold(householdId: string) {
+  try { forgetLocalSession(householdId); } catch { /* Browser storage can be unavailable. */ }
+  clearCaches();
 }
 
 async function readMembership(userId: string | undefined, householdId: string | null) {
@@ -187,15 +201,17 @@ function useResource<T>(cache: RequestCache<T>, key: string | null, read: () => 
   return { ...snapshot, refresh, loading: enabled && Boolean(key) && snapshot.value === undefined && snapshot.error === undefined };
 }
 
-type Options = { latest?: boolean; membership?: boolean; members?: boolean; ledger?: boolean; runs?: boolean | "local" };
+type Options = {
+  membership?: boolean; members?: boolean; ledger?: boolean; runs?: boolean | "local"; households?: boolean;
+};
 
 export function useHouseholdData(requestedId: string | null, {
-  latest: useLatest = false, membership = true, members = false, ledger = false, runs = false,
+  membership = true, members = false, ledger = false, runs = false, households = false,
 }: Options = {}) {
   const browserAuth = useSyncExternalStore(subscribeAuth, () => auth, () => INITIAL_AUTH);
   const { user, scope } = browserAuth;
   const stored = useMemo(() => remote && (requestedId || !scope) ? null : readLocalSession(), [requestedId, scope]);
-  const preferredId = requestedId || (!useLatest && stored?.householdId) || null;
+  const preferredId = preferredHouseholdId(requestedId, stored);
   const preferredKey = cacheKey(scope, preferredId);
 
   const userId = user?.id;
@@ -223,16 +239,19 @@ export function useHouseholdData(requestedId: string | null, {
   const readMembers = useCallback(async () =>
     session ? remote ? loadRemoteMembers(session) : readLocalMembers(session) : [], [session]);
   const readLedger = useCallback(async () => {
-    if (!session) return { expenses: [], debtPayments: [] };
-    return remote ? loadRemoteOpenLedger(session)
+    if (!session || !sessionKey) return { expenses: [], debtPayments: [] };
+    return remote
+      ? loadConsistentLedger(sessionKey, memberCache, () => loadRemoteOpenLedger(session), readMembers, FRESH_FOR)
       : { expenses: readLocalExpenses(session), debtPayments: readLocalDebtPayments(session) };
-  }, [session]);
+  }, [readMembers, session, sessionKey]);
   const readRuns = useCallback(async () =>
     session ? remote ? loadRemoteSettlementRuns(session) : readLocalSettlementRuns(session) : [], [session]);
 
   const memberQuery = useResource(memberCache, sessionKey, readMembers, Boolean(session) && members);
   const ledgerQuery = useResource(ledgerCache, sessionKey, readLedger, Boolean(session) && ledger);
   const runQuery = useResource(runCache, sessionKey, readRuns, Boolean(session) && (runs === true || (runs === "local" && !remote)));
+  const readHouseholds = useCallback(async () => userId ? listRemoteHouseholds(userId) : [], [userId]);
+  const householdQuery = useResource(householdListCache, defaultKey, readHouseholds, households);
   const account = useMemo(() => remote ? user && toAccountSnapshot(user) : LOCAL_ACCOUNT, [user]);
   const authorized = () => !remote || (scope !== null && auth.scope === scope);
 
@@ -249,6 +268,18 @@ export function useHouseholdData(requestedId: string | null, {
     const explicitKey = cacheKey(scope, next.householdId);
     if (explicitKey) membershipCache.set(explicitKey, next, FRESH_FOR);
     if (defaultKey && latest.value?.householdId === next.householdId) membershipCache.set(defaultKey, next, FRESH_FOR);
+    const list = defaultKey ? householdListCache.get(defaultKey).value : undefined;
+    if (defaultKey && list) {
+      const { householdName, memberName, role } = next;
+      householdListCache.set(defaultKey, list.map((household) =>
+        household.householdId === next.householdId ? { ...household, householdName, memberName, role } : household), FRESH_FOR);
+    }
+  }
+
+  function updateMembers(update: (members: Members) => Members) {
+    if (!sessionKey || !authorized()) return;
+    const current = memberCache.get(sessionKey).value;
+    if (current) memberCache.set(sessionKey, update(current), FRESH_FOR);
   }
 
   function refreshAfterWrite(closed?: { expenseIds: string[]; paymentIds: string[] }) {
@@ -279,11 +310,11 @@ export function useHouseholdData(requestedId: string | null, {
 
   async function retry() {
     if (browserAuth.error) return refreshAuth();
-    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true)]);
+    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true)]);
   }
 
   return {
-    remote, session, account, updateOpen, updateSession, refreshAfterWrite, retry, loadHistory,
+    remote, session, account, updateOpen, updateSession, updateMembers, refreshAfterWrite, retry, loadHistory,
     scope: remote ? scope : "local",
     signedOut: remote && !browserAuth.pending && !user && !browserAuth.error,
     accountLoading: browserAuth.pending,
@@ -293,6 +324,8 @@ export function useHouseholdData(requestedId: string | null, {
     members: memberQuery.value,
     membersLoading: memberQuery.loading,
     membersError: memberQuery.error,
+    households: householdQuery.value,
+    householdsError: householdQuery.error,
     ledger: ledgerQuery.value,
     ledgerLoading: ledgerQuery.loading,
     ledgerError: ledgerQuery.error,
