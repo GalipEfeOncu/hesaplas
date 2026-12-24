@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             <li><strong>Supabase</strong> oturum açma ve veritabanı hizmetini sağlar. Hesap ve ev kayıtları burada tutulur.</li>
             <li><strong>Vercel</strong> uygulamayı yayınlar ve ziyaret ölçümünü yapar.</li>
             <li><strong>Google</strong> hesabınla giriş yapmanı sağlar.</li>
-            <li><strong>Telegram</strong> yalnızca ev sahibi bir grup bağlarsa kullanılır. Yeni harcamalarda kaydı giren ve ödeyen kişi, tutar, açıklama, kategori ve paya dahil olanlar gruba gönderilir. Ödeme ve dönem kapanışında kısa bir bildirim gider. Bot gruptaki diğer sohbet mesajlarını kaydetmez.</li>
+            <li><strong>Telegram</strong> yalnızca ev sahibi bir grup bağlarsa kullanılır. Eklenen, düzenlenen ve silinen harcamalarda işlemi yapan ve ödeyen kişi, tutar, açıklama, kategori ve paylar gruba gönderilir. Silinen ödemelerde taraflar, tutar ve not yer alır. Yeni ödeme ve dönem kapanışında kısa bir bildirim gider. Bot gruptaki diğer sohbet mesajlarını kaydetmez.</li>
           </ul>
           <p>Bu hizmetler, bağlantı sırasında IP adresi gibi teknik kayıtları da işleyebilir. Harcama ve temizlik kayıtların reklam amacıyla kullanılmaz.</p>
         </section>
@@ -115,11 +115,11 @@ export default function PrivacyPage() {
           <h2 id="privacy-deletion">Saklama ve hesap silme</h2>
           <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır.</p>
           <ol>
-            <li>Açık borç ve alacağını kapat. Ev sahibiysen ev sahipliğini başka bir üyeye devret.</li>
+            <li>Açık borç ve alacağını kapat. Ev sahibiysen ve evde başka üye varsa ev sahipliğini devret.</li>
             <li>Üyesi olduğun bütün evlerden ayrıl.</li>
             <li><strong>Ayarlar → Hesap</strong> bölümünden hesabını sil.</li>
           </ol>
-          <p>Hesabın silinince ortak para kayıtları ev arkadaşlarının hesabı bozulmasın diye evde kalır; adın yerine “Ayrılan üye” yazar.</p>
+          <p>Hesabın silinince ortak kayıtlar ev arkadaşlarının hesabı bozulmasın diye evde kalır. Üye listesinde, para kayıtlarında ve işlem geçmişinde adın yerine “Ayrılan üye” yazar. Hesap silme özelliğinden önce girilmiş temizlik kayıtlarındaki ad ile açıklama ve notlara elle yazılmış adlar değişmez.</p>
         </section>
 
         <section aria-labelledby="privacy-rights">

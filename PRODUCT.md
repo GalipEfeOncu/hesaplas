@@ -25,7 +25,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 - A direct payment records money that already changed hands. It can be partial and does not close the period. It cannot exceed what the sender owes or the recipient is owed.
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
 - Closing a period archives its open expenses and payments together. The next calculation uses only records added since.
-- The cleaning history records the area, cleaner, and date. Members choose a preset, write a one-off area, or save an area for the household.
+- A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
+- The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
 
 ## Capabilities and Constraints
 
@@ -33,6 +34,10 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Money is stored in whole kuruş. An equal split gives leftover kuruş to the first participants one by one, so shares always add up to the total.
 - With individual amounts, the expense total stays fixed. A share edited by hand stays fixed and the rest is divided among the other selected members.
 - Creating, joining, and changing shared data requires a Google identity through Supabase Auth. An older anonymous session can link Google without changing its user ID.
+- Leaving or being removed requires a zero open balance. An owner with housemates transfers ownership first. When the last member leaves, the household closes for good.
+- Former members stay on existing records and count in balances, but cannot be added to new expenses.
+- A person can belong to several households. Each browser reopens the household it showed last.
+- Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Household codes are stored only as hashes. The owner can issue a new code, which invalidates the old one.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.

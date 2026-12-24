@@ -25,6 +25,6 @@ The primary action is recording an expense. The secondary action is reviewing th
 
 **FIRST VIEWPORT:** At 390 × 844, show household identity, personal balance, open expense total, and the start of activity. The fixed action bar holds “Harcama ekle”. Link to all member balances before activity, and place direct payment recording near the payment summary. At 1440 × 900, show the summary, primary action, and member balances on the left and activity on the right. Settings opens from the household header.
 
-**FORM:** The focal ledger uses warm off-white in the default light theme and raised charcoal in the default dark theme. Scopes other than open activity also show each dated period closure with its record counts. In custom sharing, show both fixed and automatic shares and the total allocated automatically.
+**FORM:** The focal ledger uses warm off-white in the default light theme and raised charcoal in the default dark theme. Scopes other than open activity also show each dated period closure with its record counts. A former member with an open balance stays in the list, marked “Ayrıldı”. Open payments can be deleted with the same confirmation as expenses. In custom sharing, show both fixed and automatic shares and the total allocated automatically.
 
 **FINISH:** check both themes at 390 × 844 and 1440 × 900, verify contrast and horizontal overflow, and document any authenticated route that cannot be populated safely.

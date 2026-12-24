@@ -9,7 +9,7 @@ Yönetici şunları yapabilir:
 - **Evi siler:** ev adını yeniden yazarak onaylar.
 - **Kullanıcı hesabını siler:** hesap hiçbir eve bağlı olmamalıdır. E-postayı, e-posta yoksa hesap kimliğini yazarak onaylar.
 
-Panelden üyelik düzenlenemez.
+Panelden üyelik düzenlenemez. Üyeler bunu uygulamadaki **Ayarlar → Ev ve üyeler** bölümünden yapar.
 
 ## Kurulum
 
@@ -31,7 +31,8 @@ SUPABASE_SECRET_KEY=<Supabase Dashboard > Project Settings > API Keys içindeki 
 - Sayfa ve her işlem, oturumu sunucuda yeniden doğrular. Oturumu olmayan ana sayfaya döner; Google kimliği veya `ADMIN_EMAILS` izni olmayan 404 görür.
 - Ev adı değiştirme ve silme RPC'lerini yalnızca `service_role` çalıştırabilir. RPC, işlemi yapan yöneticinin Google kimliğini ayrıca kontrol eder.
 - Ev silme kalıcıdır. Üyelikler, harcamalar, ödemeler, dönemler, temizlik kayıtları ve Telegram bağlantısı da silinir. **İşlem geçmişi veritabanında saklanır.** Kullanıcı hesapları silinmez.
-- Şu hesaplar silinemez: kendi hesabın, izin listesindeki başka bir yönetici, bir evin sahibi veya aktif ya da pasif üyesi. Bu kuralı veritabanı da uygular. Eski finansal kaydı olan bir hesap, eve bağlı görünmese de silinemeyebilir.
+- Şu hesaplar silinemez: kendi hesabın, izin listesindeki başka bir yönetici, bir evin sahibi veya aktif ya da pasif üyesi. Bu kuralı veritabanı da uygular.
+- Kullanıcı, bütün evlerinden ayrıldıktan sonra hesabını **Ayarlar** içinden kendisi silebilir. `prepare_account_deletion` önce üyelik adını, bağlı temizlik kayıtlarını ve işlem geçmişini “Ayrılan üye” yapar; para kayıtları evde kalır. Panel bu adımı çalıştırmaz, bu yüzden pasif üyeliği olan hesabı silemez.
 
 ## Sorun giderme
 

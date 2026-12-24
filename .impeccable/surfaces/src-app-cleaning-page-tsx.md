@@ -21,6 +21,6 @@ Ev veya yurt arkadaşları için ortak temizlik geçmişi. Pano, Ev hesabı ve T
 
 **FIRST VIEWPORT**  Temizlik başlığının altında masaüstünde form ve tarih sıralı geçmiş yan yana durur. Telefonda son kayıtlar görünür ve “Temizlik kaydı ekle” formu açar. Form kapatılıp yeniden açıldığında taslak korunur.
 
-**FORM**  Mevcut sitenin bir uzantısı. Hazır alanlar mutfak, banyo ve ortak alan gruplarına ayrılır. Eve özel seçimler aynı listede yer alır. Kayıtlar ev üyeliğiyle korunur. Görev atama ve nöbet sırası kapsam dışıdır; ileride yapılırsa `docs/planning/ek-ozellikler.md` geçerlidir.
+**FORM**  Mevcut sitenin bir uzantısı. Hazır alanlar mutfak, banyo ve ortak alan gruplarına ayrılır. Eve özel seçimler aynı listede yer alır. Kayıtlar ev üyeliğiyle korunur ve onayla silinir. Kaydı giren kişi temizleyenden farklıysa “Kaydeden” olarak görünür. Görev atama ve nöbet sırası kapsam dışıdır; ileride yapılırsa `docs/planning/ek-ozellikler.md` geçerlidir.
 
 **FINISH**  Masaüstü ve telefon görünümünü, klavye erişimini, tek seferlik ve kalıcı alan akışlarını ve evler arası veri yalıtımını doğrula.

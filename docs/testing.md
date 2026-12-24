@@ -8,7 +8,7 @@ npm run lint
 npm run build
 ```
 
-GitHub Actions aynı üç komutu ve aşağıdaki SQL testlerini her push ve pull request'te çalıştırır.
+GitHub Actions bu komutları, ekran akışlarını ve aşağıdaki SQL testlerini her push ve pull request'te çalıştırır.
 
 Tek dosya: `npx vitest run src/features/household/calculations.test.ts`
 

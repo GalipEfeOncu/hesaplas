@@ -1,6 +1,6 @@
 # Telegram grup bildirimleri
 
-Her ev isteğe bağlı olarak bir özel Telegram grubuna bağlanır. Yeni harcama, ödeme ve dönem kapanışı gruba yazılır. Bütün evler aynı botu kullanır; bir grup yalnızca bir eve bağlanabilir.
+Her ev isteğe bağlı olarak bir özel Telegram grubuna bağlanır. Yeni harcama ve ödemeler, harcama düzenlemeleri, silinen kayıtlar ve dönem kapanışı gruba yazılır. Bütün evler aynı botu kullanır; bir grup yalnızca bir eve bağlanabilir.
 
 - [Ev sahibi için kurulum](#ev-sahibi-için-kurulum)
 - [Üye için kullanım](#üye-için-kullanım)
@@ -18,9 +18,9 @@ Her ev isteğe bağlı olarak bir özel Telegram grubuna bağlanır. Yeni harcam
 
 **Start Bot** düğmesi grup seçimini açmazsa Hesaplaş'taki **Telegram Web ile bağla** bölümünü kullan: botu gruba yönetici olarak ekle, **Komutu kopyala** ile aldığın komutu gruba gönder.
 
-Eski kayıtlar için toplu mesaj gönderilmez. Harcama mesajında kaydı giren kişi, tutar, açıklama, kategori ve paya dahil olanlar görünür; ödeyen farklıysa o da yazılır. Bot yönetici olduğu için grup mesajlarını alabilir, ancak Hesaplaş kurulum komutu ve grup geçişi dışındakileri işlemez.
+Eski kayıtlar için toplu mesaj gönderilmez. Harcama mesajında kaydı giren kişi, tutar, açıklama, kategori ve paya dahil olanlar görünür; ödeyen farklıysa o da yazılır. Düzenleme mesajı yalnızca değişen alanları eski ve yeni haliyle gösterir. Silme mesajı silinen kaydı özetler. Bot yönetici olduğu için grup mesajlarını alabilir, ancak Hesaplaş kurulum komutu ve grup geçişi dışındakileri işlemez.
 
-Uygulamadan bağlantıyı kaldırmak bütün ev için gönderimi durdurur. Grup ve eski mesajlar Telegram'da kalır. Evden ayrılan kişiyi Telegram grubundan ayrıca çıkar.
+Uygulamadan bağlantıyı kaldırmak bütün ev için gönderimi durdurur. Grup ve eski mesajlar Telegram'da kalır. Evden ayrılan veya çıkarılan kişiyi Telegram grubundan ayrıca çıkar. Ev sahipliği devredilince etkin bağlantı yeni ev sahibine geçer, yarım kalmış kurulum silinir. Son üye ayrılınca bağlantı kaldırılır.
 
 ## Üye için kullanım
 
@@ -62,7 +62,7 @@ Bot token'ını yenilersen Vercel'i güncelle, yeniden dağıt ve webhook betiğ
 
 ## Nasıl çalışır
 
-- Veritabanı tetikleyicileri, ana kayıtla aynı işlemde kuyruğa bir gönderim işi ekler. Bağlantı silinince bekleyen işler de silinir.
+- Ana kayıtla aynı veritabanı işleminde kuyruğa bir gönderim işi eklenir. Değeri değişmeyen kaydetme ve dönem kapanırken harcamaların arşivlenmesi ayrı mesaj üretmez. Bağlantı silinince bekleyen işler de silinir.
 - Kuyruğa iş eklenince pg_net gönderim adresini hemen çağırır. Cron dakikada bir kalan işleri ve tekrar denemelerini alır.
 - Geçici hatada ilk bekleme beş saniyedir ve bir saate kadar artar. Telegram daha uzun isterse o süreye uyulur. Bot izni hatasında saatte bir yeniden denenir, bu yüzden izin düzelince gönderim kendiliğinden sürer.
 - Kalıcı hata veya art arda 12 başarısız deneme ev sahibine uyarı olarak görünür.
@@ -72,7 +72,7 @@ Bot token'ını yenilersen Vercel'i güncelle, yeniden dağıt ve webhook betiğ
 
 İki deneme evi ve iki ayrı özel grupla:
 
-- Bir eve harcama, ödeme ve dönem kapanışı kaydet. Bildirim yalnızca o evin grubuna gelmeli ve düğme doğru panoyu açmalı.
+- Bir eve harcama ve ödeme kaydet, harcamayı düzenle, ikisini de sil, sonra bir dönem kapat. Bildirim yalnızca o evin grubuna gelmeli ve düğme doğru panoyu açmalı.
 - Üye hesabıyla davet al. Yönetim düğmeleri yalnızca ev sahibine görünmeli.
 - Yanlış ve süresi dolmuş kodu, kurulumu iptal etmeyi ve bağlantı kaldırıldıktan sonra harcama eklemeyi dene.
 - Bütün adımları telefonda da kontrol et.

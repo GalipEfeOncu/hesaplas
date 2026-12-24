@@ -18,6 +18,7 @@ A mobile-first progressive web app for housemates to record shared expenses and 
 - Splits an expense equally or by individual amounts, and supports partial repayments without closing the period.
 - Reduces open balances to a short list of who pays whom, and archives expenses and repayments together when a period is closed.
 - Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
+- Lets members leave, and owners rename the household, remove members or transfer ownership.
 - Supports Google sign-in, installable PWA behavior, optional household Telegram notifications and per-account appearance preferences.
 
 ## Getting started
@@ -57,11 +58,11 @@ npm run lint
 npm run build
 ```
 
-CI runs the same checks and tests the migrations against a temporary local Supabase instance. The [testing guide](./docs/testing.md) covers end-to-end, database, and manual checks.
+CI runs the same checks and the browser flows, and tests the migrations against a temporary local Supabase instance. The [testing guide](./docs/testing.md) covers end-to-end, database, and manual checks.
 
 ## Scope and limitations
 
-Row-level security limits household data to its members. Shared data cannot be written offline.
+Row-level security limits household data to its members. The [privacy page](https://ev-harcama-takip.vercel.app/gizlilik) lists what is stored. Shared data cannot be written offline.
 
 ## Documentation
 
