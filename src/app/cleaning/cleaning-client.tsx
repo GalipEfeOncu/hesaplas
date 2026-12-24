@@ -1,15 +1,17 @@
 "use client";
 
-import { CalendarDays, Check, ClipboardList, Plus, Sparkles } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, Plus, Sparkles, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { loadCleaningAreas, loadCleaningHistory, recordCleaning, type CleaningArea, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
+import { deleteCleaningLog, loadCleaningAreas, loadCleaningHistory, recordCleaning, type CleaningArea, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
+import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { LocalSession } from "@/features/household/local-store";
 import type { Member } from "@/features/household/types";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import HouseholdNavigation from "../_components/household-navigation";
+import DashboardDialog from "../dashboard/dashboard-dialog";
 
 const CUSTOM_AREA = "custom";
 const AREA_GROUPS = ["Mutfak", "Banyo ve tuvalet", "Ortak alanlar", null];
@@ -72,7 +74,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
   const { householdId, householdName, memberId } = session;
   const [revision, setRevision] = useState(0);
   const [areas, setAreas] = useState<CleaningArea[]>();
-  const [areaError, setAreaError] = useState(false);
+  const [areaError, setAreaError] = useState("");
   const [areaRetry, setAreaRetry] = useState(0);
   const [entryOpen, setEntryOpen] = useState(false);
   const [areaId, setAreaId] = useState("");
@@ -92,9 +94,9 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
     void loadCleaningAreas(householdId, controller.signal).then((nextAreas) => {
       if (controller.signal.aborted) return;
       setAreas(nextAreas);
-      setAreaError(false);
-    }, () => {
-      if (!controller.signal.aborted) setAreaError(true);
+      setAreaError("");
+    }, (error) => {
+      if (!controller.signal.aborted) setAreaError(householdErrorMessage(error, "Alan listesi alınamadı."));
     });
     return () => controller.abort();
   }, [householdId, canWrite, revision, areaRetry]);
@@ -141,9 +143,9 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
       setCleanedOn(localDateInputValue());
       setSaved(true);
       setRevision((current) => current + 1);
-    } catch {
+    } catch (error) {
       if (request.current) request.current.sending = false;
-      setSaveError("Kayıt eklenemedi. Bilgileri ve bağlantını kontrol edip tekrar dene.");
+      setSaveError(householdErrorMessage(error, "Kayıt eklenemedi. Bilgileri ve bağlantını kontrol edip tekrar dene."));
     } finally {
       setSaving(false);
     }
@@ -177,9 +179,9 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
             ) : (
               <form onSubmit={save} onChange={() => { setSaved(false); setSaveError(""); }}>
                 {areaError && <div className="cleaning-load-error inline-error">
-                  <span role="alert">Alan listesi alınamadı. Alanı elle yazabilirsin.</span>
+                  <span role="alert">{areaError} Alanı elle yazabilirsin.</span>
                   <button className="secondary-action" type="button" onClick={() => {
-                    setAreaError(false);
+                    setAreaError("");
                     setAreaRetry((current) => current + 1);
                   }}>Tekrar dene</button>
                 </div>}
@@ -233,7 +235,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
             )}
           </section>
 
-          <CleaningHistory householdId={householdId} revision={revision} />
+          <CleaningHistory householdId={householdId} revision={revision} canWrite={canWrite} />
         </div>
       </div>
     </main>
@@ -245,14 +247,19 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
 }
 
-function CleaningHistory({ householdId, revision }: { householdId: string; revision: number }) {
+function CleaningHistory({ householdId, revision, canWrite }: { householdId: string; revision: number; canWrite: boolean }) {
   const [visible, setVisible] = useState(HISTORY_BATCH);
   const [data, setData] = useState<Awaited<ReturnType<typeof loadCleaningHistory>>>();
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [pendingDelete, setPendingDelete] = useState<CleaningLog | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleted, setDeleted] = useState(false);
+  const deleteTrigger = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -260,15 +267,49 @@ function CleaningHistory({ householdId, revision }: { householdId: string; revis
       if (controller.signal.aborted) return;
       if (!nextData.hasMore && document.activeElement === moreButton.current) heading.current?.focus();
       setData(nextData);
-      setLoadError(false);
+      setLoadError("");
       setLoadingMore(false);
-    }, () => {
+    }, (error) => {
       if (controller.signal.aborted) return;
-      setLoadError(true);
+      setLoadError(householdErrorMessage(error, "Temizlik geçmişi güncellenemedi."));
       setLoadingMore(false);
     });
     return () => controller.abort();
   }, [householdId, revision, retry, visible]);
+
+  // Runs after the dialog has closed; the rest of the page cannot take focus before that.
+  useEffect(() => {
+    const trigger = deleteTrigger.current;
+    if (pendingDelete || !trigger) return;
+    deleteTrigger.current = null;
+    if (trigger.isConnected) trigger.focus({ preventScroll: true });
+    else heading.current?.focus();
+  }, [pendingDelete]);
+
+  function closeDeleteDialog() {
+    if (deleting) return;
+    setPendingDelete(null);
+    setDeleteError("");
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    const { id } = pendingDelete;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteCleaningLog(householdId, id);
+      setData((current) => current && { ...current, logs: current.logs.filter((log) => log.id !== id) });
+      setDeleted(true);
+      setPendingDelete(null);
+    } catch (error) {
+      setDeleteError(householdErrorMessage(error, "Kayıt silinemedi. Tekrar dene."));
+    } finally {
+      setDeleting(false);
+      // Also refresh after a failure: another member may have deleted the record already.
+      setRetry((current) => current + 1);
+    }
+  }
 
   const logs = data?.logs;
   const byDate = new Map<string, CleaningLog[]>();
@@ -282,9 +323,9 @@ function CleaningHistory({ householdId, revision }: { householdId: string; revis
     <section className="cleaning-panel cleaning-history" aria-labelledby="cleaning-history-title">
       <h2 ref={heading} id="cleaning-history-title" tabIndex={-1}><ClipboardList size={21} aria-hidden="true" /> Temizlik geçmişi</h2>
       {loadError && <div className="cleaning-load-error inline-error">
-        <span role="alert">Temizlik geçmişi güncellenemedi.</span>
+        <span role="alert">{loadError}</span>
         <button className="secondary-action" type="button" onClick={() => {
-          if (!data) setLoadError(false);
+          if (!data) setLoadError("");
           setRetry((current) => current + 1);
         }}>Tekrar dene</button>
       </div>}
@@ -296,16 +337,41 @@ function CleaningHistory({ householdId, revision }: { householdId: string; revis
       {[...byDate].map(([date, entries]) => <div className="cleaning-day" key={date}>
         <h3><CalendarDays size={16} aria-hidden="true" /><time dateTime={date}>{formatDate(date)}</time></h3>
         <ul>
-          {entries.map((log) => <li key={log.id}><strong>{log.area_name}</strong><span>{log.cleaner_name}</span></li>)}
+          {entries.map((log) => <li key={log.id}>
+            <strong>{log.area_name}</strong>
+            <span className="cleaning-people">
+              {log.cleaner_name}
+              {log.recorded_by_name && log.recorded_by_name !== log.cleaner_name && <small>Kaydeden: {log.recorded_by_name}</small>}
+            </span>
+            {canWrite && <button className="icon-button cleaning-delete" type="button"
+              aria-label={`${log.area_name}, ${log.cleaner_name}, ${formatDate(date)} kaydını sil`}
+              onClick={(event) => {
+                deleteTrigger.current = event.currentTarget;
+                setDeleted(false);
+                setPendingDelete(log);
+              }}><Trash2 size={17} aria-hidden="true" /></button>}
+          </li>)}
         </ul>
       </div>)}
       {data?.hasMore && <button ref={moreButton} className="secondary-action cleaning-older" type="button"
-        aria-disabled={loadingMore || loadError} onClick={() => {
+        aria-disabled={loadingMore || Boolean(loadError)} onClick={() => {
           if (loadingMore || loadError) return;
           setLoadingMore(true);
           setVisible((current) => current + HISTORY_BATCH);
         }}>{loadingMore ? "Geçmiş yükleniyor…" : "Daha eski kayıtları göster"}</button>}
-      {logs && <p className="visually-hidden" role="status">{logs.length} temizlik kaydı gösteriliyor.</p>}
+      {logs && <p className="visually-hidden" role="status">{deleted && "Temizlik kaydı silindi. "}{logs.length} temizlik kaydı gösteriliyor.</p>}
+
+      {pendingDelete && <DashboardDialog className="delete-modal" alert labelledBy="cleaning-delete-title"
+        describedBy="cleaning-delete-description" onDismiss={closeDeleteDialog}>
+        <div className="delete-modal-mark" aria-hidden="true"><Trash2 size={21} /></div>
+        <h2 id="cleaning-delete-title">Temizlik kaydını sil?</h2>
+        <p id="cleaning-delete-description"><strong>{pendingDelete.area_name}</strong> · {pendingDelete.cleaner_name} · {formatDate(pendingDelete.cleaned_on)}. Bu kayıt evdeki herkes için silinir ve geri alınamaz.</p>
+        {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+        <div className="delete-modal-actions">
+          <button className="secondary-action" data-dialog-focus disabled={deleting} onClick={closeDeleteDialog} type="button">Vazgeç</button>
+          <button className="delete-confirm-action" disabled={deleting} onClick={() => void confirmDelete()} type="button">{deleting ? "Siliniyor…" : "Kaydı sil"}</button>
+        </div>
+      </DashboardDialog>}
     </section>
   );
 }
