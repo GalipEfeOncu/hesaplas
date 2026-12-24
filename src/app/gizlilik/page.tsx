@@ -5,9 +5,9 @@ import { BRAND_NAME } from "@/lib/brand";
 import BrandLink from "../_components/brand-logo";
 import "./privacy.css";
 
-// Fill in before launch. The page says the details will be added while these are empty.
-const DATA_CONTROLLER = { name: "", contact: "" };
-const UPDATED_ON = { value: "2026-12-24", label: "24 Aralık 2026" };
+// While the contact is empty, the page says it will be added.
+const DATA_CONTROLLER = { name: "Galip Efe Öncü", contact: "" };
+const UPDATED_ON = { value: "2026-12-25", label: "25 Aralık 2026" };
 
 export const metadata: Metadata = {
   title: "Gizlilik ve kişisel veriler",
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           <h2 id="privacy-controller">Veri sorumlusu</h2>
           <p>
             {name ? `Veri sorumlusu ${name}.` : `Veri sorumlusu, ${BRAND_NAME} uygulamasını işleten kişidir.`}{" "}
-            {contact ? <>Kişisel verilerinle ilgili başvurularını <strong>{contact}</strong> üzerinden iletebilirsin.</> : "Ad ve başvuru bilgileri bu bölüme eklenecek."}
+            {contact ? <>Kişisel verilerinle ilgili başvurularını <strong>{contact}</strong> üzerinden iletebilirsin.</> : "Başvuru bilgileri bu bölüme eklenecek."}
           </p>
         </section>
 
