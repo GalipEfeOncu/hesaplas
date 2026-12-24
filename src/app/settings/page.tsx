@@ -18,6 +18,7 @@ import { HouseholdHistory } from "./household-history";
 import { HouseholdInvites } from "./household-invites";
 import { HouseholdManagement } from "./household-management";
 import { TelegramSettings } from "./telegram-settings";
+import { UsernameSetting } from "./username-setting";
 import "./settings.css";
 
 const SECTIONS = [
@@ -26,7 +27,7 @@ const SECTIONS = [
   { id: "household", label: "Ev ve üyeler", description: "Ev arkadaşların ve davetler", intro: "Aynı evi, aynı hesabı paylaştığın kişiler.", icon: Users },
   { id: "history", label: "İşlem geçmişi", description: "Kim neyi değiştirdi?", intro: "Evdeki değişiklikleri yapan kişiyi, zamanı ve değişen değerleri gör.", icon: History },
   { id: "telegram", label: "Telegram bildirimleri", description: "Ev grubunu bağla veya gruba katıl", intro: "Ev hesabındaki hareketleri özel Telegram grubunda takip et.", icon: Bell },
-  { id: "account", label: "Hesap", description: "Google hesabın ve oturumun", intro: "Hesabın, bağlantın ve oturum bilgilerin.", icon: UserRound },
+  { id: "account", label: "Hesap", description: "Kullanıcı adın ve oturumun", intro: "Hesabın, bağlantın ve oturum bilgilerin.", icon: UserRound },
 ] as const;
 type SectionId = typeof SECTIONS[number]["id"];
 type ThemeFilter = "all" | "light" | "dark" | "favorites";
@@ -294,6 +295,7 @@ function Settings({ section, requestedId, household }: {
             {accountStatus === "loading" ? <div className="settings-loading" role="status">Hesap bilgilerin yükleniyor…</div> : <>
               {accountStatus === "error" && <div className="settings-error" role="alert"><div><strong>Hesabına erişemedik.</strong><p>{accountError}</p></div><button className="settings-button" type="button" onClick={household.retry}>Tekrar dene</button></div>}
               {accountStatus === "ready" && <section className="settings-block settings-block--first"><div className="settings-account-identity"><span className="settings-account-avatar"><UserRound size={26} aria-hidden="true" /></span><div><DetailHeading>{account?.displayName || session?.memberName || "Hesabın"}</DetailHeading><p>{account?.email || (account?.isAnonymous ? "Google hesabı henüz bağlı değil" : !remote ? "Bu cihazdaki yerel oturum" : "Oturum açık değil")}</p></div></div><div className="settings-account-detail"><span>Hesap türü</span><strong>{account?.hasGoogleIdentity ? "Google hesabı" : account?.isAnonymous ? "Misafir oturumu" : !remote ? "Yerel prototip" : "Giriş yapılmadı"}</strong></div>{session && <div className="settings-account-detail"><span>Ev hesabı</span><strong>{session.householdName}</strong></div>}</section>}
+              {account?.hasGoogleIdentity && <UsernameSetting heading={DetailHeading} />}
               {remote && accountStatus === "ready" && !account?.hasGoogleIdentity && <section className="settings-block"><DetailHeading>{account?.isAnonymous ? "Google hesabını bağla" : "Google ile giriş yap"}</DetailHeading><p className="settings-muted">{account?.isAnonymous ? "Mevcut ev üyeliğin korunur. Ortak hesaptaki işlemler ve cihazlar arası eşitleme için Google hesabını bağla." : "Ev hesabına eriş ve görünüm tercihlerini cihazların arasında eşitle."}</p><button className="settings-button settings-button--primary" disabled={accountBusy} type="button" onClick={() => void googleSignIn()}><UserRound size={17} aria-hidden="true" />{accountBusy ? "Google'a yönlendiriliyor…" : account?.isAnonymous ? "Google hesabını bağla" : "Google ile giriş yap"}</button></section>}
               {(account || session) && <section className="settings-block"><DetailHeading>Oturum</DetailHeading><p className="settings-muted">Bu tarayıcıdaki oturumunu kapatır. Ortak ev hesabındaki kayıtlar silinmez.</p><button className="settings-button settings-button--danger" disabled={accountBusy} type="button" onClick={() => void signOut()}><LogOut size={17} aria-hidden="true" />{accountBusy ? "İşlem sürüyor…" : "Oturumu kapat"}</button></section>}
               {accountError && accountStatus !== "error" && <div className="settings-error" role="alert">{accountError}</div>}

@@ -1,6 +1,6 @@
 import { AuthRetryableFetchError, AuthSessionMissingError } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
-import { InviteRejectedError } from "../../features/household/invite-service";
+import { RejectedError } from "../../features/household/invite-service";
 import { describeSetupError } from "./setup-error";
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
@@ -11,14 +11,14 @@ vi.mock("@/lib/supabase/pagination", () => import("../../lib/supabase/pagination
 
 describe("describeSetupError", () => {
   it("ties a rejected invite code to the code field", () => {
-    expect(describeSetupError(new InviteRejectedError("invalid"))).toEqual({
+    expect(describeSetupError(new RejectedError("invalid"))).toEqual({
       message: "Bu davet kodu geçerli değil veya süresi dolmuş. Ev sahibinden yeni bir davet iste.",
       field: "code",
     });
   });
 
   it("does not blame the code when there were too many attempts", () => {
-    const limited = describeSetupError(new InviteRejectedError("limited"));
+    const limited = describeSetupError(new RejectedError("limited"));
     expect(limited.message).toContain("Bir saat sonra");
     expect(limited.field).toBeUndefined();
   });

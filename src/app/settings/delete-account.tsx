@@ -84,7 +84,7 @@ export function DeleteAccount({ heading: DetailHeading, householdName, hasGoogle
         <form onSubmit={(event) => void submit(event)}>
           <h2 id="delete-account-title">Hesabın kalıcı olarak silinsin mi?</h2>
           <div id="delete-account-description">
-            <p><strong>Silinir:</strong> Hesaplaş hesabın, e-posta adresin, görünüm tercihlerin ve varsa hesabına bağlı Telegram kurulumu.</p>
+            <p><strong>Silinir:</strong> Hesaplaş hesabın, kullanıcı adın, e-posta adresin, bekleyen davetlerin, görünüm tercihlerin ve varsa hesabına bağlı Telegram kurulumu.</p>
             <p><strong>“Ayrılan üye” olur:</strong> Eski evlerindeki üyelik adın, işlem geçmişindeki adın ve hesabına bağlı temizlik kayıtlarındaki adın.</p>
             <p><strong>Evde kalır:</strong> Tutarlar, tarihler, paylar, eski temizlik kayıtlarındaki adın, açıklama ve notlara yazılmış adlar ve gönderilmiş Telegram mesajları.</p>
             <p>Bu işlem geri alınamaz.</p>

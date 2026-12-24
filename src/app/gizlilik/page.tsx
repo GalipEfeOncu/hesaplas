@@ -46,6 +46,11 @@ export default function PrivacyPage() {
             <div>
               <dt>Hesap</dt>
               <dd>Google ile girişte Google’dan gelen adın, e-posta adresin ve temel profil bilgilerin, hesap kimliğin ve son giriş zamanın. Google şifren {BRAND_NAME} ile paylaşılmaz.</dd>
+              <dd>Kullanıcı adın: ilk başta hesap adından üretilir, istediğinde değiştirebilirsin. Ev arkadaşların seni bu adla davet eder.</dd>
+            </div>
+            <div>
+              <dt>Davetler</dt>
+              <dd>Davet kodları; kullanıcı adıyla gönderilen davetlerde gönderen, davet edilen, gönderme ve son geçerlilik zamanı ve davetin reddedilip reddedilmediği. Tahmin denemelerini sınırlamak için yanlış girilen davet kodu ve kullanıcı adı denemelerinin zamanı.</dd>
             </div>
             <div>
               <dt>Ev ve üyelik</dt>
@@ -92,6 +97,8 @@ export default function PrivacyPage() {
           <h2 id="privacy-sharing">Kimler görür, kimlere aktarılır?</h2>
           <ul>
             <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
+            <li><strong>Davet ettiğin kişi</strong> evin adını, evdeki adını, kullanıcı adını, evdeki kişi sayısını ve davetin son tarihini görür. Evin kayıtlarını ancak katılınca görür.</li>
+            <li><strong>Seni davet eden evin sahibi</strong> yazdığı kullanıcı adının var olduğunu ve daveti reddedip reddetmediğini görür. Katılırsan ev üyeleri evde kullandığın adı görür. Kullanıcı adları hiçbir yerde listelenmez ve aranamaz; seni davet etmek isteyen, adını tam yazmalıdır.</li>
             <li><strong>Uygulama yöneticisi</strong> hizmeti yönetmek için hesapların adını, e-postasını, son giriş zamanını ve ev üyeliklerini görebilir.</li>
             <li><strong>Supabase</strong> oturum açma ve veritabanı hizmetini sağlar. Hesap ve ev kayıtları burada tutulur.</li>
             <li><strong>Vercel</strong> uygulamayı yayınlar ve ziyaret ölçümünü yapar.</li>
@@ -114,6 +121,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-deletion">
           <h2 id="privacy-deletion">Saklama ve hesap silme</h2>
           <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır.</p>
+          <p>Bir davet en çok 7 gün geçerlidir; süresi dolan davetler sonraki davet işlemlerinde silinir. Yanlış deneme kayıtları 1 saat sonra geçersiz olur ve sonraki denemede silinir. Hesabın silinince kullanıcı adın, sana gelen ve kullanıcı adıyla gönderdiğin davetler de silinir.</p>
           <ol>
             <li>Açık borç ve alacağını kapat. Ev sahibiysen ve evde başka üye varsa ev sahipliğini devret.</li>
             <li>Üyesi olduğun bütün evlerden ayrıl.</li>

@@ -78,6 +78,17 @@ begin
   assert public.invite_household_member(home_id, 'cagri_ince_oz') = '{"status": "not_found"}';
   assert public.invite_household_member(home_id, null) = '{"status": "not_found"}';
   assert public.invite_household_member(home_id, 'ece_isik') = '{"status": "already_member"}';
+
+  -- Joining a household is enough to get a handle.
+  reset role;
+  delete from public.user_profiles where user_id = namesake_user;
+  set local role authenticated;
+  result := public.create_household_invite(home_id);
+  perform pg_temp.sign_in(namesake_user);
+  assert public.accept_household_invite(result ->> 'code', 'Çağrı') ->> 'status' = 'joined';
+  assert (select username ~ '^cagri_ince_oz(_[0-9]{4})?$' from public.user_profiles where user_id = namesake_user);
+  perform public.leave_household(home_id);
+  perform pg_temp.sign_in(owner_user);
   result := public.invite_household_member(home_id, '@Cagri_1');
   invite_id := (result ->> 'id')::uuid;
   assert result @> '{"status": "invited", "username": "cagri_1"}';

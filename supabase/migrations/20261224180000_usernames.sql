@@ -76,6 +76,19 @@ begin
 end;
 $$;
 
+-- Someone who joins through a link can be invited elsewhere without opening the page that shows the handle.
+create function public.assign_username_to_member()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.assign_username(new.user_id);
+  return null;
+end;
+$$;
+revoke all on function public.assign_username_to_member() from public, anon, authenticated;
+
+create trigger assign_username after insert on public.members
+for each row when (new.user_id is not null) execute function public.assign_username_to_member();
+
 create function public.set_my_username(p_username text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
