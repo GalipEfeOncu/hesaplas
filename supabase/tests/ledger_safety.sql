@@ -35,6 +35,7 @@ declare
   stranger uuid := gen_random_uuid();
   home jsonb;
   other jsonb;
+  third_expense uuid;
   home_id uuid;
   a uuid;
   b uuid;
@@ -150,7 +151,25 @@ begin
     'Yeni harcama', 'Genel', pg_temp.shares(a::text, '50', c::text, '50')));
   perform pg_temp.expect_error('Payer must be an active member', format(update_sql, home_id, second_expense, c,
     'Yeni harcama', 'Genel', pg_temp.shares(a::text, '100')));
-  perform pg_temp.expect_error('row-level security', format('insert into public.expense_participants values (%L, %L, 0)', second_expense, c));
+  perform pg_temp.expect_error('permission denied', format('insert into public.expense_participants values (%L, %L, 0)', second_expense, c));
+
+  -- Only the checked functions write expenses and shares.
+  perform pg_temp.expect_error('permission denied', format('insert into public.expenses (household_id, payer_member_id, amount_cents, description, created_by_user_id) values (%L, %L, 100, ''Paysız'', %L)', home_id, a, owner_user));
+  perform pg_temp.expect_error('permission denied', format('update public.expenses set amount_cents = 1 where id = %L', second_expense));
+  perform pg_temp.expect_error('permission denied', format('update public.expense_participants set share_cents = 0 where expense_id = %L', second_expense));
+  perform pg_temp.expect_error('permission denied', format('delete from public.expense_participants where expense_id = %L', second_expense));
+  perform pg_temp.expect_error('Date is out of range', format('select public.create_expense_with_shares_atomic(%L, %L, 100, ''Yanlış yıl'', ''Genel'', ''20226-01-01'', %L)', home_id, a, pg_temp.shares(a::text, '100')));
+  perform pg_temp.expect_error('Date is out of range', format('select public.record_debt_payment_atomic(%L, %L, %L, 1, ''infinity'', '''')', home_id, b, a));
+  perform pg_temp.expect_error('too large', format('select public.create_expense_with_shares_atomic(%L, %L, 9007199254740992, ''Çok büyük'', ''Genel'', current_date, %L)', home_id, a, pg_temp.shares(a::text, '9007199254740992')));
+
+  -- An expense is deleted once, by an active member of its own household.
+  third_expense := public.create_expense_with_shares_atomic(home_id, a, 100, 'Silinecek', 'Genel', current_date, pg_temp.shares(a::text, '100'));
+  perform pg_temp.sign_in(stranger);
+  perform pg_temp.expect_error('Open expense not found', format('select public.delete_expense_atomic(%L, %L)', other ->> 'household_id', third_expense));
+  perform pg_temp.expect_error('ousehold membership', format('select public.delete_expense_atomic(%L, %L)', home_id, third_expense));
+  perform pg_temp.sign_in(owner_user);
+  perform public.delete_expense_atomic(home_id, third_expense);
+  perform pg_temp.expect_error('Open expense not found', format('select public.delete_expense_atomic(%L, %L)', home_id, third_expense));
 
   -- The period closes with his remaining debt: a 400 share less the 100 he paid.
   run_id := public.close_settlement_atomic(home_id, array[first_expense, second_expense]);
@@ -158,6 +177,7 @@ begin
   assert (select amount_cents = 450 from public.settlements where settlement_run_id = run_id and from_member_id = b and to_member_id = a);
   assert (select count(*) = 2 from public.settlements where settlement_run_id = run_id);
   perform pg_temp.expect_error('Payment not found or already settled', format(delete_sql, home_id, payment));
+  perform pg_temp.expect_error('Open expense not found', format('select public.delete_expense_atomic(%L, %L)', home_id, first_expense));
   perform pg_temp.expect_error('settled expense', format(update_sql, home_id, first_expense, a, 'Market', 'Genel', pg_temp.shares(a::text, '100')));
   perform pg_temp.sign_in(third_user);
   perform pg_temp.expect_error('ousehold membership', format('select public.close_settlement_atomic(%L, %L)', home_id, '{}'));
@@ -169,6 +189,7 @@ begin
     and not has_function_privilege('anon', 'public.record_debt_payment_atomic(uuid,uuid,uuid,uuid,bigint,date,text)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.record_debt_payment_atomic(uuid,uuid,uuid,bigint,date,text)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.delete_debt_payment_atomic(uuid,uuid)', 'EXECUTE')
+    and not has_function_privilege('anon', 'public.delete_expense_atomic(uuid,uuid)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.close_settlement_atomic(uuid,uuid[])', 'EXECUTE');
 end;
 $$;

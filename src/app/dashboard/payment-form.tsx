@@ -160,7 +160,7 @@ export default function PaymentForm({ open, household, data, balances, intent, o
                 {amountInvalid && <span className="form-error" id="payment-form-error" role="alert">{error}</span>}
               </div>
               <label className="field-label">Tarih
-                <input name="payment-date" onChange={(event) => setDate(event.target.value)} required type="date" value={date ?? localDateInputValue()} />
+                <input name="payment-date" onChange={(event) => setDate(event.target.value)} required max="9999-12-31" type="date" value={date ?? localDateInputValue()} />
               </label>
             </div>
             <button className="text-action amount-formula-toggle" type="button" aria-pressed={formula} aria-controls="payment-amount" onClick={() => setFormula(!formula)}><Calculator size={16} aria-hidden="true" /> {formula ? "Tutar gir" : "Tutarı hesapla"}</button>

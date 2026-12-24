@@ -10,6 +10,8 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Only the household owner", "Bu işlemi yalnızca ev sahibi yapabilir."],
   ["Member not found", "Bu üye artık evde değil. Sayfayı yenile."],
   ["Name must have", "Ad 2 ile 80 karakter arasında olmalı."],
+  ["Open expense not found", "Harcama bulunamadı veya dönem kapatıldığı için silinemez."],
+  ["Date is out of range", "Tarih geçerli değil. Yılı kontrol et."],
   ["Expense not found", "Harcama bulunamadı. Sayfayı yenile."],
   ["settled expense cannot be changed", "Kapanmış dönemdeki harcamalar değiştirilemez veya silinemez."],
   ["Payment not found", "Ödeme bulunamadı veya dönem kapatıldığı için silinemez."],

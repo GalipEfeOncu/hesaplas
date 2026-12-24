@@ -384,9 +384,11 @@ export async function updateRemoteExpense(session: LocalSession, expenseId: stri
 
 export async function deleteRemoteExpense(session: LocalSession, expenseId: string) {
   const supabase = await getGoogleClient();
-  const { data, error } = await supabase.from("expenses").delete().eq("id", expenseId).eq("household_id", session.householdId).is("settlement_run_id", null).select("id");
+  const { error } = await supabase.rpc("delete_expense_atomic", {
+    p_household_id: session.householdId,
+    p_expense_id: expenseId,
+  });
   if (error) throw error;
-  if (!data?.length) throw new Error("Harcama bulunamadı veya dönem kapatıldığı için silinemez.");
 }
 
 type SettledActivityRef = { id: string; settlementRunId?: string };

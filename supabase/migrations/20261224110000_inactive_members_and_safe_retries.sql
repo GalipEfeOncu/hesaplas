@@ -103,6 +103,9 @@ begin
   if p_expense_date is null then
     raise exception 'Expense date is required';
   end if;
+  if p_expense_date not between date '0001-01-01' and date '9999-12-31' then
+    raise exception 'Date is out of range';
+  end if;
   if not exists (
     select 1 from public.members member
     where member.id = p_payer_member_id
@@ -113,6 +116,10 @@ begin
   end if;
   if p_amount_cents is null or p_amount_cents <= 0 then
     raise exception 'Expense amount must be greater than zero';
+  end if;
+  -- JavaScript cannot represent larger integers exactly.
+  if p_amount_cents > 9007199254740991 then
+    raise exception 'Expense amount is too large';
   end if;
   if jsonb_typeof(p_participant_shares) is distinct from 'array' then
     raise exception 'Participant shares must be a JSON array';
@@ -343,6 +350,9 @@ begin
   end if;
   if p_paid_at is null then
     raise exception 'Payment date is required';
+  end if;
+  if p_paid_at not between date '0001-01-01' and date '9999-12-31' then
+    raise exception 'Date is out of range';
   end if;
   if char_length(trim(coalesce(p_description, ''))) > 160 then
     raise exception 'Payment note cannot exceed 160 characters';

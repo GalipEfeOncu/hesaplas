@@ -158,7 +158,7 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
                 <select onChange={(event) => update({ category: event.target.value })} value={category}><option>Genel</option><option>Market</option><option>Fatura</option><option>Ev</option><option>Ulaşım</option><option>Dışarıda yemek</option></select>
               </label>
               <label className="field-label">Tarih
-                <input onChange={(event) => update({ date: event.target.value })} required type="date" value={date} />
+                <input onChange={(event) => update({ date: event.target.value })} required max="9999-12-31" type="date" value={date} />
               </label>
             </div>
             <label className="field-label">Toplamı kim ödedi?

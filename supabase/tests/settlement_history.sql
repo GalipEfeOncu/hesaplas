@@ -265,12 +265,12 @@ begin
     raise exception 'member could not edit an open expense through RPC';
   end if;
 
-  update public.expenses set description = 'Edited open expense'
-  where id = current_setting('qa.open_expense')::uuid;
-  get diagnostics affected = row_count;
-  if affected <> 1 then
-    raise exception 'member could not edit an open expense';
-  end if;
+  begin
+    update public.expenses set description = 'Direct edit'
+    where id = current_setting('qa.open_expense')::uuid;
+    raise exception 'member edited an open expense without the checked function';
+  exception when insufficient_privilege then null;
+  end;
 
   delete from public.expenses where id = current_setting('qa.open_expense')::uuid;
   get diagnostics affected = row_count;
