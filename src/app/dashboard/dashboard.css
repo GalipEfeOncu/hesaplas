@@ -175,7 +175,7 @@
 .delete-modal h2 { margin-bottom: 8px; font-size: 22px; }
 .delete-modal > p { color: var(--text-muted); overflow-wrap: anywhere; }
 .delete-modal > p strong { color: var(--text); }
-.delete-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.delete-modal-actions { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .delete-modal-actions > * { min-height: 48px; }
 .delete-confirm-action { padding: 0 13px; border: 1px solid var(--negative); border-radius: var(--radius-control); background: var(--negative); color: var(--on-negative); font-weight: 700; }
 .delete-confirm-action:disabled { opacity: .65; }
