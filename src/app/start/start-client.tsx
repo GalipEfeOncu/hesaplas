@@ -19,13 +19,19 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { beginGoogleSignIn, getAccountSnapshot } from "@/features/auth/client";
 import GoogleMark from "@/features/auth/google-mark";
 import { createRemoteHousehold, joinRemoteHousehold } from "@/features/household/data-service";
+import { householdErrorMessage } from "@/features/household/errors";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { saveLocalSession, type LocalSession } from "@/features/household/local-store";
 import { invalidateLatestHousehold } from "@/features/household/use-household-data";
+import { describeSetupError, type SetupField } from "./setup-error";
 
 type Mode = "create" | "join";
 type AuthState = "checking" | "unavailable" | "signed-out" | "anonymous" | "unlinked" | "account";
-type SetupField = "household" | "code" | "member";
+
+function hasValidNameLength(name: string) {
+  const { length } = name.trim();
+  return length >= 2 && length <= 80;
+}
 
 export default function StartPage() {
   const searchParams = useSearchParams();
@@ -82,7 +88,7 @@ export default function StartPage() {
       const nextPath = linkCurrentAccount ? "/" : `/start?mode=${mode}`;
       await beginGoogleSignIn(nextPath, linkCurrentAccount);
     } catch (signInFailure) {
-      setError(signInFailure instanceof Error ? signInFailure.message : "Google girişi başlatılamadı.");
+      setError(householdErrorMessage(signInFailure, "Google girişi başlatılamadı. Yeniden dene."));
       setAuthBusy(false);
     }
   }
@@ -103,8 +109,8 @@ export default function StartPage() {
       return;
     }
 
-    if (mode === "create" && householdName.trim().length < 2) {
-      showFieldError("household", "Ev adı en az 2 karakter olmalı.");
+    if (mode === "create" && !hasValidNameLength(householdName)) {
+      showFieldError("household", "Ev adı 2 ile 80 karakter arasında olmalı.");
       return;
     }
 
@@ -113,8 +119,8 @@ export default function StartPage() {
       return;
     }
 
-    if (memberName.trim().length < 2) {
-      showFieldError("member", "Görünen adın en az 2 karakter olmalı.");
+    if (!hasValidNameLength(memberName)) {
+      showFieldError("member", "Görünen adın 2 ile 80 karakter arasında olmalı.");
       return;
     }
 
@@ -133,7 +139,10 @@ export default function StartPage() {
       setCopyStatus(null);
       setSession(nextSession);
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : "Ev işlemi tamamlanamadı.");
+      const { message, field, signedOut } = describeSetupError(submissionError);
+      if (field) showFieldError(field, message);
+      else setError(message);
+      if (signedOut) setAuthState("signed-out");
     } finally {
       setSubmitting(false);
     }
@@ -210,6 +219,7 @@ export default function StartPage() {
                     <GoogleMark />
                     {authBusy ? "Google açılıyor…" : linkingAccount ? "Google hesabını bağla" : "Google ile devam et"}
                   </button>
+                  <p className="form-footnote"><span>Google’dan adını, e-posta adresini ve temel profil bilgilerini alırız. <Link className="underline underline-offset-4" href="/gizlilik">Hangi bilgileri neden sakladığımız</Link></span></p>
                 </div>
               ) : (
                 <>
