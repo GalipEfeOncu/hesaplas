@@ -1,7 +1,9 @@
 const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: string]> = [
   ["Invalid household code", "Bu ev kodu geçerli değil. Kodu ev arkadaşından yeniden iste."],
+  ["household membership and Google account", "Bu evde etkin bir üyeliğin ve bağlı bir Google hesabın olmalı."],
   ["Google account", "Bu işlem için Google hesabıyla giriş yapmalısın."],
   ["Authentication is required", "Oturumun sona ermiş. Yeniden giriş yapmalısın."],
+  ["Auth session missing", "Oturumun sona ermiş. Yeniden giriş yapmalısın."],
   ["Open balance must be zero", "Önce açık borç ve alacak kapanmalı. Bakiye sıfır olunca yeniden dene."],
   ["Owner must transfer ownership", "Evden ayrılmadan önce ev sahipliğini başka bir üyeye devretmelisin."],
   ["Leave all households", "Hesabını silmeden önce bütün evlerden ayrılmalısın."],
