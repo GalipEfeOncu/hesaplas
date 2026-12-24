@@ -27,7 +27,8 @@ export default function CleaningClient() {
     return <main className="dashboard-shell"><p className="dashboard-loading" role="status">Temizlik kayıtları açılıyor…</p></main>;
   }
 
-  if (household.membershipError || household.membersError) {
+  // A failed background refresh keeps the last data, so the form being filled in stays open.
+  if ((household.membershipError && !session) || (household.membersError && !members)) {
     return (
       <main className="dashboard-shell">
         <div className="empty-dashboard">

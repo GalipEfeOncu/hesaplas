@@ -169,8 +169,14 @@ async function readMembership(userId: string | undefined, householdId: string | 
   }
 }
 
-function useResource<T>(cache: RequestCache<T>, key: string | null, read: () => Promise<T>, enabled: boolean) {
+const isMembershipLost = (error: unknown) => error instanceof HouseholdMembershipNotFoundError;
+
+/** An error that `isFinal` accepts stays until the cache is cleared, instead of being checked again. */
+function useResource<T>(
+  cache: RequestCache<T>, key: string | null, read: () => Promise<T>, wanted: boolean, isFinal?: (error: unknown) => boolean,
+) {
   const snapshot = useSyncExternalStore(cache.subscribe, () => cache.get(key), () => cache.get(null));
+  const enabled = wanted && !isFinal?.(snapshot.error);
   const refresh = useCallback((force = false) => {
     if (!key || !enabled) return;
     const load = () => cache.load(key, read, FRESH_FOR, force).then(() => undefined, () => undefined);
@@ -216,10 +222,11 @@ export function useHouseholdData(requestedId: string | null, {
 
   const userId = user?.id;
   const loadPreferred = useCallback(() => readMembership(userId, preferredId), [preferredId, userId]);
-  const preferred = useResource(membershipCache, preferredKey, loadPreferred, membership);
-
   // A stored selection can outlive its membership. Explicit links stay pinned to their requested household.
-  const fallBack = !requestedId && Boolean(preferredId) && preferred.error instanceof HouseholdMembershipNotFoundError;
+  // Checking a lost selection again would close the household shown instead, along with its open forms.
+  const isStored = !requestedId && Boolean(preferredId);
+  const preferred = useResource(membershipCache, preferredKey, loadPreferred, membership, isStored ? isMembershipLost : undefined);
+  const fallBack = isStored && isMembershipLost(preferred.error);
   const defaultKey = cacheKey(scope, null);
   const loadLatest = useCallback(() => readMembership(userId, null), [userId]);
   const latest = useResource(membershipCache, defaultKey, loadLatest, membership && fallBack);
