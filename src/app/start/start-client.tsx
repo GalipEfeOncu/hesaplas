@@ -3,9 +3,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
-  CheckCircle2,
-  Clipboard,
   Home,
   KeyRound,
   LockKeyhole,
@@ -18,8 +15,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { beginGoogleSignIn, getAccountSnapshot } from "@/features/auth/client";
 import GoogleMark from "@/features/auth/google-mark";
-import { createRemoteHousehold, joinRemoteHousehold } from "@/features/household/data-service";
+import { createRemoteHousehold } from "@/features/household/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
+import { forgetInviteCode, parseInviteCode, receiveInviteCode } from "@/features/household/invite-link";
+import { acceptHouseholdInvite } from "@/features/household/invite-service";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { saveLocalSession, type LocalSession } from "@/features/household/local-store";
 import { invalidateLatestHousehold } from "@/features/household/use-household-data";
@@ -33,6 +32,8 @@ function hasValidNameLength(name: string) {
   return length >= 2 && length <= 80;
 }
 
+const dashboardHref = (session: LocalSession) => `/dashboard?household=${encodeURIComponent(session.householdId)}`;
+
 export default function StartPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -42,20 +43,36 @@ export default function StartPage() {
   const [mode, setMode] = useState<Mode>(requestedMode === "join" ? "join" : "create");
   const [householdName, setHouseholdName] = useState("");
   const [memberName, setMemberName] = useState("");
-  const [joinCode, setJoinCode] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState("");
   const [invalidField, setInvalidField] = useState<SetupField | null>(null);
   const [authState, setAuthState] = useState<AuthState>(supabaseConfigured ? "checking" : "unavailable");
   const [authBusy, setAuthBusy] = useState(false);
-  const [session, setSession] = useState<LocalSession | null>(null);
-  const [copyStatus, setCopyStatus] = useState<"copied" | "manual" | null>(null);
+  const [codeFromLink, setCodeFromLink] = useState(false);
+  const [existingSession, setExistingSession] = useState<LocalSession | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const successTitle = useRef<HTMLHeadingElement>(null);
-  const codeInput = useRef<HTMLInputElement>(null);
+  const existingTitle = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (session) successTitle.current?.focus();
-  }, [session]);
+    if (existingSession) existingTitle.current?.focus();
+  }, [existingSession]);
+
+  useEffect(() => {
+    function receive() {
+      const code = receiveInviteCode();
+      if (!code) return;
+      setMode("join");
+      setInviteCode(code);
+      setCodeFromLink(true);
+      setError("");
+      setInvalidField(null);
+      setExistingSession(null);
+    }
+    receive();
+    // Opening another invite link in this tab only changes the part after `#`.
+    window.addEventListener("hashchange", receive);
+    return () => window.removeEventListener("hashchange", receive);
+  }, []);
 
   useEffect(() => {
     if (!supabaseConfigured) return;
@@ -73,10 +90,13 @@ export default function StartPage() {
   }, [supabaseConfigured]);
 
   function switchMode(nextMode: Mode) {
+    if (nextMode === mode) return;
+    forgetInviteCode();
     setMode(nextMode);
+    setInviteCode("");
+    setCodeFromLink(false);
     setError("");
     setInvalidField(null);
-    setSession(null);
     router.replace(`/start?mode=${nextMode}`, { scroll: false });
   }
 
@@ -85,7 +105,7 @@ export default function StartPage() {
     setAuthBusy(true);
     try {
       const linkCurrentAccount = authState === "anonymous" || authState === "unlinked";
-      const nextPath = linkCurrentAccount ? "/" : `/start?mode=${mode}`;
+      const nextPath = linkCurrentAccount && !inviteCode ? "/" : `/start?mode=${mode}`;
       await beginGoogleSignIn(nextPath, linkCurrentAccount);
     } catch (signInFailure) {
       setError(householdErrorMessage(signInFailure, "Google girişi başlatılamadı. Yeniden dene."));
@@ -114,8 +134,9 @@ export default function StartPage() {
       return;
     }
 
-    if (mode === "join" && !/^EV-[A-Z0-9]{8}$/.test(joinCode.trim().toUpperCase())) {
-      showFieldError("code", "EV-XXXXXXXX biçiminde bir ev kodu gir.");
+    const code = mode === "join" ? parseInviteCode(inviteCode) : null;
+    if (mode === "join" && !code) {
+      showFieldError("code", "EV-XXXXXXXX biçiminde bir davet kodu gir.");
       return;
     }
 
@@ -126,18 +147,15 @@ export default function StartPage() {
 
     setSubmitting(true);
     try {
-      const nextSession = mode === "create"
-        ? await createRemoteHousehold(householdName.trim(), memberName.trim())
-        : await joinRemoteHousehold(joinCode.trim().toUpperCase(), memberName.trim());
+      const { session, alreadyMember } = code
+        ? await acceptHouseholdInvite(code, memberName.trim())
+        : { session: await createRemoteHousehold(householdName.trim(), memberName.trim()), alreadyMember: false };
 
-      saveLocalSession(nextSession);
+      forgetInviteCode();
+      saveLocalSession(session);
       invalidateLatestHousehold();
-      if (mode === "join") {
-        router.replace(`/dashboard?household=${encodeURIComponent(nextSession.householdId)}`);
-        return;
-      }
-      setCopyStatus(null);
-      setSession(nextSession);
+      if (alreadyMember) setExistingSession(session);
+      else router.replace(dashboardHref(session));
     } catch (submissionError) {
       const { message, field, signedOut } = describeSetupError(submissionError);
       if (field) showFieldError(field, message);
@@ -145,18 +163,6 @@ export default function StartPage() {
       if (signedOut) setAuthState("signed-out");
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function copyCode() {
-    if (!session) return;
-    try {
-      await navigator.clipboard.writeText(session.joinCode);
-      setCopyStatus("copied");
-    } catch {
-      setCopyStatus("manual");
-      codeInput.current?.focus();
-      codeInput.current?.select();
     }
   }
 
@@ -168,16 +174,17 @@ export default function StartPage() {
     };
   }
 
+  const home = authState === "account" ? { href: "/homes", label: "Evlerim" } : { href: "/", label: "Ana sayfa" };
   const linkingAccount = authState === "anonymous" || authState === "unlinked";
   const authError = error || (authFailed ? "Google girişi tamamlanmadı. Yeniden deneyebilirsin." : "");
 
   return (
     <main className="onboarding-shell">
       <header className="public-header onboarding-header">
-        <BrandLink />
+        <BrandLink href={home.href} label={home.label} />
         <div className="header-tools">
           <SettingsLink />
-          <Link className="header-back" href="/"><ArrowLeft aria-hidden="true" size={16} /> Ana sayfa</Link>
+          <Link className="header-back" href={home.href}><ArrowLeft aria-hidden="true" size={16} /> {home.label}</Link>
         </div>
       </header>
 
@@ -188,11 +195,11 @@ export default function StartPage() {
         </div>
 
         <section className="onboarding-panel" aria-label="Ev oluştur veya katıl">
-          {!session ? (
+          {!existingSession ? (
             <>
               <div className="mode-switch" role="group" aria-label="Ev işlemi">
                 <button aria-pressed={mode === "create"} className={mode === "create" ? "active" : ""} disabled={submitting || authBusy || authState === "checking"} onClick={() => switchMode("create")} type="button">Yeni ev oluştur</button>
-                <button aria-pressed={mode === "join"} className={mode === "join" ? "active" : ""} disabled={submitting || authBusy || authState === "checking"} onClick={() => switchMode("join")} type="button">Ev koduyla katıl</button>
+                <button aria-pressed={mode === "join"} className={mode === "join" ? "active" : ""} disabled={submitting || authBusy || authState === "checking"} onClick={() => switchMode("join")} type="button">Davet koduyla katıl</button>
               </div>
               {authState === "checking" ? (
                 error ? (
@@ -211,9 +218,10 @@ export default function StartPage() {
                     <p className="google-sign-in__copy">Bu cihazdaki mevcut ev üyeliğini ve kayıtlarını korumak için Google hesabını aynı oturuma bağla.</p>
                   ) : authState === "unavailable" ? (
                     <p className="google-sign-in__copy">Google girişi şu anda kullanılamıyor. Daha sonra yeniden deneyebilirsin.</p>
-                  ) : (
-                    <p className="google-sign-in__copy">{mode === "join" ? "Ev sahibinden aldığın kodu girişten sonra girebilirsin." : "Evinin adını girişten sonra belirleyip davet kodunu oluşturabilirsin."}</p>
+                  ) : !inviteCode && (
+                    <p className="google-sign-in__copy">{mode === "create" ? "Girişten sonra evinin adını belirleyip ev arkadaşlarını davet edebilirsin." : "Davet kodunu girişten sonra yazabilirsin."}</p>
                   )}
+                  {inviteCode && <p className="google-sign-in__copy">Davet kodun <strong translate="no">{inviteCode}</strong> hazır. Girişten sonra adını onaylayıp eve katılabilirsin.</p>}
                   {authError && <p className="form-error" id="setup-auth-error" role="alert">{authError}</p>}
                   <button aria-describedby={authError ? "setup-auth-error" : undefined} className="secondary-action google-action" disabled={authBusy || authState === "unavailable"} onClick={() => void continueWithGoogle()} type="button">
                     <GoogleMark />
@@ -237,9 +245,9 @@ export default function StartPage() {
                         </div>
                       ) : (
                         <div className="field-label">
-                          <label htmlFor="setup-code">Ev kodu</label>
-                          <input {...errorProps("code", "setup-code-hint")} autoCapitalize="characters" autoComplete="off" maxLength={11} onChange={(event) => setJoinCode(event.target.value.toUpperCase())} placeholder="EV-7K4P2M9Q" required spellCheck={false} value={joinCode} />
-                          <small id="setup-code-hint">Ev sahibinin paylaştığı EV-XXXXXXXX kodunu gir.</small>
+                          <label htmlFor="setup-code">Davet kodu</label>
+                          <input {...errorProps("code", "setup-code-hint")} autoCapitalize="characters" autoComplete="off" maxLength={11} onChange={(event) => { setInviteCode(event.target.value.toUpperCase()); setCodeFromLink(false); }} placeholder="EV-7K4P2M9Q" required spellCheck={false} value={inviteCode} />
+                          <small id="setup-code-hint">{codeFromLink ? "Kod, açtığın davet linkinden geldi." : "Ev sahibinin gönderdiği EV-XXXXXXXX kodunu gir."}</small>
                         </div>
                       )}
                       <div className="field-label">
@@ -250,7 +258,7 @@ export default function StartPage() {
 
                       {error && <p className="form-error" id="setup-error" role="alert">{error}</p>}
                       <button className="primary-action form-submit" disabled={submitting} type="submit">
-                        {submitting ? "Hazırlanıyor…" : mode === "create" ? "Ev kodumu oluştur" : "Eve katıl"}
+                        {submitting ? "Hazırlanıyor…" : mode === "create" ? "Evi oluştur" : "Eve katıl"}
                         <ArrowRight aria-hidden="true" size={17} />
                       </button>
                     </form>
@@ -260,27 +268,18 @@ export default function StartPage() {
               )}
             </>
           ) : (
-            <div className="success-state">
-              <span className="success-icon"><CheckCircle2 aria-hidden="true" size={24} /></span>
-              <h2 ref={successTitle} tabIndex={-1}>{session.role === "owner" ? "Evin hazır." : "Eve katıldın."}</h2>
-              <p className="success-copy">
-                {session.role === "owner" ? "Bu kodu ev arkadaşlarınla paylaş:" : `${session.householdName} için oturumun hazır.`}
-              </p>
-              <div className="code-box">
-                <input aria-label="Ev kodu" ref={codeInput} readOnly value={session.joinCode} />
-                <button aria-label="Ev kodunu kopyala" onClick={copyCode} type="button">
-                  {copyStatus === "copied" ? <Check aria-hidden="true" size={18} /> : <Clipboard aria-hidden="true" size={18} />}
-                </button>
+            <>
+              <div className="form-heading">
+                <span className="form-heading__icon" aria-hidden="true"><Home size={20} /></span>
+                <h2 ref={existingTitle} tabIndex={-1}>Zaten bu evdesin.</h2>
               </div>
-              <p className="code-caption" role="status">{copyStatus === "copied" ? "Ev kodu kopyalandı." : copyStatus === "manual" ? "Kod seçildi. Cihazının kopyalama komutunu kullan." : ""}</p>
-              <p className="code-caption">Bu evin açık harcamalarını ve bakiyelerini görmek için devam et.</p>
-              <Link className="primary-action form-submit" href={`/dashboard?household=${encodeURIComponent(session.householdId)}`}>Ev hesabına dön <ArrowRight aria-hidden="true" size={17} /></Link>
-              <button className="text-action" onClick={() => setSession(null)} type="button">Başka bir ev seç</button>
-            </div>
+              <p className="google-sign-in__copy"><strong>{existingSession.householdName}</strong> evinde <strong>{existingSession.memberName}</strong> adıyla kayıtlısın. Adın değişmedi.</p>
+              <Link className="primary-action form-submit" href={dashboardHref(existingSession)}>Evi aç <ArrowRight aria-hidden="true" size={17} /></Link>
+            </>
           )}
         </section>
         <ul className="onboarding-points">
-          <li><KeyRound aria-hidden="true" size={18} /><span><strong>Ev kodu</strong><small>Katılmak için ev sahibinin kodunu kullan.</small></span></li>
+          <li><KeyRound aria-hidden="true" size={18} /><span><strong>Davet</strong><small>Ev sahibinin gönderdiği linki aç veya davet kodunu gir.</small></span></li>
           <li><Users aria-hidden="true" size={18} /><span><strong>Kişi ve pay</strong><small>Gideri kimin ödediğini ve kimin ne kadar pay aldığını kaydet.</small></span></li>
         </ul>
       </section>

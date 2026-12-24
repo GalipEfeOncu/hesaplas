@@ -20,7 +20,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 
 ## Operating Context
 
-- A user creates a household or joins one with its household code.
+- A user creates a household or joins one with an invite link or code from its owner.
 - An expense records the payer, amount, date, description, category, and participating members. It need not include every housemate.
 - A direct payment records money that already changed hands. It can be partial and does not close the period. It cannot exceed what the sender owes or the recipient is owed.
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
@@ -36,9 +36,10 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Creating, joining, and changing shared data requires a Google identity through Supabase Auth. An older anonymous session can link Google without changing its user ID.
 - Leaving or being removed requires a zero open balance. An owner with housemates transfers ownership first. When the last member leaves, the household closes for good.
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
-- A person can belong to several households. Each browser reopens the household it showed last.
+- A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
-- Household codes are stored only as hashes. The owner can issue a new code, which invalidates the old one.
+- An invite lasts 7 days and can admit several people. The owner can keep several open and cancel each one. Removing a member cancels them all.
+- The code in an invite link stays after `#`, so it never reaches server or analytics logs.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.
 - Layouts must fit five members without clipping or hiding names and balances. This is a layout target, not a membership limit.

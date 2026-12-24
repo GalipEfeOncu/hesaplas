@@ -8,7 +8,6 @@ type HouseholdRpcResult = {
   household_id: string;
   household_name: string;
   member_id: string;
-  join_code: string;
   role: "owner" | "member";
 };
 
@@ -138,30 +137,28 @@ function toDebtPayment(payment: RemoteDebtPayment): DebtPayment {
 function toRpcResult(value: unknown): HouseholdRpcResult {
   if (!value || typeof value !== "object") throw new Error("Supabase household response is invalid.");
   const result = value as Record<string, unknown>;
-  if (typeof result.household_id !== "string" || typeof result.member_id !== "string" || typeof result.join_code !== "string") {
+  if (typeof result.household_id !== "string" || typeof result.member_id !== "string") {
     throw new Error("Supabase household response is incomplete.");
   }
   return {
     household_id: result.household_id,
     household_name: typeof result.household_name === "string" ? result.household_name : "Ev hesabı",
     member_id: result.member_id,
-    join_code: result.join_code,
     role: result.role === "owner" ? "owner" : "member",
   };
 }
 
-export function sessionFromRpc(result: HouseholdRpcResult, memberName: string): LocalSession {
+function sessionFromRpc(result: HouseholdRpcResult, memberName: string): LocalSession {
   return {
     householdId: result.household_id,
     householdName: result.household_name,
     memberId: result.member_id,
     memberName,
-    joinCode: result.join_code,
     role: result.role,
   };
 }
 
-async function getGoogleClient() {
+export async function getGoogleClient() {
   const supabase = createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error) throw error;
@@ -177,7 +174,6 @@ async function getGoogleClient() {
 export async function loadRemoteHouseholdSession(
   userId: string,
   preferredHouseholdId: string | null,
-  existingSession: LocalSession | null,
 ): Promise<LocalSession> {
   // The browser's user ID selects the membership; PostgREST authorizes it with the session and RLS.
   const supabase = createClient();
@@ -202,9 +198,6 @@ export async function loadRemoteHouseholdSession(
     householdName: household?.name ?? "Ev hesabı",
     memberId: membership.id,
     memberName: membership.name,
-    joinCode: existingSession?.householdId === membership.household_id && existingSession.memberId === membership.id
-      ? existingSession.joinCode
-      : "",
     role: membership.role,
   };
 }
@@ -214,17 +207,6 @@ export async function createRemoteHousehold(householdName: string, memberName: s
   const supabase = await getGoogleClient();
   const { data, error } = await supabase.rpc("create_household", {
     household_name: householdName,
-    member_name: memberName,
-  });
-  if (error) throw error;
-  return sessionFromRpc(toRpcResult(data), memberName);
-}
-
-export async function joinRemoteHousehold(joinCode: string, memberName: string) {
-  if (!isSupabaseConfigured()) throw new Error("Supabase is not configured.");
-  const supabase = await getGoogleClient();
-  const { data, error } = await supabase.rpc("join_household", {
-    join_code: joinCode,
     member_name: memberName,
   });
   if (error) throw error;
@@ -447,14 +429,4 @@ export async function closeRemoteSettlement(session: LocalSession, expenseIds: s
   if (error) throw error;
   if (typeof runId !== "string") throw new Error("Kapatılan dönem numarası alınamadı.");
   return runId;
-}
-
-export async function rotateRemoteHouseholdJoinCode(session: LocalSession) {
-  const supabase = await getGoogleClient();
-  const { data, error } = await supabase.rpc("rotate_household_join_code", {
-    p_household_id: session.householdId,
-  });
-  if (error) throw error;
-  if (typeof data !== "string") throw new Error("Yeni ev kodu alınamadı.");
-  return data;
 }

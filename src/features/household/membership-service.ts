@@ -1,39 +1,41 @@
 import { createClient } from "@/lib/supabase/client";
 
-export type HouseholdMembership = {
+export type HouseholdSummary = {
   householdId: string;
   householdName: string;
   memberId: string;
   memberName: string;
   role: "owner" | "member";
+  memberCount: number;
+  balanceCents: number;
 };
 
-type MembershipRow = {
-  id: string;
+type HouseholdSummaryRow = {
   household_id: string;
-  name: string;
+  household_name: string;
+  member_id: string;
+  member_name: string;
   role: "owner" | "member";
-  household: { name: string } | Array<{ name: string }> | null;
+  member_count: number;
+  balance_cents: number;
 };
 
-async function callRpc<T = unknown>(name: string, args: Record<string, unknown>) {
+export async function callRpc<T = unknown>(name: string, args?: Record<string, unknown>) {
   const { data, error } = await createClient().rpc(name, args);
   if (error) throw error;
   return data as T;
 }
 
-export async function listRemoteHouseholds(userId: string): Promise<HouseholdMembership[]> {
-  const { data, error } = await createClient().from("members")
-    .select("id, household_id, name, role, household:households(name)")
-    .eq("user_id", userId).eq("active", true)
-    .order("joined_at", { ascending: false });
-  if (error) throw error;
-  return (data as unknown as MembershipRow[]).map((row) => ({
+export async function listRemoteHouseholds(): Promise<HouseholdSummary[]> {
+  const rows = await callRpc<HouseholdSummaryRow[]>("list_my_households");
+  return rows.map((row) => ({
     householdId: row.household_id,
-    householdName: (Array.isArray(row.household) ? row.household[0] : row.household)?.name ?? "Ev hesabı",
-    memberId: row.id,
-    memberName: row.name,
+    householdName: row.household_name,
+    memberId: row.member_id,
+    memberName: row.member_name,
     role: row.role,
+    memberCount: row.member_count,
+    balanceCents: row.balance_cents,
   }));
 }
 
@@ -49,6 +51,6 @@ export const leaveRemoteHousehold = (householdId: string) =>
 export const transferRemoteHousehold = (householdId: string, memberId: string) =>
   callRpc<void>("transfer_household_ownership", { p_household_id: householdId, p_member_id: memberId });
 
-/** Also replaces the invite code, so the removed member cannot rejoin with the old one. Returns the new code. */
+/** Also cancels every invite of the household, so the removed member cannot rejoin with an old one. */
 export const removeRemoteMember = (householdId: string, memberId: string) =>
-  callRpc<string>("remove_household_member", { p_household_id: householdId, p_member_id: memberId });
+  callRpc<void>("remove_household_member", { p_household_id: householdId, p_member_id: memberId });

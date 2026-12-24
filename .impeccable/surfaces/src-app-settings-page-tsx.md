@@ -24,7 +24,7 @@ Operate mode. Personal appearance and household administration live on one dedic
 
 **OWN-WORLD:** Inherit the Hesaplaş system in `DESIGN.md`. Curated themes change the complete semantic palette coherently.
 
-**STORY:** A housemate finds appearance, sees an illustrative ledger preview, selects a harmonious palette independently of font and density, and understands whether changes apply to the account or this device. Household invite, membership, household switching, and account deletion live in their own sections. Actions that are hard to undo ask for confirmation and state their effect.
+**STORY:** A housemate finds appearance, sees an illustrative ledger preview, selects a harmonious palette independently of font and density, and understands whether changes apply to the account or this device. Household invites, membership, and account deletion live in their own sections. Switching households happens on `/homes`. Actions that are hard to undo ask for confirmation and state their effect.
 
 **FIRST VIEWPORT:** Desktop uses persistent section navigation beside appearance controls and a ledger preview. Mobile opens one detail view with its own main heading. The back action restores focus to the originating section. Reading size appears early, and the full catalog is available behind the initial palette selection.
 

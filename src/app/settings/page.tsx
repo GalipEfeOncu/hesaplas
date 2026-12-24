@@ -4,25 +4,26 @@ import Link from "next/link";
 import BrandLink from "../_components/brand-logo";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, Copy, History, Home, LayoutList, LogOut, Monitor, Palette, RefreshCw, RotateCcw, Search, SlidersHorizontal, Star, UserRound, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, History, Home, LayoutList, LogOut, Monitor, Palette, RefreshCw, RotateCcw, Search, SlidersHorizontal, Star, UserRound, Users } from "lucide-react";
 import { THEMES, getTheme, FONT_OPTIONS, FONT_SIZES, DENSITIES } from "@/features/appearance/appearance-catalog";
 import { usePreferences } from "@/features/appearance/preferences-provider";
 import { beginGoogleSignIn } from "@/features/auth/client";
-import { HouseholdMembershipNotFoundError, rotateRemoteHouseholdJoinCode } from "@/features/household/data-service";
+import { HouseholdMembershipNotFoundError } from "@/features/household/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
 import { SESSION_KEY } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import { createClient } from "@/lib/supabase/client";
 import { DeleteAccount } from "./delete-account";
 import { HouseholdHistory } from "./household-history";
-import { HouseholdList, HouseholdManagement } from "./household-management";
+import { HouseholdInvites } from "./household-invites";
+import { HouseholdManagement } from "./household-management";
 import { TelegramSettings } from "./telegram-settings";
 import "./settings.css";
 
 const SECTIONS = [
   { id: "appearance", label: "Görünüm", description: "Tema, yazı tipi ve yazı boyutu", intro: "Bir palet seç. Ev hesabın senin renginde olsun.", icon: Palette },
   { id: "interface", label: "Arayüz", description: "Yoğunluk ve hareket tercihleri", intro: "Sana rahat gelen düzeni ve hareketi seç.", icon: SlidersHorizontal },
-  { id: "household", label: "Ev ve üyeler", description: "Ev arkadaşların ve davet kodu", intro: "Aynı evi, aynı hesabı paylaştığın kişiler.", icon: Users },
+  { id: "household", label: "Ev ve üyeler", description: "Ev arkadaşların ve davetler", intro: "Aynı evi, aynı hesabı paylaştığın kişiler.", icon: Users },
   { id: "history", label: "İşlem geçmişi", description: "Kim neyi değiştirdi?", intro: "Evdeki değişiklikleri yapan kişiyi, zamanı ve değişen değerleri gör.", icon: History },
   { id: "telegram", label: "Telegram bildirimleri", description: "Ev grubunu bağla veya gruba katıl", intro: "Ev hesabındaki hareketleri özel Telegram grubunda takip et.", icon: Bell },
   { id: "account", label: "Hesap", description: "Google hesabın ve oturumun", intro: "Hesabın, bağlantın ve oturum bilgilerin.", icon: UserRound },
@@ -57,7 +58,7 @@ function SettingsRoute() {
   const household = useHouseholdData(requestedId, {
     membership: section === "household" || section === "history" || section === "telegram" || section === "account",
     members: section === "household",
-    households: section === "household",
+    invites: section === "household",
   });
   return <Settings key={JSON.stringify([household.scope, requestedId])} section={section} requestedId={requestedId} household={household} />;
 }
@@ -74,9 +75,6 @@ function Settings({ section, requestedId, household }: {
   const [notice, setNotice] = useState("");
   const [accountActionError, setAccountError] = useState("");
   const [accountBusy, setAccountBusy] = useState(false);
-  const [rotating, setRotating] = useState(false);
-  const [codeNotice, setCodeNotice] = useState("");
-  const rotateDialog = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const indexTitleRef = useRef<HTMLHeadingElement>(null);
   const previousSection = useRef(section);
@@ -96,6 +94,7 @@ function Settings({ section, requestedId, household }: {
   const systemDark = useSyncExternalStore(subscribeSystemTheme, getSystemDark, () => false);
   const selectedTheme = getTheme(preferences.themeId, systemDark);
   const householdId = session?.householdId ?? requestedId;
+  const canManage = remote && account?.hasGoogleIdentity === true;
   const dashboardHref = householdId ? `/dashboard?household=${encodeURIComponent(householdId)}` : "/dashboard";
 
   function navigateSection(next: SectionId | null) {
@@ -119,32 +118,6 @@ function Settings({ section, requestedId, household }: {
   function toggleFavorite(id: string) {
     const favorites = preferences.favoriteThemes;
     updatePreferences({ favoriteThemes: favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id] });
-  }
-
-  async function copyCode() {
-    if (!session?.joinCode) return;
-    try {
-      await navigator.clipboard.writeText(session.joinCode);
-      setCodeNotice("Davet kodu kopyalandı. Ev arkadaşınla paylaşabilirsin.");
-    } catch {
-      setCodeNotice("Kopyalama izni alınamadı. Aşağıdaki kodu seçip kopyalayabilirsin.");
-    }
-  }
-
-  async function rotateCode() {
-    if (!remote || session?.role !== "owner") return;
-    rotateDialog.current?.close();
-    setRotating(true);
-    setCodeNotice("");
-    try {
-      const joinCode = await rotateRemoteHouseholdJoinCode(session);
-      household.updateSession({ ...session, joinCode });
-      setCodeNotice("Yeni davet kodun hazır. Bundan sonra bu kodu paylaş.");
-    } catch (rotateFailure) {
-      setCodeNotice(householdErrorMessage(rotateFailure, "Davet kodu oluşturulamadı. Tekrar dene."));
-    } finally {
-      setRotating(false);
-    }
   }
 
   async function googleSignIn() {
@@ -199,8 +172,8 @@ function Settings({ section, requestedId, household }: {
   return (
     <main className={`settings-page${section ? " settings-page--detail" : ""}`} id="main-content">
       <header className="settings-header">
-        <BrandLink href={dashboardHref} label="Hesaplaş, panoya dön" />
-        <Link className="settings-back-link" href={dashboardHref}><ArrowLeft size={17} aria-hidden="true" />Panoya dön</Link>
+        <BrandLink href="/homes" label="Evlerim" />
+        <Link className="settings-back-link" href={requestedId ? dashboardHref : "/homes"}><ArrowLeft size={17} aria-hidden="true" />{requestedId ? "Panoya dön" : "Evlerime dön"}</Link>
       </header>
 
       <div className="settings-layout">
@@ -286,18 +259,17 @@ function Settings({ section, requestedId, household }: {
           {activeSection === "household" && <>
             {homeStatus === "loading" && <div className="settings-loading" role="status">Ev bilgileri yükleniyor…</div>}
             {homeStatus === "error" && <div className="settings-error" role="alert"><div><strong>Ev bilgileri yüklenemedi.</strong><p>{homeError}</p></div><button type="button" className="settings-button" onClick={household.retry}><RefreshCw size={16} aria-hidden="true" />Tekrar dene</button></div>}
-            {homeStatus === "empty" && <div className="settings-empty"><Home size={28} aria-hidden="true" />{household.households?.length ? <><DetailHeading>Bu evde etkin bir üyeliğin yok.</DetailHeading><p>Aşağıdan başka bir evini açabilirsin.</p></> : <><DetailHeading>Henüz açık bir ev hesabın yok.</DetailHeading><p>Evini oluşturduğunda veya bir eve katıldığında üyeleri ve davet kodunu burada görebilirsin.</p>{!(remote && account) && <Link className="settings-button settings-button--primary" href="/start">Ev hesabına git<ArrowRight size={17} aria-hidden="true" /></Link>}</>}</div>}
+            {homeStatus === "empty" && <div className="settings-empty"><Home size={28} aria-hidden="true" />{homeFailure ? <DetailHeading>Bu evde etkin bir üyeliğin yok.</DetailHeading> : <><DetailHeading>Henüz açık bir ev hesabın yok.</DetailHeading><p>Evini oluşturduğunda veya bir eve katıldığında üyeleri ve davetleri burada görebilirsin.</p>{!(remote && account) && <Link className="settings-button settings-button--primary" href="/start">Ev hesabına git<ArrowRight size={17} aria-hidden="true" /></Link>}</>}</div>}
             {homeStatus === "ready" && session && <>
-              <HouseholdManagement household={household} session={session} members={members} canManage={remote && account?.hasGoogleIdentity === true} heading={DetailHeading}>
-              <section className="settings-block" aria-labelledby="invite-heading"><div className="settings-block-heading"><div><DetailHeading id="invite-heading">Ev arkadaşını davet et</DetailHeading><p>Davet kodunu paylaş. Ev arkadaşın bu kodla aynı hesaba katılabilir.</p></div></div>{session.joinCode ? <div className="settings-code-box"><label><span>Davet kodu</span><input aria-label="Davet kodu, seçip kopyalayabilirsin" value={session.joinCode} readOnly onFocus={(event) => event.target.select()} /></label><button className="settings-button" type="button" onClick={() => void copyCode()}><Copy size={17} aria-hidden="true" /><span>Kopyala</span></button></div> : <p className="settings-muted">{session.role === "owner" ? "Bu oturumda kayıtlı bir davet kodu yok. Yeni bir kod oluşturabilirsin." : "Davet kodu bu oturumda kayıtlı değil. Ev sahibinden güncel kodu iste."}</p>}
-              <p className="settings-inline-notice" role="status">{codeNotice}</p>
-              {session.role === "owner" && remote && <button className="settings-text-button" type="button" disabled={rotating || !account?.hasGoogleIdentity} onClick={() => session.joinCode ? rotateDialog.current?.showModal() : void rotateCode()}><RefreshCw size={16} aria-hidden="true" />{rotating ? "Kod oluşturuluyor…" : session.joinCode ? "Davet kodunu yenile" : "Davet kodu oluştur"}</button>}
-              {session.role === "owner" && remote && !account?.hasGoogleIdentity && <p className="settings-footnote">Kod oluşturmak için Hesap bölümünden Google hesabını bağla.</p>}
-              {!remote && <p className="settings-footnote">Bu yerel oturumdan ortak ev oluşturulamaz veya davet kodu yenilenemez.</p>}
-              {session.role !== "owner" && <p className="settings-footnote">Davet kodunu yalnızca ev sahibi yenileyebilir.</p>}</section>
+              <HouseholdManagement household={household} session={session} members={members} canManage={canManage} heading={DetailHeading}>
+                <HouseholdInvites household={household} session={session} canManage={canManage} heading={DetailHeading} />
               </HouseholdManagement>
             </>}
-            {remote && account && homeStatus !== "loading" && homeStatus !== "error" && <HouseholdList household={household} heading={DetailHeading} />}
+            <section className="settings-block" aria-labelledby="homes-heading">
+              <DetailHeading id="homes-heading">Evlerim</DetailHeading>
+              <p className="settings-muted">Başka bir evini aç, yeni ev kur veya davet koduyla katıl.</p>
+              <Link className="settings-button settings-block-action" href="/homes">Evlerime git<ArrowRight size={17} aria-hidden="true" /></Link>
+            </section>
             <div className="settings-block"><button className="settings-text-button" type="button" onClick={() => navigateSection("telegram")}><Bell size={16} aria-hidden="true" />Telegram bildirimleri</button></div>
           </>}
 
@@ -334,7 +306,6 @@ function Settings({ section, requestedId, household }: {
           <p className="settings-feedback" role="status" aria-live="polite">{notice}</p>
         </div>
       </div>
-      <dialog className="settings-dialog" ref={rotateDialog} aria-labelledby="rotate-title" aria-describedby="rotate-description"><div className="settings-dialog-heading"><h2 id="rotate-title">Davet kodu yenilensin mi?</h2><button className="settings-icon-button" type="button" aria-label="Kapat" onClick={() => rotateDialog.current?.close()}><X size={20} aria-hidden="true" /></button></div><p id="rotate-description">Eski kod artık çalışmayacak. Henüz katılmamış ev arkadaşlarınla yeni kodu paylaşman gerekir. Mevcut üyeler etkilenmez.</p><div className="settings-dialog-actions"><button className="settings-button" type="button" autoFocus onClick={() => rotateDialog.current?.close()}>Vazgeç</button><button className="settings-button settings-button--primary" type="button" onClick={() => void rotateCode()}>Yeni kod oluştur</button></div></dialog>
     </main>
   );
 }

@@ -5,15 +5,19 @@
   align-items: center;
   gap: clamp(8px, 2vw, 22px);
 }
-.account-household { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.account-household { min-width: 0; min-height: 44px; justify-self: start; display: flex; align-items: center; gap: 9px; padding: 0 10px; margin-inline: -10px; border-radius: var(--radius-control); text-decoration: none; }
+.account-household:hover { background: var(--surface-soft); }
 .account-household__name { min-width: 0; max-width: 38ch; overflow: hidden; color: var(--text); font-size: 1rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .account-member-count { color: var(--text-muted); font-size: .875rem; white-space: nowrap; }
+.account-household__switch { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: .875rem; white-space: nowrap; }
+.account-household:hover .account-household__switch { color: var(--text); }
 .account-tools { display: flex; align-items: center; gap: 8px; }
 
 @media (max-width: 560px) {
   .account-header { min-height: 66px; gap: 7px; }
-  .account-household { display: grid; gap: 0; }
-  .account-household__name { max-width: 100%; font-size: .875rem; }
+  .account-household { max-width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 4px; padding: 0 6px; margin-inline: -6px; }
+  .account-household__switch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .account-household__name { grid-column: 1 / -1; max-width: 100%; font-size: .875rem; }
   .account-member-count { font-size: .8125rem; }
   .account-tools { gap: 4px; }
   .account-header-back { width: 44px; min-width: 44px; padding: 0; }
