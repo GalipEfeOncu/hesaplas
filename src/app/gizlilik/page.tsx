@@ -1,0 +1,144 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import SettingsLink from "@/features/appearance/settings-link";
+import { BRAND_NAME } from "@/lib/brand";
+import BrandLink from "../_components/brand-logo";
+import "./privacy.css";
+
+// Fill in before launch. The page says the details will be added while these are empty.
+const DATA_CONTROLLER = { name: "", contact: "" };
+const UPDATED_ON = { value: "2026-12-24", label: "24 Aralık 2026" };
+
+export const metadata: Metadata = {
+  title: "Gizlilik ve kişisel veriler",
+  description: `${BRAND_NAME} hangi bilgileri neden tutar, kimlerle paylaşır ve nasıl silebilirsin.`,
+};
+
+export default function PrivacyPage() {
+  const { name, contact } = DATA_CONTROLLER;
+
+  return (
+    <main className="marketing-shell">
+      <a className="skip-link" href="#privacy-content">İçeriğe geç</a>
+      <header className="public-header">
+        <BrandLink />
+        <div className="header-tools"><SettingsLink /></div>
+      </header>
+
+      <article className="privacy-content" id="privacy-content" tabIndex={-1}>
+        <header>
+          <h1>Gizlilik ve kişisel veriler</h1>
+          <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında {BRAND_NAME} uygulamasında hangi bilgilerinin neden işlendiğini anlatır.</p>
+          <p className="privacy-updated">Son güncelleme: <time dateTime={UPDATED_ON.value}>{UPDATED_ON.label}</time></p>
+        </header>
+
+        <section aria-labelledby="privacy-controller">
+          <h2 id="privacy-controller">Veri sorumlusu</h2>
+          <p>
+            {name ? `Veri sorumlusu ${name}.` : `Veri sorumlusu, ${BRAND_NAME} uygulamasını işleten kişidir.`}{" "}
+            {contact ? <>Kişisel verilerinle ilgili başvurularını <strong>{contact}</strong> üzerinden iletebilirsin.</> : "Ad ve başvuru bilgileri bu bölüme eklenecek."}
+          </p>
+        </section>
+
+        <section aria-labelledby="privacy-data">
+          <h2 id="privacy-data">Hangi bilgiler tutulur?</h2>
+          <dl>
+            <div>
+              <dt>Hesap</dt>
+              <dd>Google ile girişte Google’dan gelen adın, e-posta adresin ve temel profil bilgilerin, hesap kimliğin ve son giriş zamanın. Google şifren {BRAND_NAME} ile paylaşılmaz.</dd>
+            </div>
+            <div>
+              <dt>Ev ve üyelik</dt>
+              <dd>Evin adı, evde kullandığın ad, ev sahibi veya üye olduğun, üyeliğinin durumu ve katılma zamanın.</dd>
+            </div>
+            <div>
+              <dt>Harcama ve ödemeler</dt>
+              <dd>Tutar, tarih, açıklama, kategori, ödeyen kişi, kişi payları, üyeler arasındaki ödemeler, kapatılan dönemler ve kaydı giren hesap. Uygulama para aktarmaz; banka veya kart bilgisi istemez.</dd>
+            </div>
+            <div>
+              <dt>Temizlik</dt>
+              <dd>Temizlenen alan, temizleyen kişi, tarih, kaydı giren kişi ve eve özel eklenen alan adları.</dd>
+            </div>
+            <div>
+              <dt>İşlem geçmişi</dt>
+              <dd>Ev, üye, harcama, ödeme ve Telegram bağlantısı kayıtlarında kimin neyi ne zaman eklediği, değiştirdiği veya sildiği; değişen bilgilerin önceki ve sonraki hâli.</dd>
+            </div>
+            <div>
+              <dt>Görünüm tercihi</dt>
+              <dd>Seçtiğin tema, yazı tipi, yazı boyutu, yoğunluk, hareket ayarı ve favori temaların.</dd>
+            </div>
+            <div>
+              <dt>Telegram</dt>
+              <dd>Ev sahibi bir grup bağlarsa grubun kimliği, adı ve gönderilmeyi bekleyen bildirimler.</dd>
+            </div>
+            <div>
+              <dt>Ziyaret ölçümü</dt>
+              <dd>Vercel Analytics ile açılan sayfaların adresi, geldiğin sayfa, yaklaşık ülke bilgisi, tarayıcı, işletim sistemi ve cihaz türü. Ev sayfalarının adresinde evin teknik kimliği bulunabilir.</dd>
+            </div>
+          </dl>
+          <p>Açıklama ve ad alanlarına yazdıklarını evdeki herkes görür. Buralara sağlık bilgisi veya kimlik numarası gibi hassas bilgiler yazma.</p>
+        </section>
+
+        <section aria-labelledby="privacy-purpose">
+          <h2 id="privacy-purpose">Neden ve nasıl işlenir?</h2>
+          <p>Bilgiler; sen ve ev arkadaşların uygulamayı kullandıkça, Google ile girişte ve sayfa ziyaretlerinde elektronik ortamda toplanır.</p>
+          <ul>
+            <li><strong>Hizmeti sunmak için:</strong> hesabını açmak, evdeki kayıtları göstermek, bakiyeleri hesaplamak, tercihlerini uygulamak ve istenirse Telegram bildirimi göndermek. Hukuki sebep, seninle kurulan kullanım ilişkisinin yürütülmesidir (KVKK md. 5/2-c).</li>
+            <li><strong>Güven ve iyileştirme için:</strong> ortak kayıtlardaki değişiklikleri izlenebilir tutmak, hizmeti korumak ve hangi sayfaların kullanıldığını ölçmek. Hukuki sebep, temel haklarına zarar vermeyen meşru menfaattir (KVKK md. 5/2-f).</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="privacy-sharing">
+          <h2 id="privacy-sharing">Kimler görür, kimlere aktarılır?</h2>
+          <ul>
+            <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
+            <li><strong>Uygulama yöneticisi</strong> hizmeti yönetmek için hesapların adını, e-postasını, son giriş zamanını ve ev üyeliklerini görebilir.</li>
+            <li><strong>Supabase</strong> oturum açma ve veritabanı hizmetini sağlar. Hesap ve ev kayıtları burada tutulur.</li>
+            <li><strong>Vercel</strong> uygulamayı yayınlar ve ziyaret ölçümünü yapar.</li>
+            <li><strong>Google</strong> hesabınla giriş yapmanı sağlar.</li>
+            <li><strong>Telegram</strong> yalnızca ev sahibi bir grup bağlarsa kullanılır. Yeni harcamalarda kaydı giren ve ödeyen kişi, tutar, açıklama, kategori ve paya dahil olanlar gruba gönderilir. Ödeme ve dönem kapanışında kısa bir bildirim gider. Bot gruptaki diğer sohbet mesajlarını kaydetmez.</li>
+          </ul>
+          <p>Bu hizmetler, bağlantı sırasında IP adresi gibi teknik kayıtları da işleyebilir. Harcama ve temizlik kayıtların reklam amacıyla kullanılmaz.</p>
+        </section>
+
+        <section aria-labelledby="privacy-browser">
+          <h2 id="privacy-browser">Tarayıcında tutulanlar</h2>
+          <ul>
+            <li><strong>Oturum çerezleri</strong> girişinin açık kalmasını sağlar. Çerezler silinirse oturumunu geri açabilmek için bir kopyası tarayıcının yerel depolamasında tutulur. Çıkış yaptığında ikisi de silinir.</li>
+            <li><strong>Yerel depolama</strong> son açtığın evin bilgisini ve görünüm tercihlerini hatırlar.</li>
+            <li><strong>Çevrimdışı önbellek</strong> yalnızca logo, simgeler ve bağlantı yok sayfasını saklar.</li>
+          </ul>
+          <p>Reklam çerezi kullanılmaz. Bu verileri tarayıcı ayarlarından silebilirsin; silersen yeniden giriş yapman gerekir.</p>
+        </section>
+
+        <section aria-labelledby="privacy-deletion">
+          <h2 id="privacy-deletion">Saklama ve hesap silme</h2>
+          <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır.</p>
+          <ol>
+            <li>Açık borç ve alacağını kapat. Ev sahibiysen ev sahipliğini başka bir üyeye devret.</li>
+            <li>Üyesi olduğun bütün evlerden ayrıl.</li>
+            <li><strong>Ayarlar → Hesap</strong> bölümünden hesabını sil.</li>
+          </ol>
+          <p>Hesabın silinince ortak para kayıtları ev arkadaşlarının hesabı bozulmasın diye evde kalır; adın yerine “Ayrılan üye” yazar.</p>
+        </section>
+
+        <section aria-labelledby="privacy-rights">
+          <h2 id="privacy-rights">Hakların</h2>
+          <p>KVKK’nın 11. maddesine göre şunları isteyebilirsin:</p>
+          <ul>
+            <li>Verilerinin işlenip işlenmediğini, neden işlendiğini ve amacına uygun kullanılıp kullanılmadığını öğrenmek.</li>
+            <li>Verilerinin yurt içinde veya yurt dışında kimlere aktarıldığını bilmek.</li>
+            <li>Eksik veya yanlış verilerin düzeltilmesini, şartları oluştuğunda silinmesini ve bu işlemlerin aktarılan kişilere bildirilmesini istemek.</li>
+            <li>Yalnızca otomatik analizle aleyhine çıkan bir sonuca itiraz etmek ve kanuna aykırı işleme yüzünden uğradığın zararın giderilmesini istemek.</li>
+          </ul>
+          <p>{contact ? "Başvurunu yukarıdaki iletişim adresine gönderebilirsin." : "Başvuru adresi, veri sorumlusu bölümünde yayımlanacak."}</p>
+        </section>
+      </article>
+
+      <footer className="public-footer">
+        <BrandLink />
+        <Link href="/">Ana sayfa</Link>
+      </footer>
+    </main>
+  );
+}

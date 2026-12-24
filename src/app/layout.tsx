@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE, SITE_URL } from "@/lib/brand";
 import "@fontsource-variable/mada";
 import "./globals.css";
 import "@/features/appearance/appearance.css";
@@ -13,7 +13,7 @@ const brandTitle = `${BRAND_NAME} — ${BRAND_TAGLINE}`;
 const shareImage = { url: "/hesaplas-paylasim.png", width: 1200, height: 630, alt: brandTitle };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ev-harcama-takip.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: { default: brandTitle, template: `%s | ${BRAND_NAME}` },
   description: BRAND_DESCRIPTION,
   applicationName: BRAND_NAME,

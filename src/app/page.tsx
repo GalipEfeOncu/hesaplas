@@ -148,6 +148,7 @@ export default function HomePage() {
 
       <footer className="public-footer">
         <BrandLink href="#top" label={`${BRAND_NAME}, sayfa başına dön`} />
+        <Link className="public-footer__link" href="/gizlilik">Gizlilik</Link>
         <Link href="/start">Başla <ArrowUpRight aria-hidden="true" size={15} /></Link>
       </footer>
     </main>
