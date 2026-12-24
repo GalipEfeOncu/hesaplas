@@ -18,7 +18,9 @@ import {
   forgetLocalSession, preferredHouseholdId, readLocalDebtPayments, readLocalExpenses, readLocalMembers, readLocalSession, readLocalSettlementRuns,
   saveLocalSession, SESSION_KEY, type LocalSession,
 } from "./local-store";
-import { listHouseholdInvites, type HouseholdInvite } from "./invite-service";
+import {
+  getMyUsername, listHouseholdInvites, listMemberInvites, listReceivedInvites, type HouseholdInvite, type MemberInvite, type ReceivedInvite,
+} from "./invite-service";
 import { listRemoteHouseholds, type HouseholdSummary } from "./membership-service";
 import { RequestCache } from "./request-cache";
 import type { SettlementRun } from "./types";
@@ -36,6 +38,9 @@ const membershipCache = new RequestCache<LocalSession | null>((error) =>
   error instanceof HouseholdMembershipNotFoundError || isAuthSessionMissingError(error));
 const householdListCache = new RequestCache<HouseholdSummary[]>();
 const inviteCache = new RequestCache<HouseholdInvite[]>();
+const memberInviteCache = new RequestCache<MemberInvite[]>();
+const receivedInviteCache = new RequestCache<ReceivedInvite[]>();
+const usernameCache = new RequestCache<string>();
 const memberCache = new RequestCache<Members>();
 const ledgerCache = new RequestCache<Ledger>();
 const runCache = new RequestCache<Runs>();
@@ -55,6 +60,9 @@ function clearCaches() {
   membershipCache.clear();
   householdListCache.clear();
   inviteCache.clear();
+  memberInviteCache.clear();
+  receivedInviteCache.clear();
+  usernameCache.clear();
   memberCache.clear();
   ledgerCache.clear();
   runCache.clear();
@@ -230,6 +238,43 @@ function useResource<T>(
   return { ...snapshot, refresh, loading: enabled && Boolean(key) && snapshot.value === undefined && snapshot.error === undefined };
 }
 
+const useBrowserAuth = () => useSyncExternalStore(subscribeAuth, () => auth, () => INITIAL_AUTH);
+
+/** Invites sent to this account. Stays undefined for sample data and signed-out visitors. */
+export function useReceivedInvites() {
+  const { scope } = useBrowserAuth();
+  const key = cacheKey(scope, null);
+  const query = useResource(receivedInviteCache, key, listReceivedInvites, remote);
+
+  function removeReceivedInvite(inviteId: string) {
+    if (!key || auth.scope !== scope) return;
+    const current = receivedInviteCache.get(key).value;
+    if (current) receivedInviteCache.set(key, current.filter((invite) => invite.id !== inviteId), FRESH_FOR);
+  }
+
+  return {
+    receivedInvites: query.value,
+    receivedInvitesLoading: query.loading,
+    receivedInvitesError: query.error,
+    refreshReceivedInvites: query.refresh,
+    removeReceivedInvite,
+  };
+}
+
+/** Only accounts with Google have a username. */
+export function useUsername() {
+  const { user, scope } = useBrowserAuth();
+  const key = cacheKey(scope, null);
+  const available = user ? toAccountSnapshot(user).hasGoogleIdentity : false;
+  const query = useResource(usernameCache, key, getMyUsername, available);
+
+  function updateUsername(username: string) {
+    if (key && auth.scope === scope) usernameCache.set(key, username, FRESH_FOR);
+  }
+
+  return { username: query.value, usernameLoading: query.loading, usernameError: query.error, refreshUsername: query.refresh, updateUsername };
+}
+
 type Options = {
   membership?: boolean; members?: boolean; ledger?: boolean; runs?: boolean | "local"; households?: boolean; invites?: boolean;
 };
@@ -237,7 +282,7 @@ type Options = {
 export function useHouseholdData(requestedId: string | null, {
   membership = true, members = false, ledger = false, runs = false, households = false, invites = false,
 }: Options = {}) {
-  const browserAuth = useSyncExternalStore(subscribeAuth, () => auth, () => INITIAL_AUTH);
+  const browserAuth = useBrowserAuth();
   const { user, scope } = browserAuth;
   const stored = useMemo(() => remote && (requestedId || !scope) ? null : readLocalSession(), [requestedId, scope]);
   const preferredId = preferredHouseholdId(requestedId, stored);
@@ -285,6 +330,8 @@ export function useHouseholdData(requestedId: string | null, {
   const inviteHouseholdId = remote && session?.role === "owner" ? session.householdId : null;
   const readInvites = useCallback(async () => inviteHouseholdId ? listHouseholdInvites(inviteHouseholdId) : [], [inviteHouseholdId]);
   const inviteQuery = useResource(inviteCache, sessionKey, readInvites, Boolean(inviteHouseholdId) && invites);
+  const readMemberInvites = useCallback(async () => inviteHouseholdId ? listMemberInvites(inviteHouseholdId) : [], [inviteHouseholdId]);
+  const memberInviteQuery = useResource(memberInviteCache, sessionKey, readMemberInvites, Boolean(inviteHouseholdId) && invites);
   const account = useMemo(() => remote ? user && toAccountSnapshot(user) : LOCAL_ACCOUNT, [user]);
   const authorized = () => !remote || (scope !== null && auth.scope === scope);
 
@@ -322,6 +369,12 @@ export function useHouseholdData(requestedId: string | null, {
     if (current) inviteCache.set(sessionKey, update(current), FRESH_FOR);
   }
 
+  function updateMemberInvites(update: (invites: MemberInvite[]) => MemberInvite[]) {
+    if (!sessionKey || !authorized()) return;
+    const current = memberInviteCache.get(sessionKey).value;
+    if (current) memberInviteCache.set(sessionKey, update(current), FRESH_FOR);
+  }
+
   function refreshAfterWrite(closed?: { expenseIds: string[]; paymentIds: string[] }) {
     if (!sessionKey || !authorized()) return;
     const current = ledgerCache.get(sessionKey).value;
@@ -351,11 +404,11 @@ export function useHouseholdData(requestedId: string | null, {
 
   async function retry() {
     if (browserAuth.error) return refreshAuth();
-    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true)]);
+    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true), memberInviteQuery.refresh(true)]);
   }
 
   return {
-    remote, session, account, updateOpen, updateSession, updateMembers, updateInvites, refreshAfterWrite, retry, loadHistory,
+    remote, session, account, updateOpen, updateSession, updateMembers, updateInvites, updateMemberInvites, refreshAfterWrite, retry, loadHistory,
     scope: remote ? scope : "local",
     signedOut: remote && !browserAuth.pending && !user && !browserAuth.error,
     accountLoading: browserAuth.pending,
@@ -370,6 +423,9 @@ export function useHouseholdData(requestedId: string | null, {
     householdsError: browserAuth.error ?? householdQuery.error,
     invites: inviteQuery.value,
     invitesError: inviteQuery.error,
+    memberInvites: memberInviteQuery.value,
+    memberInvitesError: memberInviteQuery.error,
+    refreshMemberInvites: memberInviteQuery.refresh,
     ledger: ledgerQuery.value,
     ledgerLoading: ledgerQuery.loading,
     ledgerError: ledgerQuery.error,

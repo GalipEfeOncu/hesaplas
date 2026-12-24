@@ -170,14 +170,19 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-field { display: grid; gap: 6px; margin-bottom: 20px; }
 .settings-field > span { font-size: .875rem; font-weight: 600; }
 .settings-field input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 13px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--control-fill); color: var(--text); font: inherit; font-size: max(1rem, 16px); }
+.settings-invite-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 14px 0 12px; }
+.settings-invite-form .settings-field { flex: 1 1 200px; max-width: 360px; margin: 0; }
+html[data-density] .settings-invite-form .settings-button--primary { min-height: 48px; }
 .settings-invite-list { list-style: none; padding: 0; margin: 0; }
 .settings-invite-list li { padding: var(--appearance-row-padding, 16px) 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; border-bottom: 1px solid var(--border-subtle); }
 .settings-invite-list li > div:first-child { display: grid; }
-.settings-invite-list strong { width: fit-content; font-size: 1.125rem; font-weight: 700; letter-spacing: .035em; user-select: all; }
+.settings-invite-list strong { width: fit-content; overflow-wrap: anywhere; font-size: 1.125rem; font-weight: 700; letter-spacing: .035em; user-select: all; }
 .settings-invite-list span { color: var(--text-muted); font-size: .8125rem; }
 .settings-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .settings-invite-actions .settings-button { padding-inline: 11px; }
 .settings-invite-actions .settings-text-button { padding-inline: 4px; }
+.settings-username { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
+.settings-username strong { font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .settings-block-action { margin-top: 14px; }
 .settings-inline-notice { min-height: 21px; margin: 10px 0 2px; color: var(--text-muted); font-size: .8125rem; }
 .settings-muted { max-width: 65ch; color: var(--text-muted); font-size: .9375rem; }

@@ -202,7 +202,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
 
       {canWrite && session.role === "owner" && activeMemberCount === 1 && (
         <aside className="account-upgrade" aria-label="Davet">
-          <p><strong>Ev arkadaşını davet et.</strong> Şimdilik evde yalnız sen varsın. Davet linkini açan ev arkadaşın bu hesaba katılır.</p>
+          <p><strong>Ev arkadaşını davet et.</strong> Şimdilik evde yalnız sen varsın. Onu kullanıcı adıyla, linkle veya kodla çağırabilirsin.</p>
           <Link className="secondary-action" href={`/settings?household=${encodeURIComponent(session.householdId)}&section=household`}>
             <UserPlus aria-hidden="true" size={18} /> Davet et
           </Link>

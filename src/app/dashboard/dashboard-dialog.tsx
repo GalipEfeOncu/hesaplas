@@ -1,6 +1,21 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+
+/** Call the returned function before opening a dialog. Closing it returns focus there, or to `fallback` if that control is gone. */
+export function useReturnFocus(open: boolean, fallback: RefObject<HTMLElement | null>) {
+  const trigger = useRef<HTMLElement | null>(null);
+
+  // Runs after the dialog has closed; the rest of the page cannot take focus before that.
+  useEffect(() => {
+    const target = trigger.current;
+    if (open || !target) return;
+    trigger.current = null;
+    (target.isConnected ? target : fallback.current)?.focus({ preventScroll: true });
+  }, [fallback, open]);
+
+  return () => { trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; };
+}
 
 export default function DashboardDialog({ children, className, labelledBy, describedBy, onDismiss, alert }: {
   children: ReactNode;

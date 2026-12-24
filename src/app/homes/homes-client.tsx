@@ -2,16 +2,20 @@
 
 import { ChevronRight, HousePlus, KeyRound, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { balanceState, formatSignedCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import type { HouseholdSummary } from "@/features/household/membership-service";
-import { useHouseholdData } from "@/features/household/use-household-data";
+import { useHouseholdData, useReceivedInvites, useUsername } from "@/features/household/use-household-data";
 import BrandLink from "../_components/brand-logo";
+import { ReceivedInvites } from "./received-invites";
 
 export default function HomesClient() {
   const household = useHouseholdData(null, { membership: false, households: true });
   const { households, householdsError, signedOut } = household;
+  const received = useReceivedInvites();
+  const { username, usernameLoading } = useUsername();
+  const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (signedOut) window.location.replace("/");
@@ -24,7 +28,12 @@ export default function HomesClient() {
         <Link className="settings-entry" href="/settings?section=account"><UserRound aria-hidden="true" size={18} />Hesap ayarları</Link>
       </header>
 
-      <h1 className="homes-title">Evlerim</h1>
+      <h1 className="homes-title" ref={title} tabIndex={-1}>Evlerim</h1>
+      {(username || usernameLoading) && <p className="homes-username">
+        {username && <>Kullanıcı adın <strong translate="no">@{username}</strong> <Link href="/settings?section=account" aria-label="Kullanıcı adını değiştir">Değiştir</Link></>}
+      </p>}
+
+      <ReceivedInvites received={received} displayName={household.account?.displayName ?? ""} pageTitle={title} />
 
       {householdsError !== undefined && (
         <div className="inline-error homes-error" role="alert">
@@ -33,7 +42,7 @@ export default function HomesClient() {
         </div>
       )}
 
-      {signedOut || household.householdsLoading ? <p className="homes-loading" role="status">Evlerin yükleniyor…</p>
+      {signedOut || household.householdsLoading || received.receivedInvitesLoading ? <p className="homes-loading" role="status">Evlerin yükleniyor…</p>
         : households?.length === 0 ? <NoHomes />
         : households && (
           <>
@@ -68,11 +77,11 @@ function NoHomes() {
     <section className="homes-empty" aria-labelledby="homes-empty-title">
       <h2 id="homes-empty-title">Henüz bir evin yok.</h2>
       <div>
-        <p>Ev hesabını sen açacaksan evi kur, sonra ev arkadaşlarına davet linki gönder.</p>
+        <p>Ev hesabını sen açacaksan evi kur, sonra ev arkadaşlarını davet et.</p>
         <Link className="primary-action" href="/start?mode=create"><HousePlus aria-hidden="true" size={18} /> Yeni ev kur</Link>
       </div>
       <div>
-        <p>Ev arkadaşın evi kurduysa gönderdiği linki aç veya davet kodunu gir.</p>
+        <p>Ev arkadaşın evi kurduysa ona kullanıcı adını söyle, gönderdiği linki aç veya davet kodunu gir.</p>
         <Link className="secondary-action" href="/start?mode=join"><KeyRound aria-hidden="true" size={18} /> Davet koduyla katıl</Link>
       </div>
     </section>

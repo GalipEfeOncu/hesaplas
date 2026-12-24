@@ -1,3 +1,5 @@
+export const USERNAME_RULES = "Kullanıcı adı 3 ile 20 karakter arasında olmalı; yalnız a-z harfleri, rakam ve alt çizgi içerebilir.";
+
 const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: string]> = [
   ["household membership and Google account", "Bu evde etkin bir üyeliğin ve bağlı bir Google hesabın olmalı."],
   ["Google account", "Bu işlem için Google hesabıyla giriş yapmalısın."],
@@ -7,8 +9,9 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Owner must transfer ownership", "Evden ayrılmadan önce ev sahipliğini başka bir üyeye devretmelisin."],
   ["Leave all households", "Hesabını silmeden önce bütün evlerden ayrılmalısın."],
   ["Only the household owner", "Bu işlemi yalnızca ev sahibi yapabilir."],
-  ["Too many active invites", "Bir evde en çok 10 etkin davet olabilir. Yenisi için önce birini iptal et."],
+  ["Too many active invites", "En çok 10 davet açık kalabilir. Aynı türden birini iptal et veya süresinin dolmasını bekle. Adla davette bütün evlerin ve reddedilenler birlikte sayılır."],
   ["Invite not found", "Bu davet artık geçerli değil. Sayfayı yenile."],
+  ["Username is not valid", USERNAME_RULES],
   ["Member not found", "Bu üye artık evde değil. Sayfayı yenile."],
   ["Name must have", "Ad 2 ile 80 karakter arasında olmalı."],
   ["Open expense not found", "Harcama bulunamadı veya dönem kapatıldığı için silinemez."],

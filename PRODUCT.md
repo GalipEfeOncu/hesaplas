@@ -20,7 +20,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 
 ## Operating Context
 
-- A user creates a household or joins one with an invite link or code from its owner.
+- A user creates a household or joins one through its owner's invite: sent to a username, or shared as a link or code.
 - An expense records the payer, amount, date, description, category, and participating members. It need not include every housemate.
 - A direct payment records money that already changed hands. It can be partial and does not close the period. It cannot exceed what the sender owes or the recipient is owed.
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
@@ -38,7 +38,10 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
 - A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
-- An invite lasts 7 days and can admit several people. The owner can keep several open and cancel each one. Removing a member cancels them all.
+- Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
+- An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.
+- An invite to a username lasts 7 days and admits only that account, which accepts or declines it on “Evlerim”. After a decline, the household cannot invite that account by username again until the invite expires.
+- Wrong codes, unknown usernames, and taken usernames count toward one limit of 10 attempts per hour.
 - The code in an invite link stays after `#`, so it never reaches server or analytics logs.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.

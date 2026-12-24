@@ -10,7 +10,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | --- | --- | --- | --- |
 | 1 | [Ölçüm](#ölçüm) | Küçük | Sonraki işlerin işe yarayıp yaramadığını gösterir |
 | 2 | [Kendi alan adı](#kendi-alan-adı) kararı | Orta | Bağlantılar yayıldıktan ve kullanıcı arttıktan sonra taşımak zorlaşır |
-| 3 | [Davet bağlantısı](#1-davet-bağlantısı-qr-ve-whatsapp) | Orta | Uygulama ikinci üye gelmeden işe yaramaz |
+| 3 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
 | 4 | [IBAN kopyalama](#4-iban-ve-ödeme-onayı) | Küçük | Hesaptan ödemeye geçişi kısaltır |
 | 5 | [Aylık özet, arama, dışa aktarma](#7-aylık-özet-arama-ve-excel) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
 | 6 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
@@ -31,15 +31,15 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 ## Özellikler
 
-### 1. Davet bağlantısı, QR ve WhatsApp
+### 1. Davet linkini QR ile gösterme
 
-- **Neden:** şu an kod elle taşınıyor. İkinci üye gelmeden ev bir işe yaramıyor.
-- **İlk sürüm:** "Davet et" düğmesi `/start?mode=join#kod=EV-…` bağlantısını telefonun paylaşım menüsüyle, WhatsApp'la veya QR ile verir. Açan kişinin kod alanı dolu gelir. Kod, Google girişi sırasında tarayıcıda saklanır.
-- **Veri:** ilk sürümde yeni tablo yok; `join_household` kullanılır. `join_household` için hesap başına deneme sınırı eklenir. Yanlış kodda hata fırlatmak deneme kaydını da geri alacağı için sonuç hata yerine değer olarak döner.
-- **Riskler:** kod 8 onaltılık karakterdir, süresizdir ve şu an deneme sınırı yoktur. Kod adreste `#` sonrasında kalmalı; sorgu parametresi sunucu ve analiz kayıtlarına düşer. Veritabanında yalnız özeti durduğu için kodu bilmeyen cihaz paylaşamaz: ev sahibi yeniler ve eski bağlantı ölür. WhatsApp içi tarayıcıda Google girişi denenmeli.
-- **Sonraki sürüm:** `household_invites` tablosu (kod özeti, son tarih, kullanım sınırı, iptal). Böylece her üye, evin kodunu bozmadan bağlantı üretir.
+- **Neden:** aynı odadaki ev arkadaşı linki mesajla beklemeden katılabilsin.
+- **İlk sürüm:** Ayarlar'daki etkin davetin yanında "QR göster". Kare kod, "Linki paylaş" ile aynı linki taşır ve cihazda üretilir; link dış bir servise gönderilmez.
+- **Veri:** değişiklik yok; mevcut davet linki kullanılır.
+- **Riskler:** koyu temada okunmayan kod (zemini hep açık kalmalı); QR üretimi için ek kütüphane.
+- **Ayrıca denenmeli:** davet linkini WhatsApp içi tarayıcıda açınca Google girişi.
 - **Bağımlılık:** alan adı kararı.
-- **Bitti:** yeni bir kullanıcı bağlantıya dokunup Google ile girdikten sonra kod yazmadan eve katılıyor; yenilenen kodun bağlantısı anlaşılır hata veriyor; sınır SQL testiyle doğrulanıyor.
+- **Bitti:** başka bir telefonun kamerası kodu açıyor ve davet kodu alanı dolu geliyor.
 
 ### 2. Tekrarlayan giderler
 
@@ -156,7 +156,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - **İlk sürüm:** öğrenci evi ve yurt odası için bir tanıtım sayfası, yurt panolarına uygun QR'lı bir afiş.
 - **Veri:** değişiklik yok.
 - **Riskler:** kanıtsız kullanıcı sayısı veya yorum kullanmak (yapılmaz); hazır olmayan ürüne ilgi çekmek.
-- **Büyüklük:** küçük. **Bağımlılık:** ölçüm, davet bağlantısı, deneme evi, alan adı.
+- **Büyüklük:** küçük. **Bağımlılık:** ölçüm, deneme evi, alan adı.
 - **Bitti:** dönem başında açılan evlerin iki oranı önceki evlerle karşılaştırılabiliyor.
 
 ### Kendi alan adı

@@ -32,7 +32,7 @@ function describeChange(change: Change, session: LocalSession, alone: boolean) {
     case "remove":
       return {
         title: `${change.member.name} evden çıkarılsın mı?`,
-        description: "Ev hesabını artık göremez, eski kayıtları evde kalır. Evin etkin davetleri de iptal olur. Açık borcu veya alacağı varsa çıkarılamaz.",
+        description: "Ev hesabını artık göremez, eski kayıtları evde kalır. Evin davet linkleri ve kodları da iptal olur. Açık borcu veya alacağı varsa çıkarılamaz.",
         action: "Evden çıkar",
       };
     case "leave":
@@ -159,7 +159,7 @@ export function HouseholdManagement({ household, session, members, canManage, he
         household.updateInvites(() => []);
         household.updateMembers((current) => current.map((member) =>
           member.id === requested.member.id ? { ...member, active: false } : member));
-        setNotice(`${requested.member.name} evden çıkarıldı. Evin davetleri iptal edildi.`);
+        setNotice(`${requested.member.name} evden çıkarıldı. Evin davet linkleri iptal edildi.`);
         break;
       case "leave":
         await leaveRemoteHousehold(householdId);

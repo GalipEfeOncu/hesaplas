@@ -1,6 +1,6 @@
 import { isSignedOutError } from "@/features/auth/client";
 import { householdErrorMessage } from "@/features/household/errors";
-import { InviteRejectedError } from "@/features/household/invite-service";
+import { RejectedError } from "@/features/household/invite-service";
 
 export type SetupField = "household" | "code" | "member";
 type SetupError = { message: string; field?: SetupField; signedOut?: boolean };
@@ -11,6 +11,6 @@ export function describeSetupError(error: unknown): SetupError {
   }
   return {
     message: householdErrorMessage(error, "Ev işlemi tamamlanamadı. Yeniden dene."),
-    ...(error instanceof InviteRejectedError && error.reason === "invalid" ? { field: "code" as const } : {}),
+    ...(error instanceof RejectedError && error.reason === "invalid" ? { field: "code" as const } : {}),
   };
 }
