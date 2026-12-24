@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { householdErrorMessage } from "@/features/household/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +9,8 @@ export async function DELETE(request: Request) {
   if (!admin) return problem("Hesap silme şu anda kullanılamıyor. Daha sonra tekrar dene.", 503);
   try {
     // The account to delete comes only from the verified session, never from the request.
-    const { data: { user } } = await (await createClient()).auth.getUser();
+    const { data: { user }, error: sessionError } = await (await createClient()).auth.getUser();
+    if (isAuthRetryableFetchError(sessionError)) throw sessionError;
     if (!user) return problem("Oturumun sona ermiş. Yeniden giriş yapmalısın.", 401);
 
     const { error: prepareError } = await admin.rpc("prepare_account_deletion", { p_user_id: user.id });

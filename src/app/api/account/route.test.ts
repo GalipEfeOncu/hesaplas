@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthRetryableFetchError } from "@supabase/supabase-js";
 import { DELETE } from "./route";
 
 const { getUser, rpc, deleteUser, createAdminClient } = vi.hoisted(() => ({
@@ -42,6 +43,12 @@ describe("account deletion", () => {
     expect((await DELETE(deletion())).status).toBe(401);
     expect(rpc).not.toHaveBeenCalled();
     expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("does not report a signed-out session when the auth service is unreachable", async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: new AuthRetryableFetchError("fetch failed", 0) });
+    expect((await DELETE(deletion())).status).toBe(503);
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("explains that an active member must leave first", async () => {
