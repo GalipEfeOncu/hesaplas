@@ -325,10 +325,13 @@ export async function loadRemoteActivityHistory(session: LocalSession) {
 
 export async function createRemoteDebtPayment(
   session: LocalSession,
+  /** Keep the same ID when a failed save is retried, so the payment is recorded once. */
+  id: string,
   input: { fromMemberId: string; toMemberId: string; amountCents: number; paidAt: string; note: string },
 ) {
   const supabase = await getGoogleClient();
   const { error } = await supabase.rpc("record_debt_payment_atomic", {
+    p_id: id,
     p_household_id: session.householdId,
     p_from_member_id: input.fromMemberId,
     p_to_member_id: input.toMemberId,
@@ -339,9 +342,20 @@ export async function createRemoteDebtPayment(
   if (error) throw error;
 }
 
-export async function createRemoteExpense(session: LocalSession, input: ExpenseInput) {
+export async function deleteRemoteDebtPayment(session: LocalSession, paymentId: string) {
+  const supabase = await getGoogleClient();
+  const { error } = await supabase.rpc("delete_debt_payment_atomic", {
+    p_household_id: session.householdId,
+    p_payment_id: paymentId,
+  });
+  if (error) throw error;
+}
+
+/** Keep the same ID when a failed save is retried, so the expense is recorded once. */
+export async function createRemoteExpense(session: LocalSession, id: string, input: ExpenseInput) {
   const supabase = await getGoogleClient();
   const { error } = await supabase.rpc("create_expense_with_shares_atomic", {
+    p_id: id,
     p_household_id: session.householdId,
     p_payer_member_id: input.payerId,
     p_amount_cents: input.amountCents,

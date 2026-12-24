@@ -128,6 +128,17 @@ export function formatCurrency(amountCents: number) {
   }).format(amountCents / 100);
 }
 
+export function formatSignedCurrency(amountCents: number) {
+  const sign = amountCents > 0 ? "+" : amountCents < 0 ? "−" : "";
+  return `${sign}${formatCurrency(Math.abs(amountCents))}`;
+}
+
+export function formatAmountInput(amountCents: number) {
+  const fraction = amountCents % 100;
+  const whole = (amountCents - fraction) / 100;
+  return `${whole.toLocaleString("tr-TR")},${String(fraction).padStart(2, "0")}`;
+}
+
 const amountExpressionToken = /([+\-−*/×÷()])/;
 
 export function isAmountExpression(value: string) {

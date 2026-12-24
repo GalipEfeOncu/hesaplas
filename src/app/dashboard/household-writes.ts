@@ -1,0 +1,132 @@
+import {
+  createRemoteDebtPayment, createRemoteExpense, deleteRemoteDebtPayment, deleteRemoteExpense, updateRemoteExpense, type ExpenseInput,
+} from "@/features/household/data-service";
+import { saveLocalDebtPayments, saveLocalExpenses, type LocalSession } from "@/features/household/local-store";
+import type { DebtPayment, Expense, Member } from "@/features/household/types";
+import type { useHouseholdData } from "@/features/household/use-household-data";
+
+export type Household = Pick<ReturnType<typeof useHouseholdData>, "remote" | "refreshAfterWrite" | "updateOpen">;
+export type OpenData = { session: LocalSession; members: Member[]; expenses: Expense[]; debtPayments: DebtPayment[] };
+export type PaymentInput = Pick<DebtPayment, "fromMemberId" | "toMemberId" | "amountCents" | "paidAt" | "note">;
+export type OpenRecord = { kind: "expense"; record: Expense } | { kind: "payment"; record: DebtPayment };
+
+/** `unconfirmed` lists the contents sent without a clear answer. Any one of them may have been saved. */
+export type SaveAttempt = { id: string; unconfirmed: string[] };
+export type SaveResult = { saved: true } | { saved: false; error: unknown; attempt: SaveAttempt | null };
+
+function newAttempt(): SaveAttempt {
+  return { id: crypto.randomUUID(), unconfirmed: [] };
+}
+
+function localId(prefix: string) {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return `${prefix}-${crypto.randomUUID()}`;
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function errorField(error: unknown, field: "code" | "message") {
+  return error && typeof error === "object" && field in error ? String((error as Record<string, unknown>)[field]) : "";
+}
+
+export function savedEarlier(attempt: SaveAttempt | null, records: Array<{ id: string }>) {
+  return Boolean(attempt && records.some((record) => record.id === attempt.id));
+}
+
+async function send(attempt: SaveAttempt, content: string, request: () => Promise<void>): Promise<SaveResult> {
+  try {
+    await request();
+    return { saved: true };
+  } catch (error) {
+    // The database reports a code when it refuses a write. Without one, the write may have gone through.
+    if (errorField(error, "code")) return { saved: false, error, attempt };
+    return { saved: false, error, attempt: { ...attempt, unconfirmed: [...attempt.unconfirmed, content] } };
+  }
+}
+
+function contentChanged(attempt: SaveAttempt, content: string) {
+  return attempt.unconfirmed.some((sent) => sent !== content);
+}
+
+export async function createExpenseOnce(session: LocalSession, input: ExpenseInput, previous: SaveAttempt | null) {
+  const attempt = previous ?? newAttempt();
+  const content = JSON.stringify(input);
+  return send(attempt, content, async () => {
+    await createRemoteExpense(session, attempt.id, input);
+    // Creating with a known ID returns the earlier record untouched, so changed content needs an update.
+    if (contentChanged(attempt, content)) await updateRemoteExpense(session, attempt.id, input);
+  });
+}
+
+export async function createPaymentOnce(session: LocalSession, input: PaymentInput, previous: SaveAttempt | null): Promise<SaveResult> {
+  let attempt = previous ?? newAttempt();
+  const content = JSON.stringify(input);
+  if (contentChanged(attempt, content)) {
+    // Payments cannot be edited. Remove the earlier one, if it was saved, before recording the new content.
+    try {
+      await deleteRemoteDebtPayment(session, attempt.id);
+    } catch (error) {
+      if (!errorField(error, "message").includes("Payment not found")) return { saved: false, error, attempt };
+    }
+    attempt = newAttempt();
+  }
+  return send(attempt, content, () => createRemoteDebtPayment(session, attempt.id, input));
+}
+
+export async function saveExpense(
+  household: Household, data: OpenData, expenseId: string | null, input: ExpenseInput, attempt: SaveAttempt | null,
+): Promise<SaveResult> {
+  try {
+    if (household.remote) {
+      if (!expenseId) return await createExpenseOnce(data.session, input, attempt);
+      await updateRemoteExpense(data.session, expenseId, input);
+      return { saved: true };
+    }
+    const now = new Date().toISOString();
+    const expenses = expenseId
+      ? data.expenses.map((expense) => expense.id === expenseId ? { ...expense, ...input, updatedAt: now } : expense)
+      : [{ id: localId("expense"), householdId: data.session.householdId, ...input, createdAt: now, updatedAt: now }, ...data.expenses];
+    saveLocalExpenses(data.session, expenses);
+    household.updateOpen({ members: data.members, expenses, debtPayments: data.debtPayments });
+    return { saved: true };
+  } catch (error) {
+    return { saved: false, error, attempt };
+  } finally {
+    // A failed request may still have been saved, so the list is refreshed either way.
+    if (household.remote) household.refreshAfterWrite();
+  }
+}
+
+export async function savePayment(
+  household: Household, data: OpenData, input: PaymentInput, attempt: SaveAttempt | null,
+): Promise<SaveResult> {
+  if (household.remote) {
+    const result = await createPaymentOnce(data.session, input, attempt);
+    household.refreshAfterWrite();
+    return result;
+  }
+  try {
+    const payment = { id: localId("payment"), householdId: data.session.householdId, ...input, createdAt: new Date().toISOString() };
+    const debtPayments = [payment, ...data.debtPayments];
+    saveLocalDebtPayments(data.session, debtPayments);
+    household.updateOpen({ members: data.members, expenses: data.expenses, debtPayments });
+    return { saved: true };
+  } catch (error) {
+    return { saved: false, error, attempt };
+  }
+}
+
+export async function deleteRecord(household: Household, data: OpenData, { kind, record }: OpenRecord) {
+  if (household.remote) {
+    try {
+      if (kind === "expense") await deleteRemoteExpense(data.session, record.id);
+      else await deleteRemoteDebtPayment(data.session, record.id);
+    } finally {
+      household.refreshAfterWrite();
+    }
+    return;
+  }
+  const expenses = kind === "expense" ? data.expenses.filter((expense) => expense.id !== record.id) : data.expenses;
+  const debtPayments = kind === "payment" ? data.debtPayments.filter((payment) => payment.id !== record.id) : data.debtPayments;
+  if (kind === "expense") saveLocalExpenses(data.session, expenses);
+  else saveLocalDebtPayments(data.session, debtPayments);
+  household.updateOpen({ members: data.members, expenses, debtPayments });
+}
