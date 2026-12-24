@@ -57,6 +57,17 @@ describe("createExpenseOnce", () => {
     expect(updateRemoteExpense).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["the API lost the database", { message: "Database connection error", code: "PGRST001" }],
+    ["the database was shutting down", { message: "terminating connection", code: "57P01" }],
+    ["the sign-in check lost the network", { message: "Failed to fetch", code: undefined }],
+  ])("treats a save as uncertain when %s", async (_, error) => {
+    vi.mocked(createRemoteExpense).mockRejectedValueOnce(error);
+    const attempt = failedAttempt(await createExpenseOnce(session, expense(5000), null));
+    await createExpenseOnce(session, expense(7000), attempt);
+    expect(updateRemoteExpense).toHaveBeenCalledWith(session, attempt.id, expense(7000));
+  });
+
   it("uses a new ID for every new draft", async () => {
     await createExpenseOnce(session, expense(5000), null);
     await createExpenseOnce(session, expense(5000), null);

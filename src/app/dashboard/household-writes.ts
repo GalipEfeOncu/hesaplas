@@ -27,6 +27,11 @@ function errorField(error: unknown, field: "code" | "message") {
   return error && typeof error === "object" && field in error ? String((error as Record<string, unknown>)[field]) : "";
 }
 
+/** Only a database error code proves that nothing was written. Classes 08 and 57 mean the connection was lost. */
+function wasRefused(error: unknown) {
+  return /^(?!08|57)[0-9A-Z]{5}$/.test(errorField(error, "code"));
+}
+
 export function savedEarlier(attempt: SaveAttempt | null, records: Array<{ id: string }>) {
   return Boolean(attempt && records.some((record) => record.id === attempt.id));
 }
@@ -36,8 +41,7 @@ async function send(attempt: SaveAttempt, content: string, request: () => Promis
     await request();
     return { saved: true };
   } catch (error) {
-    // The database reports a code when it refuses a write. Without one, the write may have gone through.
-    if (errorField(error, "code")) return { saved: false, error, attempt };
+    if (wasRefused(error)) return { saved: false, error, attempt };
     return { saved: false, error, attempt: { ...attempt, unconfirmed: [...attempt.unconfirmed, content] } };
   }
 }
