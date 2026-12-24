@@ -12,7 +12,6 @@ const session: LocalSession = {
   householdName: "Ev",
   memberId: "a",
   memberName: "A",
-  joinCode: "",
   role: "owner",
 };
 

@@ -10,6 +10,45 @@ async function openExpenseForm(page: Page) {
   return page.getByRole("dialog");
 }
 
+test("lists the household with its balance and reopens it", async ({ page }) => {
+  await openExampleHousehold(page, "/dashboard", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
+  await page.getByRole("link", { name: "Evlerim", exact: true }).click();
+  await expect(page).toHaveURL(/\/homes$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Evlerim" })).toBeVisible();
+
+  const card = page.getByRole("link", { name: /Örnek Ev/ });
+  await expect(card).toContainText("3 kişi");
+  await expect(card).toContainText("alacaklı");
+  await expect(card).toContainText("+₺600,00");
+  await card.click();
+  await expect(page).toHaveURL(/\/dashboard\?household=e2e-household$/);
+
+  await page.getByRole("link", { name: /Ev değiştir/ }).click();
+  await expect(page).toHaveURL(/\/homes$/);
+});
+
+test("shows a new expense in the household list right away", async ({ page }) => {
+  await openExampleHousehold(page, "/homes");
+  await page.getByRole("link", { name: /Örnek Ev/ }).click();
+  const form = await openExpenseForm(page);
+  await form.getByLabel("Toplam tutar (TL)").fill("100");
+  await form.getByLabel("Açıklama").fill("Market");
+  await form.locator("button[type=submit]").click();
+  await expect(form).toBeHidden();
+  await page.getByRole("link", { name: "Evlerim", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Örnek Ev/ })).toContainText("+₺66,66");
+});
+
+test("suggests inviting someone only while the owner lives alone", async ({ page }) => {
+  await openExampleHousehold(page, "/dashboard", { inactiveIds: [mert.id, zeynep.id] });
+  await page.getByRole("complementary", { name: "Davet" }).getByRole("link", { name: "Davet et" }).click();
+  await expect(page.getByRole("heading", { name: "Ev arkadaşını davet et" })).toBeVisible();
+
+  await openExampleHousehold(page, "/dashboard");
+  await expect(balanceOf(page, "Mert")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Davet" })).toHaveCount(0);
+});
+
 test("splits a new expense equally", async ({ page }) => {
   await openExampleHousehold(page, "/dashboard");
   const form = await openExpenseForm(page);

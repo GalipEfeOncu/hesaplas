@@ -359,15 +359,7 @@ svg { flex: 0 0 auto; }
 .google-mark { width: 21px; height: 21px; }
 .google-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .form-submit { width: 100%; margin-top: 4px; }
-.success-state { text-align: center; }
 .success-icon { width: 48px; height: 48px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: var(--success-surface); color: var(--positive); }
-.success-state h2 { margin-bottom: 8px; font-size: 26px; }
-.success-copy, .code-caption { color: var(--text-muted); }
-.code-box { min-height: 68px; margin: 18px 0; padding: 8px 10px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; background: var(--surface-soft); }
-.code-box input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); font-size: clamp(17px, 5vw, 22px); font-weight: 700; letter-spacing: .05em; }
-.code-box button { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--surface-raised); color: var(--text); }
-.code-caption[role="status"]:empty { margin: 0; }
-.success-state .text-action { margin-top: 10px; background: transparent; border: 0; }
 
 .dashboard-shell { width: min(100%, var(--content-width)); min-height: 100vh; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) 40px; }
 .dashboard-loading, .empty-dashboard { max-width: 540px; margin: 15vh auto; padding: 28px; border-radius: var(--radius-surface); background: var(--surface); text-align: center; }

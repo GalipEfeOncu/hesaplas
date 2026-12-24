@@ -7,6 +7,7 @@ declare
   v_other_member uuid := gen_random_uuid();
   v_admin uuid := gen_random_uuid();
   v_created jsonb;
+  v_code text;
   v_household uuid;
   v_owner_member uuid;
   v_second_member uuid;
@@ -28,14 +29,15 @@ begin
   v_created := public.create_household('Geçmiş evi', 'Ev sahibi');
   v_household := (v_created ->> 'household_id')::uuid;
   v_owner_member := (v_created ->> 'member_id')::uuid;
+  v_code := public.create_household_invite(v_household) ->> 'code';
 
   perform set_config('request.jwt.claim.sub', v_member::text, true);
-  v_second_member := (public.join_household(v_created ->> 'join_code', 'Ev arkadaşı') ->> 'member_id')::uuid;
+  v_second_member := (public.accept_household_invite(v_code, 'Ev arkadaşı') ->> 'member_id')::uuid;
   assert exists (select from public.household_audit_log where household_id = v_household and entity = 'members'
     and action = 'insert' and actor_user_id = v_member and actor_name = 'Ev arkadaşı');
 
   perform set_config('request.jwt.claim.sub', v_other_member::text, true);
-  v_third_member := (public.join_household(v_created ->> 'join_code', 'Üçüncü üye') ->> 'member_id')::uuid;
+  v_third_member := (public.accept_household_invite(v_code, 'Üçüncü üye') ->> 'member_id')::uuid;
   perform set_config('request.jwt.claim.sub', v_member::text, true);
 
   v_shares := jsonb_build_array(jsonb_build_object('member_id', v_owner_member, 'share_cents', 400),
@@ -129,11 +131,8 @@ begin
     and action = 'update' and after_values ? 'settlement_run_id');
 
   perform set_config('request.jwt.claim.sub', v_owner::text, true);
-  perform public.rotate_household_join_code(v_household);
-  assert exists (select from public.household_audit_log where entity = 'households' and action = 'update'
-    and after_values @> '{"join_code_changed":true}');
-  assert not exists (select from public.household_audit_log where before_values ? 'join_code_hash'
-    or after_values ? 'join_code_hash' or after_values::text like '%' || (v_created ->> 'join_code') || '%');
+  assert not exists (select from public.household_audit_log log
+    where log.before_values ? 'join_code_hash' or log.after_values ? 'join_code_hash' or log::text like '%' || v_code || '%');
   assert not has_table_privilege('authenticated', 'public.household_audit_log', 'INSERT, UPDATE, DELETE, TRUNCATE');
   assert not has_table_privilege('anon', 'public.household_audit_log', 'SELECT');
   assert not has_function_privilege('authenticated', 'public.change_telegram_binding_as_owner(uuid,uuid,text,uuid)', 'EXECUTE');

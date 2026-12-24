@@ -1,0 +1,37 @@
+.homes-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.homes-title { margin: 1.25rem 0 1.25rem; font-size: 1.875rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+.homes-error { margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.homes-error p { margin: 0; }
+.homes-loading { color: var(--text-muted); }
+
+.homes-list { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: calc(var(--appearance-gap, 1.5rem) * .667); list-style: none; }
+.home-card {
+  height: 100%;
+  padding: var(--appearance-panel-padding, 1.375rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 12px;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.home-card:hover { background: var(--surface-soft); }
+.home-card__name { overflow-wrap: anywhere; font-size: 1.25rem; letter-spacing: -.02em; line-height: 1.3; }
+.home-card__meta { grid-column: 1; color: var(--text-muted); font-size: .875rem; }
+.home-card__state { grid-column: 1 / -1; margin-top: 1rem; color: var(--text-muted); font-size: .875rem; }
+.home-card__balance { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: 1.625rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1.2; }
+.home-card__open { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--text-muted); }
+.homes-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 10px; }
+
+.homes-empty { max-width: 640px; padding: var(--appearance-panel-padding, 1.375rem); border-radius: var(--radius-surface); background: var(--surface); }
+.homes-empty h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
+.homes-empty > div { margin-top: var(--appearance-gap, 1.5rem); }
+.homes-empty p { max-width: 52ch; margin: 0 0 .75rem; color: var(--text-muted); }
+
+@media (max-width: 560px) {
+  .homes-header { min-height: 66px; }
+  .homes-title { margin-top: .75rem; }
+  .homes-actions > *, .homes-empty > div > a { width: 100%; }
+}

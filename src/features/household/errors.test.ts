@@ -3,7 +3,7 @@ import { householdErrorMessage } from "./errors";
 
 describe("householdErrorMessage", () => {
   it("explains a plain Supabase error object", () => {
-    expect(householdErrorMessage({ code: "P0001", message: "Invalid household code" }, "Olmadı")).toContain("ev kodu geçerli değil");
+    expect(householdErrorMessage({ code: "P0001", message: "Too many active invites" }, "Olmadı")).toContain("en çok 10 etkin davet");
   });
 
   it("hides unknown database messages", () => {

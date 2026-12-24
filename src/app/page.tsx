@@ -67,10 +67,10 @@ export default function HomePage() {
               <House aria-hidden="true" size={18} /> Ev oluştur <ArrowRight aria-hidden="true" size={18} />
             </Link>
             <Link className="text-link" href="/start?mode=join">
-              Ev kodum var <ArrowUpRight aria-hidden="true" size={15} />
+              Davet kodum var <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
           </div>
-          <p className="landing-account-note">Ev oluşturmak veya ev koduyla katılmak için Google hesabı gerekir.</p>
+          <p className="landing-account-note">Ev oluşturmak veya davet koduyla katılmak için Google hesabı gerekir.</p>
         </div>
 
         <section className="sample-panel" aria-label="Örnek ev hesabı">
@@ -113,7 +113,7 @@ export default function HomePage() {
         <ol className="process-list">
           <li>
             <span className="process-step" aria-hidden="true">1</span>
-            <div><h3>Ev kodunu paylaş</h3><p>Bir ev oluştur, kodla ev arkadaşlarını davet et.</p></div>
+            <div><h3>Ev arkadaşlarını davet et</h3><p>Bir ev oluştur, davet linkini gönder.</p></div>
             <ArrowRight aria-hidden="true" size={18} />
           </li>
           <li>

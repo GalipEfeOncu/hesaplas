@@ -1,4 +1,4 @@
-import { ArrowLeft, House, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, ChevronsUpDown, House, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
 import BrandLink from "./brand-logo";
 import "./household-navigation.css";
@@ -12,11 +12,12 @@ type HouseholdHeaderProps = {
 export function HouseholdHeader({ householdId, householdName, memberCount, backHref }: HouseholdHeaderProps & { backHref?: string }) {
   return (
     <header className="account-header">
-      <BrandLink prefetch={false} />
-      <div className="account-household">
-        <span className="account-household__name" title={householdName}>{householdName}</span>
+      <BrandLink href="/homes" label="Evlerim" />
+      <Link className="account-household" href="/homes" title={householdName}>
+        <span className="account-household__name">{householdName}</span>
         <span className="account-member-count">{memberCount} kişi</span>
-      </div>
+        <span className="account-household__switch"><ChevronsUpDown aria-hidden="true" size={16} /><span>Ev değiştir</span></span>
+      </Link>
       <div className="account-tools">
         <Link className="settings-entry" href={`/settings?household=${encodeURIComponent(householdId)}`} aria-label="Ayarlar">
           <Settings aria-hidden="true" size={19} /><span>Ayarlar</span>

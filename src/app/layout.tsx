@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE, SITE_URL } from "@/lib/brand";
 import "@fontsource-variable/mada";
 import "./globals.css";
 import "@/features/appearance/appearance.css";
+import PageAnalytics from "./_components/page-analytics";
 import PwaRegistration from "./_components/pwa-registration";
 import { PreferencesProvider } from "@/features/appearance/preferences-provider";
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
@@ -43,7 +43,7 @@ export default function RootLayout({
       </head>
       <body>
         <PreferencesProvider><PwaRegistration />{children}</PreferencesProvider>
-        <Analytics />
+        <PageAnalytics />
       </body>
     </html>
   );

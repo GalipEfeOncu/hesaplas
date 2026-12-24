@@ -22,7 +22,7 @@ export async function openExampleHousehold(page: Page, path: string, { expenses 
   const members: Member[] = [ada, mert, zeynep].map((member, index) => ({
     ...member, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt,
   }));
-  const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, joinCode: "EV-ORNEK", role: "owner" };
+  const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, role: "owner" };
   await page.goto("/gizlilik");
   await page.evaluate((entries) => {
     for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, JSON.stringify(value));

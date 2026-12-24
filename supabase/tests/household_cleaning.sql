@@ -6,6 +6,7 @@ declare
   friend_user uuid := gen_random_uuid();
   other_user uuid := gen_random_uuid();
   home jsonb;
+  code text;
   home_id uuid;
   owner_member uuid;
   friend_member uuid;
@@ -24,11 +25,12 @@ begin
   perform set_config('request.jwt.claim.role', 'authenticated', true);
   perform set_config('request.jwt.claim.sub', owner_user::text, true);
   home := public.create_household('Temizlik evi', 'Ece');
+  code := public.create_household_invite((home ->> 'household_id')::uuid) ->> 'code';
   home_id := (home ->> 'household_id')::uuid;
   owner_member := (home ->> 'member_id')::uuid;
 
   perform set_config('request.jwt.claim.sub', friend_user::text, true);
-  friend_member := (public.join_household(home ->> 'join_code', 'Deniz') ->> 'member_id')::uuid;
+  friend_member := (public.accept_household_invite(code, 'Deniz') ->> 'member_id')::uuid;
   select id into strict preset from public.cleaning_areas where name = 'Ocak' and household_id is null;
 
   perform public.record_cleaning(gen_random_uuid(), home_id, owner_member, date '2026-12-08', preset, null, false);

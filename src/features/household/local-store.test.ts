@@ -7,7 +7,7 @@ const FIRST = "11111111-1111-4111-8111-111111111111";
 const SECOND = "22222222-2222-4222-8222-222222222222";
 
 function sessionFor(householdId: string): LocalSession {
-  return { householdId, householdName: "Ev", memberId: "member", memberName: "Ece", joinCode: "", role: "member" };
+  return { householdId, householdName: "Ev", memberId: "member", memberName: "Ece", role: "member" };
 }
 
 describe("stored household selection", () => {
@@ -31,6 +31,12 @@ describe("stored household selection", () => {
     expect(preferredHouseholdId(SECOND, readLocalSession())).toBe(SECOND);
     saveLocalSession(sessionFor(SECOND));
     expect(preferredHouseholdId(null, readLocalSession())).toBe(SECOND);
+  });
+
+  it("still opens a session saved with the former permanent code", () => {
+    window.localStorage.setItem("ev-hesap-session", JSON.stringify({ ...sessionFor(FIRST), joinCode: "EV-7K4P2M9Q" }));
+    expect(readLocalSession()).toMatchObject(sessionFor(FIRST));
+    expect(preferredHouseholdId(null, readLocalSession())).toBe(FIRST);
   });
 
   it("falls back to the newest membership without a usable selection", () => {

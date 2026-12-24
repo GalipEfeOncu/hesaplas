@@ -7,7 +7,6 @@ export type LocalSession = {
   householdName: string;
   memberId: string;
   memberName: string;
-  joinCode: string;
   role: "owner" | "member";
 };
 

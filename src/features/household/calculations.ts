@@ -133,6 +133,10 @@ export function formatSignedCurrency(amountCents: number) {
   return `${sign}${formatCurrency(Math.abs(amountCents))}`;
 }
 
+export function balanceState(amountCents: number) {
+  return amountCents > 0 ? "alacaklı" : amountCents < 0 ? "borçlu" : "dengede";
+}
+
 export function formatAmountInput(amountCents: number) {
   const fraction = amountCents % 100;
   const whole = (amountCents - fraction) / 100;

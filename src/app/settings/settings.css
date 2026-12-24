@@ -165,17 +165,20 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-you { color: var(--text-muted); font-size: .75rem; font-weight: 450; }
 .settings-home-heading > .settings-home-rename { flex: 0 0 auto; margin-left: auto; }
 .settings-member-list li > .settings-member-actions { flex: 0 1 auto; flex-flow: row wrap; justify-content: flex-end; gap: 0 18px; margin-left: auto; }
-.settings-member-list li > .settings-member-actions > .settings-household-current { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.settings-household-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .settings-inline-link { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-muted); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .settings-inline-link:hover { color: var(--text); }
 .settings-field { display: grid; gap: 6px; margin-bottom: 20px; }
 .settings-field > span { font-size: .875rem; font-weight: 600; }
 .settings-field input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 13px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--control-fill); color: var(--text); font: inherit; font-size: max(1rem, 16px); }
-.settings-code-box { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px; border-radius: 12px; background: var(--surface-soft); }
-.settings-code-box label { min-width: 0; display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; }
-.settings-code-box label > span { color: var(--text-muted); font-size: .75rem; }
-.settings-code-box input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 1.25rem; font-weight: 700; letter-spacing: .035em; }
+.settings-invite-list { list-style: none; padding: 0; margin: 0; }
+.settings-invite-list li { padding: var(--appearance-row-padding, 16px) 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; border-bottom: 1px solid var(--border-subtle); }
+.settings-invite-list li > div:first-child { display: grid; }
+.settings-invite-list strong { width: fit-content; font-size: 1.125rem; font-weight: 700; letter-spacing: .035em; user-select: all; }
+.settings-invite-list span { color: var(--text-muted); font-size: .8125rem; }
+.settings-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.settings-invite-actions .settings-button { padding-inline: 11px; }
+.settings-invite-actions .settings-text-button { padding-inline: 4px; }
+.settings-block-action { margin-top: 14px; }
 .settings-inline-notice { min-height: 21px; margin: 10px 0 2px; color: var(--text-muted); font-size: .8125rem; }
 .settings-muted { max-width: 65ch; color: var(--text-muted); font-size: .9375rem; }
 
@@ -260,11 +263,8 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-page .settings-sheet p strong { color: var(--text); }
 .settings-page .settings-sheet h2 { font-weight: 700; overflow-wrap: anywhere; }
 .settings-dialog::backdrop { background: var(--scrim); }
-.settings-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .settings-dialog h2 { margin: 6px 0 14px; font-size: 1.375rem; line-height: 1.25; letter-spacing: -.025em; }
 .settings-dialog p { margin: 0 0 24px; color: var(--text-muted); font-size: .9375rem; }
-.settings-icon-button { width: 44px; height: 44px; display: grid; place-items: center; margin-top: -7px; margin-right: -8px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); }
-.settings-icon-button:hover { background: var(--surface-soft); color: var(--text); }
 .settings-dialog-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 
 @media (max-width: 1050px) and (min-width: 761px) {
@@ -321,10 +321,6 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
   .settings-density-option { padding: 10px 8px; }
   .settings-density-option > span:last-child { font-size: .75rem; }
   .settings-density-sample { min-height: 86px; padding: 6px; }
-  .settings-code-box { flex-wrap: wrap; }
-  .settings-code-box label { flex-basis: 150px; }
-  .settings-code-box input { font-size: 1.125rem; }
-  .settings-code-box .settings-button { padding-inline: 10px; }
   .settings-result-count { display: none; }
   .settings-filter-group { width: 100%; justify-content: space-between; gap: 0; }
   .settings-filter-group button { padding-inline: 10px; }

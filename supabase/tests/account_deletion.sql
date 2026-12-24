@@ -33,6 +33,7 @@ declare
   namesake_user uuid := gen_random_uuid();
   admin_user uuid := gen_random_uuid();
   home jsonb;
+  code text;
   home_id uuid;
   a uuid;
   b uuid;
@@ -56,11 +57,12 @@ begin
   home := public.create_household('Hesap evi', 'Ece');
   home_id := (home ->> 'household_id')::uuid;
   a := (home ->> 'member_id')::uuid;
+  code := public.create_household_invite(home_id) ->> 'code';
   perform pg_temp.sign_in(namesake_user);
-  namesake := (public.join_household(home ->> 'join_code', 'Deniz') ->> 'member_id')::uuid;
+  namesake := (public.accept_household_invite(code, 'Deniz') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(member_user);
   insert into public.user_preferences (user_id) values (member_user);
-  b := (public.join_household(home ->> 'join_code', 'Deniz') ->> 'member_id')::uuid;
+  b := (public.accept_household_invite(code, 'Deniz') ->> 'member_id')::uuid;
   settled := public.create_expense_with_shares_atomic(home_id, b, 900, 'Kapanan market', 'Market', current_date,
     pg_temp.shares(a::text, '300', b::text, '300', namesake::text, '300'));
   set constraints all immediate;
@@ -139,8 +141,10 @@ begin
 
   -- Rejoining before the deletion creates a fresh membership that blocks it again.
   set local role authenticated;
+  perform pg_temp.sign_in(owner_user);
+  code := public.create_household_invite(home_id) ->> 'code';
   perform pg_temp.sign_in(member_user);
-  rejoined := (public.join_household(home ->> 'join_code', 'Deniz') ->> 'member_id')::uuid;
+  rejoined := (public.accept_household_invite(code, 'Deniz') ->> 'member_id')::uuid;
   assert rejoined <> b;
   reset role;
   perform pg_temp.expect_error('Leave all households', format('select public.prepare_account_deletion(%L)', member_user));

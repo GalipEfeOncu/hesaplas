@@ -9,10 +9,6 @@ export function BrandLogo() {
   );
 }
 
-export default function BrandLink({ href = "/", label = `${BRAND_NAME} ana sayfa`, prefetch }: {
-  href?: string;
-  label?: string;
-  prefetch?: boolean;
-}) {
-  return <Link className="brand-link" href={href} aria-label={label} prefetch={prefetch}><BrandLogo /></Link>;
+export default function BrandLink({ href = "/", label = `${BRAND_NAME} ana sayfa` }: { href?: string; label?: string }) {
+  return <Link className="brand-link" href={href} aria-label={label}><BrandLogo /></Link>;
 }

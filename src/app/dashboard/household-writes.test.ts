@@ -11,7 +11,7 @@ vi.mock("@/features/household/data-service", () => ({
 }));
 vi.mock("@/features/household/local-store", () => ({ saveLocalDebtPayments: vi.fn(), saveLocalExpenses: vi.fn() }));
 
-const session: LocalSession = { householdId: "home", householdName: "Ev", memberId: "a", memberName: "A", joinCode: "", role: "owner" };
+const session: LocalSession = { householdId: "home", householdName: "Ev", memberId: "a", memberName: "A", role: "owner" };
 const connectionLost = { message: "TypeError: Failed to fetch", code: "" };
 const refused = { message: "Payment exceeds the open debt between these balances", code: "P0001" };
 const expense = (amountCents: number) => ({

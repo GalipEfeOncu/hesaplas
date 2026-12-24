@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Home, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Home, Plus, UserPlus } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
@@ -12,7 +12,7 @@ import ExpenseForm from "./expense-form";
 import MemberBalances from "./member-balances";
 import PaymentForm, { type PaymentIntent } from "./payment-form";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
-import { formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
+import { balanceState, formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import type { SettlementRun } from "@/features/household/types";
@@ -23,10 +23,6 @@ import "./dashboard.css";
 
 type Household = ReturnType<typeof useHouseholdData>;
 type DashboardData = OpenData & { account: AccountSnapshot; runs: SettlementRun[] };
-
-function balanceState(amountCents: number) {
-  return amountCents > 0 ? "alacaklı" : amountCents < 0 ? "borçlu" : "dengede";
-}
 
 export default function DashboardPage() {
   return <Suspense fallback={<DashboardLoading />}><DashboardRoute /></Suspense>;
@@ -42,22 +38,21 @@ function DashboardRoute() {
   const from = searchParams.get("payFrom");
   const to = searchParams.get("payTo");
   const paymentIntent = from && to && from !== to ? { from, to } : null;
-  const enteredFromHome = searchParams.get("entry") === "home";
   const household = useHouseholdData(searchParams.get("household"), {
     members: true,
     ledger: true,
     runs: "local",
   });
   const { account, ledger, members, runs, session } = household;
-  const needsSetup = enteredFromHome && household.remote && Boolean(account)
+  const withoutHome = household.remote && Boolean(account)
     && !household.membershipLoading && !household.membershipError && !session;
 
   useEffect(() => {
     if (household.signedOut) window.location.replace("/");
-    else if (needsSetup) router.replace("/start");
-  }, [household.signedOut, needsSetup, router]);
+    else if (withoutHome) router.replace("/homes");
+  }, [withoutHome, household.signedOut, router]);
 
-  if (needsSetup || household.signedOut) return <DashboardLoading />;
+  if (withoutHome || household.signedOut) return <DashboardLoading />;
   if (account && session && members && ledger) {
     return <Dashboard
       key={JSON.stringify([household.scope, session.householdId])}
@@ -72,14 +67,14 @@ function DashboardRoute() {
 
 function DashboardUnavailable({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   if (error) {
-    return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Ev hesabı açılamadı.</h1><p>{householdErrorMessage(error, "Ev verileri yüklenemedi.")}</p><p className="recovery-hint">Bağlantını kontrol edip yeniden deneyebilirsin.</p><Link className="primary-action" href="/start">Google ile devam et</Link><button className="secondary-action" onClick={onRetry} type="button">Tekrar dene</button></div></main>;
+    return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Ev hesabı açılamadı.</h1><p>{householdErrorMessage(error, "Ev verileri yüklenemedi.")}</p><p className="recovery-hint">Bağlantını kontrol edip yeniden deneyebilirsin.</p><Link className="primary-action" href="/homes">Evlerime git</Link><button className="secondary-action" onClick={onRetry} type="button">Tekrar dene</button></div></main>;
   }
   return (
     <main className="dashboard-shell">
       <div className="empty-dashboard">
         <span className="empty-dashboard-icon"><Home size={25} /></span>
         <h1>Ev hesabına giriş yap.</h1>
-        <p>Google hesabınla giriş yapınca üyesi olduğun ev doğrudan açılır. Henüz bir evin yoksa oluşturabilir veya kodla katılabilirsin.</p>
+        <p>Google hesabınla giriş yapınca üyesi olduğun ev doğrudan açılır. Henüz bir evin yoksa oluşturabilir veya davet koduyla katılabilirsin.</p>
         <Link className="primary-action" href="/start">Google ile devam et</Link>
       </div>
     </main>
@@ -202,6 +197,15 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
           <button className="secondary-action google-action" disabled={linkingGoogle} onClick={() => void linkGoogleAccount()} type="button">
             <GoogleMark />{linkingGoogle ? "Google açılıyor…" : "Google hesabını bağla"}
           </button>
+        </aside>
+      )}
+
+      {canWrite && session.role === "owner" && activeMemberCount === 1 && (
+        <aside className="account-upgrade" aria-label="Davet">
+          <p><strong>Ev arkadaşını davet et.</strong> Şimdilik evde yalnız sen varsın. Davet linkini açan ev arkadaşın bu hesaba katılır.</p>
+          <Link className="secondary-action" href={`/settings?household=${encodeURIComponent(session.householdId)}&section=household`}>
+            <UserPlus aria-hidden="true" size={18} /> Davet et
+          </Link>
         </aside>
       )}
 
