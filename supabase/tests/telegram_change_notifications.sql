@@ -39,6 +39,7 @@ declare
   binding uuid;
   job record;
   message jsonb;
+  again uuid;
 begin
   insert into auth.users (id, raw_app_meta_data) values
     (owner_user, '{"providers":["google"]}'), (member_user, '{"providers":["google"]}');
@@ -76,6 +77,19 @@ begin
   assert message @> '{"actor":"Berk","amount":1200,"description":"Pazar","payer":"Berk","date":"2026-12-20",
     "shares":[{"name":"Ada","amount":700},{"name":"Berk","amount":500}],
     "previous":{"amount":1000,"description":"Market","payer":"Ada","shares":[{"name":"Ada","amount":500}]}}', message::text;
+
+  -- A deleted expense can be saved and deleted again with its ID while the queue still holds the first messages.
+  set local role authenticated;
+  again := gen_random_uuid();
+  for round in 1..2 loop
+    perform public.create_expense_with_shares_atomic(again, home_id, a, 100, 'Tekrar', 'Genel', date '2026-12-20', pg_temp.shares(a::text, '100'));
+    perform public.delete_expense_atomic(home_id, again);
+  end loop;
+  set constraints all immediate;
+  set constraints all deferred;
+  reset role;
+  assert (select count(*) = 2 from public.telegram_outbox where event_id = again and event_kind = 'expense_deleted');
+  delete from public.telegram_outbox where event_id = again;
 
   -- The deployed worker never receives a kind it cannot word.
   assert not exists (select from public.claim_telegram_delivery());

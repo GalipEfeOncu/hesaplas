@@ -3,10 +3,10 @@ alter table public.telegram_outbox drop constraint telegram_outbox_event_kind_ch
 alter table public.telegram_outbox add constraint telegram_outbox_event_kind_check check (event_kind in (
   'expenses', 'debt_payments', 'settlement_runs', 'expense_updated', 'expense_deleted', 'payment_deleted'));
 
--- One expense can be edited again while an earlier edit still waits in the queue.
+-- The triggers run once per event. The same record can be edited twice, or deleted and
+-- saved again with its ID, while an earlier message still waits in the queue.
 alter table public.telegram_outbox drop constraint telegram_outbox_group_id_event_kind_event_id_key;
-create unique index telegram_outbox_single_event on public.telegram_outbox (group_id, event_kind, event_id)
-  where event_kind <> 'expense_updated';
+create index telegram_outbox_group on public.telegram_outbox (group_id);
 
 create function public.telegram_expense_snapshot(p_expense_id uuid)
 returns jsonb language sql stable set search_path = '' as $$
