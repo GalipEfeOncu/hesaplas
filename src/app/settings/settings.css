@@ -163,6 +163,15 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-member-list strong { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: .9375rem; font-weight: 650; overflow-wrap: anywhere; }
 .settings-member-list li > div > span { color: var(--text-muted); font-size: .8125rem; }
 .settings-you { color: var(--text-muted); font-size: .75rem; font-weight: 450; }
+.settings-home-heading > .settings-home-rename { flex: 0 0 auto; margin-left: auto; }
+.settings-member-list li > .settings-member-actions { flex: 0 1 auto; flex-flow: row wrap; justify-content: flex-end; gap: 0 18px; margin-left: auto; }
+.settings-member-list li > .settings-member-actions > .settings-household-current { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.settings-household-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.settings-inline-link { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-muted); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.settings-inline-link:hover { color: var(--text); }
+.settings-field { display: grid; gap: 6px; margin-bottom: 20px; }
+.settings-field > span { font-size: .875rem; font-weight: 600; }
+.settings-field input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 13px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--control-fill); color: var(--text); font: inherit; font-size: max(1rem, 16px); }
 .settings-code-box { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px; border-radius: 12px; background: var(--surface-soft); }
 .settings-code-box label { min-width: 0; display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; }
 .settings-code-box label > span { color: var(--text-muted); font-size: .75rem; }
@@ -211,6 +220,7 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .household-history-meta { text-align: right; font-size: .875rem; }
 .household-history-meta strong { font-weight: 650; }
 .household-history-meta time { font-variant-numeric: tabular-nums; }
+.household-history-empty { margin: 0; padding: 0 8px 14px; font-size: .875rem; }
 .household-history-values {
   width: 100%;
   margin-bottom: 12px;
@@ -244,6 +254,11 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-account-detail > span { color: var(--text-muted); }
 .settings-account-detail > strong { font-weight: 600; overflow-wrap: anywhere; }
 .settings-dialog { max-width: min(480px, calc(100% - 32px)); padding: 26px; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-sheet); }
+/* The shared dialog also carries dashboard.css rules once the dashboard has been visited. */
+.settings-page .settings-sheet { position: fixed; inset: var(--dialog-visible-top, 0px) 0 calc(100dvh - var(--dialog-visible-height, 100dvh) - var(--dialog-visible-top, 0px)); margin: auto; width: min(calc(100% - 32px), 480px); max-width: none; max-height: calc(var(--dialog-visible-height, 100dvh) - 32px); padding: 26px; overflow: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); }
+.settings-page .settings-sheet p { margin-bottom: 16px; overflow-wrap: anywhere; }
+.settings-page .settings-sheet p strong { color: var(--text); }
+.settings-page .settings-sheet h2 { font-weight: 700; overflow-wrap: anywhere; }
 .settings-dialog::backdrop { background: var(--scrim); }
 .settings-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .settings-dialog h2 { margin: 6px 0 14px; font-size: 1.375rem; line-height: 1.25; letter-spacing: -.025em; }
@@ -315,6 +330,10 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
   .settings-filter-group button { padding-inline: 10px; }
 }
 @media (max-width: 460px) {
+  .settings-home-heading { flex-wrap: wrap; }
+  .settings-member-list li { flex-wrap: wrap; }
+  .settings-member-list li > div { flex: 1 1 0; }
+  .settings-member-list li > .settings-member-actions { flex: 0 1 auto; }
   .settings-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 360px) {

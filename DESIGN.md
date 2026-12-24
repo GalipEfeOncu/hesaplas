@@ -119,103 +119,85 @@ The incumbent neutral surfaces and coral default action remain the starting poin
 - Rounded controls and working surfaces with spacing rather than pervasive outlines.
 - Curated appearance choices that preserve ledger clarity.
 
-The rebuild rationale remains in [the UI/UX rebuild specification](./docs/design/ui-ux-rebuild-spec.md). This document merges the approved appearance system into the incumbent direction. Runtime values are implemented in `src/features/appearance/appearance-catalog.ts`, `src/features/appearance/appearance.css`, and `src/app/globals.css`; `.impeccable/design.json` records extension metadata and component examples. The settings surface contract remains in `.impeccable/surfaces/src-app-settings-page-tsx.md`.
+Sources: token values live in `src/features/appearance/appearance-catalog.ts`, `src/features/appearance/appearance.css`, and `src/app/globals.css`. `.impeccable/design.json` holds shadows, motion, breakpoints, and component examples. Screen-specific decisions live in `.impeccable/surfaces/`. Product rules live in [PRODUCT.md](./PRODUCT.md).
 
 ## Colors
 
-The frontmatter records the current Hesaplaş default light and dark palettes. `THEMES` in `src/features/appearance/appearance-catalog.ts` is normative for all 24 complete semantic presets: 12 light and 12 dark. Each preset supplies page, surface, ledger, text, accent, positive, negative, warning, borders, focus, scrim, and shadow tokens together. Do not transplant an accent onto an unrelated surface palette.
+The frontmatter holds the default light and dark palettes. `THEMES` in the appearance catalog defines all 24 presets: 12 light and 12 dark. Each preset supplies every semantic token together.
 
 ### Primary
 
-Warm coral marks the primary action in the default palettes. Small accent text uses the separate readable accent-text token. Alternative presets may use their curated accent pair; coral is not a universal requirement for a selected alternative.
+Warm coral marks the primary action in the default palettes. Small accent text uses the separate, more readable accent-text token. Other presets use their own accent pair.
 
 ### Neutral
 
-Page, working surface, and focal ledger retain quiet tonal separation. Raised controls are used for editable controls, selected options, and established popovers; they do not introduce a fourth general content layer. The default dark palette keeps its charcoal-green surfaces and raised charcoal ledger. Other approved dark presets use their own coherent dark surface family; none introduces a light focal card.
+Page, working surface, and focal ledger are separated by quiet tone. Raised surfaces are for editable controls, selected options, and popovers, not a fourth content layer. Dark presets never use a light focal card.
 
 ### Semantic states
 
-Positive remains green and negative remains red, distinct from the primary action. State color always accompanies a written label or icon. The default light supporting text is slightly darkened for contrast; use the catalog value rather than the older CSS fallback value. Body and placeholder text must meet 4.5:1 contrast; large text must meet 3:1.
+Positive is green and negative is red, distinct from the primary action. A written label or icon always accompanies state color. Body and placeholder text need 4.5:1 contrast; large text needs 3:1.
 
 **The Complete Palette Rule.** Apply the selected preset's full semantic token map so previous theme values cannot leak into the next palette.
 
 ## Typography
 
-**Default display and body font:** Mada Variable, with Mada and sans-serif fallbacks. `src/app/layout.tsx` imports `@fontsource-variable/mada`, serving the variable font locally with Turkish latin-ext support; the app does not depend on a build-time Google Fonts request.
+**Default display and body font:** Mada Variable, with Mada and sans-serif fallbacks. It is bundled through `@fontsource-variable/mada` with Turkish support, so builds do not request Google Fonts.
 
-Five independent font stacks are exposed by `FONT_OPTIONS` in `src/features/appearance/appearance-catalog.ts`:
-
-| Choice | Stack |
-| --- | --- |
-| Mada · Varsayılan | `var(--font-app), "Mada", sans-serif` |
-| Sistem | `system-ui, -apple-system, "Segoe UI", sans-serif` |
-| Hümanist | `"Trebuchet MS", "Segoe UI", sans-serif` |
-| Kitap | `Georgia, "Times New Roman", serif` |
-| Eş aralıklı | `"Cascadia Code", "SFMono-Regular", Consolas, monospace` |
-
-Only Mada is bundled. The other choices are local system stacks whose resolved family depends on the device; no listed local family is guaranteed to be installed.
+`FONT_OPTIONS` in the appearance catalog adds four system stacks: Sistem, Hümanist, Kitap, and Eş aralıklı. Their resolved family depends on the device.
 
 ### Hierarchy
 
-The frontmatter captures default display, settings title, body, label, and dashboard total roles. Product section titles range from 1.125rem to 1.5rem; supporting text is generally .8125rem to .875rem. Comparable currency figures use tabular numerals. The reading-size control independently sets the root to small (93.75%, nominal 15px), standard (100%, nominal 16px), or large (112.5%, nominal 18px). Rem-based product type and amounts scale with that choice; mobile large-type layouts wrap rows and long money values as needed.
+The frontmatter defines the display, title, body, label, and amount roles. Product section titles range from 1.125rem to 1.5rem; supporting text is generally .8125rem to .875rem. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%). Product type uses rem so it scales; large type on mobile wraps rows and long amounts.
 
 **The Aligned Amount Rule.** Align comparable money values and use tabular numerals without hiding names or amounts at larger reading sizes.
 
 ## Layout
 
-Use a centered work area with a maximum width of 1240px. On desktop the dashboard shows the summary, primary action, and members on the left and activity on the right. On mobile the personal balance, household total, and payment summary precede activity. A link to all member balances sits immediately before the feed. The bottom bar holds the primary expense action. Open payment recording from the balance summary or the corresponding suggested transfer.
+Use a centered work area with a maximum width of 1240px. Mobile has its own information order and is not a squeezed desktop. Never put primary actions in a horizontally scrolling group. Fixed bars respect the safe area and must not cover content.
 
-On mobile, Cleaning shows recent records and opens its entry form on demand. On desktop the form and history appear side by side. The public homepage explains the shared household ledger and offers both create and invite entry points. Onboarding puts the current task and Google entry before extended explanations.
+Density is independent of font, reading size, theme, and motion:
 
-Density is independent of font, font size, theme, and reduced motion. `src/features/appearance/appearance.css` defines the actual affected panels, rows, and forms:
+| Density | Gap | Panel padding | Panel padding ≤560px | Row padding | Row minimum | Settings section gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Comfortable | 2rem | 1.75rem | 1.25rem | 1.5rem | 4.5rem | 2.5rem |
+| Standard | 1.5rem | 1.375rem | 1.0625rem | 1.0625rem | 3.875rem | 2rem |
+| Compact | 1rem | 1rem | .875rem | .625rem | 3rem | 1.5rem |
 
-| Density | Gap | Panel padding | Row padding | Row minimum |
-| --- | --- | --- | --- | --- |
-| Comfortable | 2rem | 1.75rem | 1.5rem | 4.5rem |
-| Standard | 1.5rem | 1.375rem | 1.0625rem | 3.875rem |
-| Compact | 1rem | 1rem | .625rem | 3rem |
-
-At 560px and below, panel padding becomes 1.25rem, 1.0625rem, or .875rem respectively. Density never shrinks interactive targets below 44px or editable fields below 48px. Preserve safe-area padding and legibility at 320px; long names wrap and truncated household labels retain their accessible name.
-
-Settings apply density to section spacing, scope controls, navigation, account/member rows, and the illustrative ledger. Section gaps are 2.5rem, 2rem, or 1.5rem respectively. The Arayüz section includes a live illustrative activity list so changing density immediately shows actual row and padding differences, rather than only changing the selected option.
-
-The dedicated `/settings` route uses persistent section navigation and content columns on desktop. At 760px and below, a section index opens one detail view with a visible back action. Its theme catalog changes from four columns to three or two as available width decreases, with a two-column catalog at 460px and below. These compositions are surface patterns, not a new global visual direction.
+Density never shrinks interactive targets below 44px or editable fields below 48px. Keep layouts legible at 320px. Long names wrap; a truncated household name keeps its accessible name.
 
 ## Elevation & Depth
 
-Prefer spacing and surface tone over outlines around every region. Working surfaces are flat at rest. Small selection shadows distinguish selected segmented options; sheet shadows separate dialogs and established popovers. Their light/dark values belong to the selected semantic preset and are listed in the sidecar.
+Prefer spacing and surface tone over outlines. Working surfaces are flat at rest. Small shadows mark selected segments; sheet shadows separate dialogs and popovers. Shadow values belong to the selected preset.
 
 **The Quiet Surface Rule.** Keep the page, working surface, and ledger hierarchy tonal; reserve elevation for selection and overlaid controls.
 
 ## Shapes
 
-Use gently rounded controls (10px), working surfaces (18px), and sheets (24px). Preserve observed local variants such as settings previews (16px), theme tiles (11px), and pill-shaped state labels. These variants do not replace the shared radius scale. Use 44px minimum touch targets and 48px primary actions and modal controls.
+Use gently rounded controls (10px), working surfaces (18px), and sheets (24px). Local variants such as settings previews (16px), theme tiles (11px), and pill-shaped state labels do not replace this scale. Touch targets are at least 44px; primary actions and modal controls are 48px.
 
 ## Components
 
 ### Buttons and fields
 
-Primary actions use the selected accent and on-accent pair, with accent-hover on hover. Secondary actions use working surfaces and soft hover fill. Text entry boundaries and switch states use the dedicated control border near 3:1 contrast. Select and date fields use a quiet edge and a visible native indicator. Show selected segments with a tonal fill and a checkmark. Decorative dividers use the subtle border. Keep semantic labels, visible save/error status announced to assistive technology, and native `:focus-visible` styling. Destructive confirmations begin on a safe control. Keep actions reachable in short viewports and restore focus to the trigger or result.
+Primary actions use the accent and on-accent pair, with accent-hover on hover. Secondary actions use working surfaces with a soft hover fill. Text fields and switches use the dedicated control border near 3:1 contrast. Select and date fields use a quiet edge and a visible native indicator. Selected segments show a tonal fill and a checkmark. Decorative dividers use the subtle border.
+
+Keep native `:focus-visible` styling, and announce save and error status to assistive technology. Show a field error beside its field. Destructive confirmations start focus on the safe action. Keep actions reachable in short viewports, and return focus to the trigger or result.
 
 ### Brand mark
 
-The Hesaplaş logo pairs the H tile with Mada lettering. In shared headers the tile uses the active theme's accent, the H uses its on-accent color, and the wordmark uses its foreground. The browser icon, app icons and link preview use the default coral palette. The maskable and Apple assets extend the background to the full square so platform cropping preserves the H. The link preview pairs the wordmark with “Ortak işler, tek yerde.” [Source artwork](./docs/design/hesaplas/hesaplas-logo.svg) · [Application artwork](./public/hesaplas-wordmark.svg) · [Link preview](./public/hesaplas-paylasim.png)
+The logo pairs the H tile with Mada lettering. In shared headers the tile uses the active accent, the H uses on-accent, and the wordmark uses the text color. Browser icon, app icons, and link preview keep the default coral palette. Maskable and Apple icons fill the full square so platform cropping preserves the H. [Source artwork](./docs/design/hesaplas/hesaplas-logo.svg) · [Application artwork](./public/hesaplas-wordmark.svg) · [Link preview](./public/hesaplas-paylasim.png)
 
 ### Ledger and expense forms
 
-Member balances remain vertically stacked with written alacaklı/borçlu states and comparable amounts. Activity is one filterable feed with traceable payer and participant context. Keep equal split as the default. With custom shares, preserve the entered total, identify the shares edited by hand, and show the amount left for automatic distribution. Retain entered values when switching modes or setting the form aside. Preserve local-storage prototype behavior, Supabase access, expense CRUD, direct payments, and user-controlled settlement.
+Stack member balances vertically with written alacaklı/borçlu states and comparable amounts. Keep activity in one filterable feed that shows payer and participants.
 
-### Settings navigation and appearance controls
+On phones the expense form fills the screen, with a fixed header and footer around a scrolling body. Equal split is the default; individual amounts appear only in that mode. Mark shares edited by hand and show the amount distributed automatically. Keep entered values when switching modes or setting the form aside.
 
-Dashboard and settlement headers link directly to `/settings`, retaining household context. On narrow screens the header entry uses an accessible gear icon. Settings sections are Görünüm, Arayüz, Ev ve üyeler, İşlem geçmişi, Telegram bildirimleri, and Hesap. Each mobile detail has a visible main heading and returns focus to the section in the index.
+### Appearance controls and motion
 
-Show reading size early. The theme catalog starts with the most relevant choices and discloses all 24 presets on request. Theme controls offer name search, all/light/dark/favorite filters, a favorite action per tile, a selected checkmark, and a live illustrative ledger preview. “Cihaz temasını izle” follows the OS between the two default Hesaplaş palettes. Defaults are system theme, Mada, standard font size, standard density, reduced-motion override off, and no favorites. Selection applies live. Undo and reset act on the current scope.
+Theme, font, reading size, density, and reduced motion change independently and apply live, before first paint on later visits. Always show whether a change applies to the account or this device. Details are in the [settings brief](./.impeccable/surfaces/src-app-settings-page-tsx.md).
 
-Theme, font stack, reading size, density, reduced motion, and favorites belong to one appearance preference record. Account scope is implemented through Supabase `user_preferences`, with a per-user local cache and queued writes; a device override applies a separate local record without changing the account appearance. Returning to account scope removes that override and applies the account values. Guests retain preferences in the browser. Account changes isolate caches by user; returning to the same account restores its device override and pending local choices. Apply cached appearance before first paint and expose loading, saving, saved/local, and error states with retry. The additive migration was applied to the production Supabase project on 2026-10-23; live OAuth and real account synchronization remain unverified.
-
-Reduced motion is an independent switch. When enabled it removes smooth scrolling and reduces transitions and animations to .01ms. Existing OS `prefers-reduced-motion` rules also remain in effect; keep that support when extending components. Normal control color transitions are 150ms ease; the settings preview uses 180ms ease-out only when motion is permitted.
-
-Implementation references: `src/features/appearance/preferences.ts`, `src/features/appearance/preferences-provider.tsx`, `src/app/layout.tsx`, `src/app/settings/page.tsx`, `src/app/settings/settings.css`, `src/app/dashboard/dashboard.css`, `src/app/dashboard/activity-feed.tsx`, `src/app/dashboard/member-balances.tsx`, and `src/app/settle/settle.css`.
+Control color transitions are 150ms ease; the settings preview uses 180ms ease-out. The reduced-motion switch removes smooth scrolling and cuts animation to .01ms. The system `prefers-reduced-motion` setting is honored separately; support both when extending components.
 
 ## Do's and Don'ts
 

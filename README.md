@@ -18,6 +18,7 @@ A mobile-first progressive web app for housemates to record shared expenses and 
 - Splits an expense equally or by individual amounts, and supports partial repayments without closing the period.
 - Reduces open balances to a short list of who pays whom, and archives expenses and repayments together when a period is closed.
 - Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
+- Lets members leave, and owners rename the household, remove members or transfer ownership.
 - Supports Google sign-in, installable PWA behavior, optional household Telegram notifications and per-account appearance preferences.
 
 ## Getting started
@@ -33,16 +34,21 @@ The admin panel and Telegram notifications are optional. Their server-only varia
 
 ### Authentication setup
 
-Enable Google in Supabase Auth and configure its Google OAuth client using the callback shown in the Supabase dashboard. Allow `http://localhost:3000/auth/callback` for local development and `https://ev-harcama-takip.vercel.app/auth/callback` for production. Use `https://ev-harcama-takip.vercel.app` as the production Site URL and browser origin. Preserve manual account linking while migrating existing anonymous households. Without Supabase configuration, Google sign-in and new households are unavailable.
+1. Enable Google in Supabase Auth and create a Google OAuth client with the callback shown in the Supabase dashboard.
+2. Set the production Site URL to `https://ev-harcama-takip.vercel.app`.
+3. Allow `http://localhost:3000/auth/callback` for local development and `https://ev-harcama-takip.vercel.app/auth/callback` for production as redirect URLs.
+4. Keep manual account linking enabled so older anonymous sessions can link Google.
+
+Without Supabase configuration, Google sign-in and new households are unavailable. `evhesap.vercel.app` redirects to the production address so that OAuth state and browser storage stay on one origin.
 
 ## Project structure
 
-- [`src/app/`](./src/app/) contains pages, API routes and page-specific components.
-- [`src/features/`](./src/features/) groups household and expense logic, authentication, appearance, admin and Telegram. Unit tests live beside their modules.
-- [`src/lib/supabase/`](./src/lib/supabase/) contains the browser, server and admin clients.
-- [`public/`](./public/) contains PWA icons, the service worker and the offline page.
-- [`supabase/`](./supabase/) contains database migrations and SQL tests. [`scripts/`](./scripts/) contains operational scripts.
-- [`docs/`](./docs/) contains setup guides, plans, design documentation, reports and portfolio assets.
+- [`src/app/`](./src/app/): pages, API routes, and page-specific components.
+- [`src/features/`](./src/features/): household, cleaning, authentication, appearance, admin, and Telegram logic, with unit tests beside the modules.
+- [`src/lib/supabase/`](./src/lib/supabase/): browser, server, and admin clients.
+- [`public/`](./public/): PWA icons, service worker, and offline page.
+- [`supabase/`](./supabase/): migrations and SQL tests.
+- [`scripts/`](./scripts/): operational scripts.
 
 ## Validation
 
@@ -52,22 +58,20 @@ npm run lint
 npm run build
 ```
 
-CI runs the same checks and tests the database migrations against a local Supabase instance. See the [testing guide](./docs/testing.md) for manual PWA, authentication and end-to-end checks.
+CI runs the same checks and the browser flows, and tests the migrations against a temporary local Supabase instance. The [testing guide](./docs/testing.md) covers end-to-end, database, and manual checks.
 
 ## Scope and limitations
 
-Shared household data relies on Supabase Auth and row-level security. Offline shared writes are outside the current PWA scope. The short `evhesap.vercel.app` address redirects to the canonical production origin so OAuth state and browser storage stay on one origin.
+Row-level security limits household data to its members. The [privacy page](https://ev-harcama-takip.vercel.app/gizlilik) lists what is stored. Shared data cannot be written offline.
 
 ## Documentation
 
-- [Product](./PRODUCT.md)
-- [Brand preview](./docs/design/hesaplas/hesaplas-onizleme.png)
+- [Product](./PRODUCT.md) and [design system](./DESIGN.md)
 - [Testing](./docs/testing.md)
 - [Telegram setup](./docs/telegram.md)
-- [Admin access](./docs/admin-panel.md)
-- [Feature roadmap](./docs/planning/feature-roadmap.md)
-- [Product and technical plan](./docs/planning/product-plan.md)
+- [Admin panel](./docs/admin-panel.md)
+- [Planned features](./docs/planning/ek-ozellikler.md) (Turkish, not implemented)
 
 ## License
 
-[MIT License](./LICENSE). Third-party material, including the agent skills under `.agents/`, remains under its own license.
+[MIT License](./LICENSE). Third-party material, including the agent skills under `.claude/skills/`, remains under its own license.

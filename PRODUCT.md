@@ -8,7 +8,7 @@ web
 
 ## Users
 
-People who share a home or dorm room and need to coordinate shared expenses and cleaning.
+People who share a home or dorm room and need to coordinate shared expenses and cleaning, mostly from a phone.
 
 ## Product Purpose
 
@@ -16,45 +16,48 @@ Hesaplaş lets housemates record shared expenses, understand who owes whom, and 
 
 ## Positioning
 
-A shared household record for expenses and cleaning. It calculates balances from open expenses and reduces them to a short transfer list.
+A shared household record for expenses and cleaning. It calculates balances from open expenses and direct payments, then reduces them to a short transfer list.
 
 ## Operating Context
 
-- The app is a mobile-first PWA, used by people who share a household.
 - A user creates a household or joins one with its household code.
-- Expenses record the payer, amount, date, description, category, and participating members. Not every expense must include every housemate.
-- Users decide when to calculate and close a settlement period; settlement is not automatic or tied to month end.
-- A settlement uses only expenses and direct debt payments that have not already been settled.
-- The cleaning history records the area, cleaner, and date. Members can choose a preset, write a one-off area, or save an area for the whole household to reuse.
+- An expense records the payer, amount, date, description, category, and participating members. It need not include every housemate.
+- A direct payment records money that already changed hands. It can be partial and does not close the period. It cannot exceed what the sender owes or the recipient is owed.
+- "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
+- Closing a period archives its open expenses and payments together. The next calculation uses only records added since.
+- A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
+- The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
 
 ## Capabilities and Constraints
 
-- The existing create-household, join-household, dashboard, expense, and settlement flows are to remain intact during the UI/UX refactor.
-- The dashboard should stay legible for the user's usual four-person household and fit five household members without clipping or hiding balances. This is a layout target, not a new backend membership limit.
-- Expenses can be added, edited, and deleted; balances and a simplified transfer list are derived from open expense and direct-payment records.
-- When sharing an expense by individual amounts, the expense total stays fixed. A manually edited share stays fixed while the remaining amount is divided among the other selected members.
-- A member can record a partial payment to a creditor without closing the whole settlement period; the payment is dated, attributed, and limited to the open balances.
-- New household creation, joining, and shared-data changes require a Google identity through Supabase Auth; existing anonymous sessions can link Google without changing their user ID.
-- Existing local-storage sessions may still be read as a prototype fallback when Supabase is not configured, but they cannot create shared households.
-- The refactor must preserve the current Next.js, React, and Tailwind CSS stack and all data semantics.
+- Expense and payment records are the source of truth. Balances and totals are derived from them, never stored as the authority. Closing a period never deletes or resets history.
+- Money is stored in whole kuruş. An equal split gives leftover kuruş to the first participants one by one, so shares always add up to the total.
+- With individual amounts, the expense total stays fixed. A share edited by hand stays fixed and the rest is divided among the other selected members.
+- Creating, joining, and changing shared data requires a Google identity through Supabase Auth. An older anonymous session can link Google without changing its user ID.
+- Leaving or being removed requires a zero open balance. An owner with housemates transfers ownership first. When the last member leaves, the household closes for good.
+- Former members stay on existing records and count in balances, but cannot be added to new expenses.
+- A person can belong to several households. Each browser reopens the household it showed last.
+- Deleting an account keeps shared money records under the name “Ayrılan üye”.
+- Household codes are stored only as hashes. The owner can issue a new code, which invalidates the old one.
+- Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
+- The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.
+- Layouts must fit five members without clipping or hiding names and balances. This is a layout target, not a membership limit.
+- Interface changes preserve data semantics and core flows. Do not add another CSS framework or a heavy UI library.
 
 ## Brand Commitments
 
 - Product name: Hesaplaş.
 - Tagline: Ortak işler, tek yerde.
-- The current app is written in Turkish.
+- The interface is in Turkish and uses everyday household language instead of accounting terms.
 
 ## Evidence on Hand
 
-- [Product and calculation details](./docs/planning/product-plan.md).
-- Current behavior and setup: `README.md` and the existing app routes.
-- Landing-page sample household and expense figures are illustrative UI content, not verified customer evidence. Do not turn them into testimonials or performance claims.
+- The app is live and in use; setup and links are in [README.md](./README.md).
+- Household names and figures on the landing page are sample content. There are no testimonials, user counts, or performance claims to cite.
 
 ## Product Principles
 
 - Make recording a shared expense straightforward on a phone.
 - Keep payer, participants, and amounts understandable to the whole household.
-- Show balances from recorded expenses and direct payments, and show only open records in a settlement.
-- Let the user choose when to calculate and close a period.
-- Preserve existing household data and core flows while the interface changes.
-- Keep member names and balances readable for households of up to five people.
+- Let the household decide when to calculate and close a period.
+- The app records payments; it never moves money.

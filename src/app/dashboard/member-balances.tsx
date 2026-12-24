@@ -1,12 +1,7 @@
 import type { Member } from "@/features/household/types";
-import { formatCurrency } from "@/features/household/calculations";
+import { formatSignedCurrency } from "@/features/household/calculations";
 
 type Balance = { memberId: string; amountCents: number };
-
-function signedCurrency(amountCents: number) {
-  const sign = amountCents > 0 ? "+" : amountCents < 0 ? "−" : "";
-  return `${sign}${formatCurrency(Math.abs(amountCents))}`;
-}
 
 function balanceState(amountCents: number) {
   return amountCents > 0 ? "Alacaklı" : amountCents < 0 ? "Borçlu" : "Dengede";
@@ -34,11 +29,11 @@ export default function MemberBalances({
         return (
           <li className="member-balance-row" key={member.id}>
             <span className="member-balance-copy">
-              <strong>{member.name}{member.id === currentMemberId ? <span className="member-you">Sen</span> : null}</strong>
+              <strong>{member.name}{member.id === currentMemberId ? <span className="member-you">Sen</span> : null}{member.active ? null : <span className="member-you">Ayrıldı</span>}</strong>
               <span>{state}</span>
             </span>
             <b className={amountCents > 0 ? "balance-positive" : amountCents < 0 ? "balance-negative" : "balance-even"}>
-              {signedCurrency(amountCents)}
+              {formatSignedCurrency(amountCents)}
             </b>
           </li>
         );

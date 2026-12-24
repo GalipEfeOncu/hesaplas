@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { isAuthSessionMissingError, type User } from "@supabase/supabase-js";
+import { isAuthApiError, isAuthSessionMissingError, type User } from "@supabase/supabase-js";
 
 export type AccountSnapshot = {
   isAnonymous: boolean;
@@ -8,11 +8,18 @@ export type AccountSnapshot = {
   displayName: string;
 };
 
+/** True when Supabase rejected the session itself. Network, server and rate-limit failures can still recover. */
+export function isSignedOutError(error: unknown) {
+  if (isAuthSessionMissingError(error)) return true;
+  return isAuthApiError(error) && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
+}
+
+/** Resolves to null when signed out and rejects when the saved session could not be checked. */
 export async function getAccountSnapshot(): Promise<AccountSnapshot | null> {
   const supabase = createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error) {
-    if (isAuthSessionMissingError(error)) return null;
+    if (isSignedOutError(error)) return null;
     throw error;
   }
   return data.user ? toAccountSnapshot(data.user) : null;

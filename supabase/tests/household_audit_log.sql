@@ -138,7 +138,7 @@ begin
   assert not has_table_privilege('anon', 'public.household_audit_log', 'SELECT');
   assert not has_function_privilege('authenticated', 'public.change_telegram_binding_as_owner(uuid,uuid,text,uuid)', 'EXECUTE');
 
-  update public.members set active = false where id = v_second_member;
+  perform public.remove_household_member(v_household, v_second_member);
   assert exists (select from public.household_audit_log where record_id = v_second_member
     and action = 'update' and before_values = '{"active":true}' and after_values = '{"active":false}');
   perform set_config('request.jwt.claim.sub', v_member::text, true);

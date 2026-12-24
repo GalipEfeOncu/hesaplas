@@ -37,6 +37,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Claude Code local state
+/.claude/settings.local.json
+/.claude/worktrees/
+
 # Editor and OS files
 .DS_Store
 Thumbs.db

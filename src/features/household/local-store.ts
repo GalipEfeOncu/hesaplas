@@ -29,6 +29,19 @@ export function saveLocalSession(session: LocalSession) {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
+const REMOTE_ID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+
+/** An explicit link wins, then the household last opened in this browser. Null opens the newest membership. */
+export function preferredHouseholdId(requestedId: string | null, stored: LocalSession | null) {
+  if (requestedId) return requestedId;
+  // Sessions left over from sample data mode do not have a database ID.
+  return stored && REMOTE_ID.test(stored.householdId) ? stored.householdId : null;
+}
+
+export function forgetLocalSession(householdId: string) {
+  if (readLocalSession()?.householdId === householdId) window.localStorage.removeItem(SESSION_KEY);
+}
+
 export function readLocalMembers(session: LocalSession): Member[] {
   const raw = window.localStorage.getItem(keyFor(session.householdId, "members"));
   if (!raw) {

@@ -4,6 +4,7 @@ import { ArrowRightLeft, Check, Edit2, History, ReceiptText, Trash2 } from "luci
 import { useMemo, useRef, useState } from "react";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
 import type { DebtPayment, Expense, SettlementRun } from "@/features/household/types";
+import type { OpenRecord } from "./household-writes";
 
 type ActivityHistory = { expenses: Expense[]; payments: DebtPayment[]; runs: SettlementRun[] };
 type HistoryState = "idle" | "loading" | "error" | ActivityHistory;
@@ -39,7 +40,7 @@ export default function ActivityFeed({
   memberNames,
   canEdit,
   onEditExpense,
-  onDeleteExpense,
+  onDelete,
 }: {
   expenses: Expense[];
   payments: DebtPayment[];
@@ -48,7 +49,7 @@ export default function ActivityFeed({
   memberNames: Record<string, string>;
   canEdit: boolean;
   onEditExpense: (expense: Expense) => void;
-  onDeleteExpense: (expense: Expense) => void;
+  onDelete: (target: OpenRecord) => void;
 }) {
   const [filter, setFilter] = useState("open");
   const [historyState, setHistoryState] = useState<HistoryState>("idle");
@@ -205,7 +206,7 @@ export default function ActivityFeed({
                 {canEdit && !item.expense.settlementRunId && (
                   <div className="activity-actions" aria-label={`${item.expense.description} harcama işlemleri`}>
                     <button className="activity-action-edit" aria-label={`${item.expense.description} harcamasını düzenle`} onClick={() => onEditExpense(item.expense)} type="button"><Edit2 aria-hidden="true" size={17} /><span>Düzenle</span></button>
-                    <button className="activity-action-delete" aria-label={`${item.expense.description} harcamasını sil`} onClick={() => onDeleteExpense(item.expense)} type="button"><Trash2 aria-hidden="true" size={17} /><span>Sil</span></button>
+                    <button className="activity-action-delete" aria-label={`${item.expense.description} harcamasını sil`} onClick={() => onDelete({ kind: "expense", record: item.expense })} type="button"><Trash2 aria-hidden="true" size={17} /><span>Sil</span></button>
                   </div>
                 )}
               </article>
@@ -224,6 +225,11 @@ export default function ActivityFeed({
                   <p className="activity-meta">{dateLabel(item.payment.paidAt)} · {item.payment.note || "Yapılan ödeme"}</p>
                 </div>
                 <strong className="activity-amount">{formatCurrency(item.payment.amountCents)}</strong>
+                {canEdit && !item.payment.settlementRunId && (
+                  <div className="activity-actions">
+                    <button className="activity-action-delete" aria-label={`${memberNames[item.payment.fromMemberId] ?? "Bilinmeyen"} → ${memberNames[item.payment.toMemberId] ?? "Bilinmeyen"} ödemesini sil`} onClick={() => onDelete({ kind: "payment", record: item.payment })} type="button"><Trash2 aria-hidden="true" size={17} /><span>Sil</span></button>
+                  </div>
+                )}
               </article>
             </li>
           ) : (

@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBalances, formatCurrency, simplifyDebts } from "@/features/household/calculations";
 import { closeRemoteSettlement } from "@/features/household/data-service";
+import { householdErrorMessage } from "@/features/household/errors";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import type { Member, SettlementRun, Transfer } from "@/features/household/types";
@@ -26,14 +27,16 @@ function TransferList({ transfers, memberById, paymentHref }: {
   return (
     <ul className="transfer-list">
       {transfers.map((transfer) => {
-        const from = memberById.get(transfer.fromMemberId)?.name ?? "Eski üye";
-        const to = memberById.get(transfer.toMemberId)?.name ?? "Eski üye";
+        const sender = memberById.get(transfer.fromMemberId);
+        const recipient = memberById.get(transfer.toMemberId);
+        const from = sender?.name ?? "Eski üye";
+        const to = recipient?.name ?? "Eski üye";
         const paymentParams = new URLSearchParams({ payFrom: transfer.fromMemberId, payTo: transfer.toMemberId });
         return (
           <li className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
-            <div className="transfer-person"><strong>{from}</strong><small>Ödeyecek</small></div>
+            <div className="transfer-person"><strong>{from}</strong><small>Ödeyecek{sender?.active === false && " · ayrıldı"}</small></div>
             <span className="transfer-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
-            <div className="transfer-person"><strong>{to}</strong><small>Alacak</small></div>
+            <div className="transfer-person"><strong>{to}</strong><small>Alacak{recipient?.active === false && " · ayrıldı"}</small></div>
             <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
             {paymentHref && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
           </li>
@@ -81,7 +84,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   const openExpenses = useMemo(() => ledger?.expenses.filter((expense) => !expense.settlementRunId) ?? [], [ledger]);
   const openPayments = useMemo(() => ledger?.debtPayments.filter((payment) => !payment.settlementRunId) ?? [], [ledger]);
   const balances = useMemo(() => members && ledger
-    ? calculateBalances(members.filter((member) => member.active), openExpenses, openPayments)
+    ? calculateBalances(members, openExpenses, openPayments)
     : [], [members, ledger, openExpenses, openPayments]);
   const transfers = useMemo(() => simplifyDebts(balances), [balances]);
   const memberById = new Map((data?.members ?? []).map((member) => [member.id, member]));
@@ -161,9 +164,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
   if (!data) {
     if (dataError) {
-      const message = dataError instanceof Error ? dataError.message : typeof dataError === "object" && "message" in dataError
-        ? String(dataError.message) : "Açık hesap yüklenemedi.";
-      return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Açık hesap yüklenemedi.</h1><p>{message}</p><p className="recovery-hint">Bağlantını kontrol edip yeniden deneyebilirsin.</p><Link className="primary-action" href="/start">Google ile devam et <ArrowRight size={17} /></Link><button className="secondary-action" onClick={household.retry} type="button">Tekrar dene</button></div></main>;
+      return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Açık hesap yüklenemedi.</h1><p>{householdErrorMessage(dataError, "Kayıtlar şu anda alınamıyor.")}</p><p className="recovery-hint">Bağlantını kontrol edip yeniden deneyebilirsin.</p><Link className="primary-action" href="/start">Google ile devam et <ArrowRight size={17} /></Link><button className="secondary-action" onClick={household.retry} type="button">Tekrar dene</button></div></main>;
     }
     return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Önce evini aç.</h1><p>Google hesabınla giriş yapınca üyesi olduğun evin açık hesabı görünür.</p><Link className="primary-action" href="/start">Google ile devam et <ArrowRight size={17} /></Link></div></main>;
   }
