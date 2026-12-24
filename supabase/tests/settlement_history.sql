@@ -21,15 +21,14 @@ with created as (
   select public.create_household('QA Household', 'QA Owner') as result
 )
 select result ->> 'household_id' as household_id,
-       result ->> 'member_id' as owner_member_id,
-       result ->> 'join_code' as join_code
+       result ->> 'member_id' as owner_member_id
 from created \gset
 select set_config('qa.household', :'household_id', true);
 select set_config('qa.owner_member', :'owner_member_id', true);
-select set_config('qa.join_code', :'join_code', true);
+select set_config('qa.invite_code', public.create_household_invite(:'household_id'::uuid) ->> 'code', true);
 
 select set_config('request.jwt.claim.sub', current_setting('qa.member_user'), true);
-select (public.join_household(current_setting('qa.join_code'), 'QA Member') ->> 'member_id')
+select (public.accept_household_invite(current_setting('qa.invite_code'), 'QA Member') ->> 'member_id')
        as second_member_id \gset
 select set_config('qa.second_member', :'second_member_id', true);
 

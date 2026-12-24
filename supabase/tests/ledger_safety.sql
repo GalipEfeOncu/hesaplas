@@ -34,6 +34,7 @@ declare
   third_user uuid := gen_random_uuid();
   stranger uuid := gen_random_uuid();
   home jsonb;
+  code text;
   other jsonb;
   third_expense uuid;
   home_id uuid;
@@ -55,12 +56,13 @@ begin
   set local role authenticated;
   perform pg_temp.sign_in(owner_user);
   home := public.create_household('Defter evi', 'Ada');
+  code := public.create_household_invite((home ->> 'household_id')::uuid) ->> 'code';
   home_id := (home ->> 'household_id')::uuid;
   a := (home ->> 'member_id')::uuid;
   perform pg_temp.sign_in(member_user);
-  b := (public.join_household(home ->> 'join_code', 'Berk') ->> 'member_id')::uuid;
+  b := (public.accept_household_invite(code, 'Berk') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(third_user);
-  c := (public.join_household(home ->> 'join_code', 'Cem') ->> 'member_id')::uuid;
+  c := (public.accept_household_invite(code, 'Cem') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(stranger);
   other := public.create_household('Başka ev', 'Mert');
   reset role;

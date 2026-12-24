@@ -31,6 +31,7 @@ declare
   owner_user uuid := gen_random_uuid();
   member_user uuid := gen_random_uuid();
   home jsonb;
+  code text;
   home_id uuid;
   a uuid;
   b uuid;
@@ -46,10 +47,11 @@ begin
   set local role authenticated;
   perform pg_temp.sign_in(owner_user);
   home := public.create_household('Bildirim evi', 'Ada');
+  code := public.create_household_invite((home ->> 'household_id')::uuid) ->> 'code';
   home_id := (home ->> 'household_id')::uuid;
   a := (home ->> 'member_id')::uuid;
   perform pg_temp.sign_in(member_user);
-  b := (public.join_household(home ->> 'join_code', 'Berk') ->> 'member_id')::uuid;
+  b := (public.accept_household_invite(code, 'Berk') ->> 'member_id')::uuid;
   reset role;
   insert into public.telegram_groups (household_id, owner_id, chat_id, active)
   values (home_id, owner_user, '-100902', true) returning id into binding;

@@ -4,6 +4,7 @@ do $$
 declare
   owner_id uuid := gen_random_uuid();
   house jsonb;
+  code text;
   other jsonb;
   binding uuid;
   first_job record;
@@ -12,6 +13,7 @@ begin
   insert into auth.users (id, raw_app_meta_data) values (owner_id, '{"providers":["google"]}');
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   house := public.create_household('Telegram test home', 'Owner');
+  code := public.create_household_invite((house ->> 'household_id')::uuid) ->> 'code';
   other := public.create_household('Other Telegram home', 'Owner');
   insert into public.telegram_groups(household_id, owner_id, chat_id, title, active)
     values ((house->>'household_id')::uuid, owner_id, '-1001', 'First group', true) returning id into binding;
@@ -36,7 +38,7 @@ begin
     values ((house->>'household_id')::uuid, (house->>'member_id')::uuid, owner_id, 200, 'Test expense');
   insert into auth.users(id, raw_app_meta_data) values (gen_random_uuid(), '{"providers":["google"]}') returning id into owner_id;
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
-  other := public.join_household(house->>'join_code', 'Second member');
+  other := public.accept_household_invite(code, 'Second member');
   insert into public.debt_payments(household_id, from_member_id, to_member_id, created_by_user_id, amount_cents)
     values ((house->>'household_id')::uuid, (other->>'member_id')::uuid, (house->>'member_id')::uuid, owner_id, 200);
   insert into public.expenses(household_id, payer_member_id, created_by_user_id, amount_cents, description)

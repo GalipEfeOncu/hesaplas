@@ -55,13 +55,13 @@ begin
   home := public.create_household('Üyelik evi', 'Ece');
   home_id := (home ->> 'household_id')::uuid;
   owner_member := (home ->> 'member_id')::uuid;
-  first_code := home ->> 'join_code';
+  first_code := public.create_household_invite(home_id) ->> 'code';
   perform pg_temp.sign_in(member_user);
-  second_member := (public.join_household(first_code, 'Deniz') ->> 'member_id')::uuid;
+  second_member := (public.accept_household_invite(first_code, 'Deniz') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(third_user);
-  third_member := (public.join_household(first_code, 'Can') ->> 'member_id')::uuid;
+  third_member := (public.accept_household_invite(first_code, 'Can') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(guest);
-  guest_member := (public.join_household(first_code, 'Misafir') ->> 'member_id')::uuid;
+  guest_member := (public.accept_household_invite(first_code, 'Misafir') ->> 'member_id')::uuid;
   perform pg_temp.sign_in(stranger);
   home := public.create_household('Yabancı ev', 'Mert');
   other_home := (home ->> 'household_id')::uuid;
@@ -94,7 +94,7 @@ begin
   -- Members without the owner role, strangers and signed-out callers
   perform pg_temp.expect_error('Only the household owner', format('select public.transfer_household_ownership(%L, %L)', home_id, second_member));
   perform pg_temp.expect_error('Only the household owner', format('select public.remove_household_member(%L, %L)', home_id, third_member));
-  perform pg_temp.expect_error('Only the household owner', format('select public.rotate_household_join_code(%L)', home_id));
+  perform pg_temp.expect_error('Only the household owner', format('select public.create_household_invite(%L)', home_id));
   perform pg_temp.sign_in(stranger);
   perform pg_temp.expect_error('ousehold membership', format('select public.rename_household(%L, %L)', home_id, 'Ele geçirildi'));
   perform pg_temp.expect_error('ousehold membership', format('select public.rename_own_member(%L, %L)', home_id, 'Mert'));
@@ -125,17 +125,17 @@ begin
   perform pg_temp.expect_error('Member not found', format('select public.remove_household_member(%L, %L)', home_id, owner_member));
   perform pg_temp.expect_error('Member not found', format('select public.remove_household_member(%L, %L)', home_id, other_member));
 
-  -- Removal replaces the code, and a removed member loses access.
-  new_code := public.remove_household_member(home_id, third_member);
-  assert new_code like 'EV-%' and new_code <> first_code;
+  -- Removal drops the invites, and a removed member loses access.
+  perform public.remove_household_member(home_id, third_member);
+  new_code := public.create_household_invite(home_id) ->> 'code';
   assert (select not active from public.members where id = third_member);
   perform pg_temp.expect_error('Member not found', format('select public.remove_household_member(%L, %L)', home_id, third_member));
   perform pg_temp.expect_error('Member not found', format('select public.transfer_household_ownership(%L, %L)', home_id, third_member));
   perform pg_temp.sign_in(third_user);
   assert not exists (select from public.members where household_id = home_id);
   perform pg_temp.expect_error('ousehold membership', format('select public.rename_own_member(%L, %L)', home_id, 'Can'));
-  perform pg_temp.expect_error('Invalid household code', format('select public.join_household(%L, %L)', first_code, 'Can'));
-  rejoined := public.join_household(new_code, 'Can B.');
+  assert public.accept_household_invite(first_code, 'Can') = '{"status": "invalid"}';
+  rejoined := public.accept_household_invite(new_code, 'Can B.');
   assert (rejoined ->> 'member_id')::uuid = third_member and rejoined ->> 'role' = 'member';
   assert (select active and name = 'Can B.' from public.members where id = third_member);
 
@@ -164,10 +164,11 @@ begin
   -- The last member closes the household and cannot reopen it.
   perform pg_temp.sign_in(member_user);
   perform public.remove_household_member(home_id, guest_member);
-  new_code := public.remove_household_member(home_id, third_member);
+  perform public.remove_household_member(home_id, third_member);
+  new_code := public.create_household_invite(home_id) ->> 'code';
   perform public.leave_household(home_id);
-  perform pg_temp.expect_error('Only the household owner', format('select public.rotate_household_join_code(%L)', home_id));
-  perform pg_temp.expect_error('Invalid household code', format('select public.join_household(%L, %L)', new_code, 'Deniz'));
+  perform pg_temp.expect_error('ousehold membership', format('select public.create_household_invite(%L)', home_id));
+  assert public.accept_household_invite(new_code, 'Deniz') = '{"status": "invalid"}';
   reset role;
   assert not exists (select from public.members where household_id = home_id and active);
   assert exists (select from public.expenses where id = expense);
@@ -179,8 +180,7 @@ begin
     and not has_function_privilege('anon', 'public.rename_own_member(uuid,text)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.leave_household(uuid)', 'EXECUTE')
     and not has_function_privilege('anon', 'public.transfer_household_ownership(uuid,uuid)', 'EXECUTE')
-    and not has_function_privilege('anon', 'public.remove_household_member(uuid,uuid)', 'EXECUTE')
-    and not has_function_privilege('anon', 'public.rotate_household_join_code(uuid)', 'EXECUTE');
+    and not has_function_privilege('anon', 'public.remove_household_member(uuid,uuid)', 'EXECUTE');
   assert not has_table_privilege('authenticated', 'public.members', 'INSERT, UPDATE, DELETE, TRUNCATE')
     and not has_any_column_privilege('authenticated', 'public.members', 'INSERT, UPDATE')
     and not has_any_column_privilege('authenticated', 'public.households', 'INSERT, UPDATE');
