@@ -2,6 +2,8 @@
 
 2 Ekim 2026, sürüm `011ba0b`. Bu belge o günkü bulguları kaydeder; dosya ve davranışlar o sürüme aittir.
 
+**Durum (24 Aralık 2026): kapandı.** Proje sahibine göre telefonda oturum kaybı artık yaşanmıyor. Bulgu 1 aynı gün, 2 ve 3 Aralık 2026’da koddan giderildi.
+
 **Şikâyet:** Samsung A16, A35, S25 FE ve Xiaomi'de, Chrome ve Brave'de, hem tarayıcıda hem PWA'da uygulama yeniden açılınca tanıtım sayfası geliyor. Cihazdan bağımsız olduğu için ortak akış incelendi.
 
 **Sonuç:** Bir canlı adres hatası ve iki kod kusuru bulundu. Hiçbirinin telefondaki kaybın nedeni olduğu kanıtlanmadı; telefonda ölçüm yapılmadı.
