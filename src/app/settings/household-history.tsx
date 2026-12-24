@@ -4,104 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, History, RefreshCw } from "lucide-react";
 import { formatCurrency } from "@/features/household/calculations";
 import { loadHouseholdAuditPage, type HouseholdAuditAction, type HouseholdAuditEntry } from "@/features/household/data-service";
-
-const ACTIONS = {
-  insert: "eklendi",
-  update: "düzenlendi",
-  delete: "silindi",
-};
-
-const ENTITIES: Record<string, string> = {
-  households: "Ev",
-  members: "Üyelik",
-  expenses: "Harcama",
-  expense_participants: "Harcama payı",
-  debt_payments: "Borç ödemesi",
-  settlement_runs: "Hesaplaşma dönemi",
-  settlements: "Hesaplaşma transferi",
-  telegram_groups: "Telegram bağlantısı",
-};
-
-const FIELDS: Record<string, string> = {
-  name: "Ad",
-  description: "Açıklama",
-  amount_cents: "Tutar",
-  share_cents: "Pay",
-  category: "Kategori",
-  expense_date: "Harcama tarihi",
-  paid_at: "Ödeme tarihi",
-  payer_member_id: "Ödeyen",
-  from_member_id: "Gönderen",
-  to_member_id: "Alıcı",
-  member_id: "Üye",
-  participants: "Harcama payları",
-  role: "Rol",
-  active: "Durum",
-  settlement_run_id: "Hesaplaşma dönemi",
-  created_at: "Oluşturulma zamanı",
-  joined_at: "Katılım zamanı",
-  join_code_created_at: "Davet kodunun oluşturulma zamanı",
-  join_code_changed: "Davet kodu",
-  title: "Telegram grubu",
-  expires_at: "Kurulumun geçerlilik süresi",
-  telegram_group_selected: "Grup seçimi",
-  telegram_group_changed: "Telegram grubu",
-  id: "Kayıt kimliği",
-  household_id: "Ev kimliği",
-  owner_id: "Bağlantıyı kuran hesabın kimliği",
-  owner_user_id: "Ev sahibinin hesap kimliği",
-  user_id: "Hesap kimliği",
-  created_by_user_id: "Oluşturan hesabın kimliği",
-  expense_id: "Harcama kimliği",
-};
-
-const TIMESTAMP = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "medium" });
-const CALENDAR_DATE = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "UTC" });
-const SNAPSHOT_METADATA = new Set(["id", "household_id", "owner_id", "owner_user_id", "user_id", "created_by_user_id", "expense_id"]);
+import { auditFields, displayText, entryLabel, entryTitle, fieldLabel, formatTimestamp } from "./household-history-format";
 
 type ShareSnapshot = { member_id: string; name: string; share_cents: number };
 
 function displayValue(field: string, value: unknown, entry: HouseholdAuditEntry) {
-  if (field === "settlement_run_id" && value === null) return "Açık";
-  if (value === null || value === undefined || value === "") return "—";
-  if (field === "amount_cents" || field === "share_cents") return formatCurrency(Number(value));
-  if (field === "participants" && Array.isArray(value)) {
-    return value.length ? (
-      <ul className="household-history-shares">
-        {value.map((share: ShareSnapshot) => (
-          <li key={share.member_id}>{share.name} · {formatCurrency(share.share_cents)}</li>
-        ))}
-      </ul>
-    ) : "—";
-  }
-  if (field.endsWith("_at") && field !== "paid_at") return TIMESTAMP.format(new Date(String(value)));
-  if (field === "expense_date" || field === "paid_at") return CALENDAR_DATE.format(new Date(String(value)));
-  if (field === "role") return value === "owner" ? "Ev sahibi" : "Ev üyesi";
-  if (field === "join_code_changed") return "Yenilendi";
-  if (field === "telegram_group_changed") return "Değişti";
-  if (field === "telegram_group_selected") return value ? "Seçildi" : "Seçilmedi";
-  if (typeof value === "boolean") {
-    if (field === "active") return value ? "Aktif" : "Pasif";
-    return value ? "Evet" : "Hayır";
-  }
-  if (field === "member_id" || field.endsWith("_member_id")) return entry.member_names[String(value)] ?? String(value);
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
-}
-
-function entryTitle(entry: HouseholdAuditEntry) {
-  if (entry.entity === "households" && entry.after_values?.join_code_changed) return "Davet kodu yenilendi";
-  if (entry.entity === "settlement_runs" && entry.action === "insert") return "Hesaplaşma dönemi kapatıldı";
-  if (entry.entity === "members" && entry.action === "insert") return "Eve yeni üye katıldı";
-  if (entry.entity === "expense_participants" && Array.isArray(entry.after_values?.participants)) {
-    return entry.action === "insert" ? "Harcama payları eklendi" : "Harcama payı güncellendi";
-  }
-  if (entry.entity === "telegram_groups") {
-    if (entry.action === "insert") return "Telegram kurulumu başlatıldı";
-    if (entry.action === "delete") return entry.before_values?.active ? "Telegram bağlantısı kaldırıldı" : "Telegram kurulumu kaldırıldı";
-    if (entry.after_values?.active) return "Telegram bağlantısı onaylandı";
-    if (entry.after_values?.telegram_group_selected) return "Telegram grubu seçildi";
-  }
-  return `${ENTITIES[entry.entity] ?? "Kayıt"} ${ACTIONS[entry.action]}`;
+  if (field !== "participants" || !Array.isArray(value)) return displayText(field, value, entry);
+  return value.length ? (
+    <ul className="household-history-shares">
+      {value.map((share: ShareSnapshot) => (
+        <li key={share.member_id}>{share.name} · {formatCurrency(share.share_cents)}</li>
+      ))}
+    </ul>
+  ) : "—";
 }
 
 function ShareDetails({ before, after }: { before: ShareSnapshot[] | null; after: ShareSnapshot[] }) {
@@ -139,9 +54,8 @@ function AuditDetails({ entry }: { entry: HouseholdAuditEntry }) {
   if (entry.entity === "expense_participants" && Array.isArray(after?.participants)) {
     return <ShareDetails before={Array.isArray(before?.participants) ? before.participants : null} after={after.participants} />;
   }
-  const fields = Object.keys({ ...before, ...after }).filter(
-    (field) => entry.action === "update" || !SNAPSHOT_METADATA.has(field),
-  );
+  const fields = auditFields(entry);
+  if (fields.length === 0) return <p className="settings-muted household-history-empty">Bu işlem için gösterilecek başka ayrıntı yok.</p>;
   return (
     <table className="household-history-values">
       <thead>
@@ -154,7 +68,7 @@ function AuditDetails({ entry }: { entry: HouseholdAuditEntry }) {
       <tbody>
         {fields.map((field) => (
           <tr key={field}>
-            <th scope="row">{FIELDS[field] ?? field}</th>
+            <th scope="row">{fieldLabel(entry, field)}</th>
             {before && <td>{displayValue(field, before[field], entry)}</td>}
             {after && <td>{displayValue(field, after[field], entry)}</td>}
           </tr>
@@ -230,11 +144,11 @@ function HistoryEntries({ householdId, action }: { householdId: string; action: 
               }}>
                 <span className="household-history-entry">
                   <strong>{entryTitle(entry)}</strong>
-                  {entry.entity_label && <span>{entry.entity_label}</span>}
+                  {entryLabel(entry) && <span>{entryLabel(entry)}</span>}
                 </span>
                 <span className="household-history-meta">
                   <strong>{entry.actor_name}</strong>
-                  <time dateTime={entry.occurred_at}>{TIMESTAMP.format(new Date(entry.occurred_at))}</time>
+                  <time dateTime={entry.occurred_at}>{formatTimestamp(entry.occurred_at)}</time>
                 </span>
                 <ChevronDown size={18} aria-hidden="true" />
               </summary>
