@@ -119,7 +119,10 @@
 .admin-icon-action:hover { color: var(--positive); }
 .admin-icon-action:disabled { opacity: .5; }
 
-.admin-user-row { grid-template-columns: minmax(220px, 1fr) minmax(180px, 1.15fr) minmax(115px, .5fr) auto; }
+/* Rows share the list's columns, so one row's action width cannot shift the others. */
+.admin-user-list { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(180px, 1.15fr) minmax(115px, .5fr) auto; column-gap: 16px; }
+.admin-user-list > * { grid-column: 1 / -1; }
+.admin-user-row { grid-template-columns: subgrid; }
 .admin-user-mark { border-radius: 50%; color: var(--text); font-size: 15px; font-weight: 700; }
 .admin-user-name { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .admin-user-name > span { padding: 2px 6px; border-radius: 6px; background: var(--surface-soft); color: var(--text-muted); font-size: 11px; line-height: 1.4; }
@@ -132,6 +135,7 @@
 .admin-muted { color: var(--text-muted); font-size: 13px; }
 .admin-list-note { margin: 0; padding: 13px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 13px; }
 .admin-user-actions { display: flex; justify-content: flex-end; }
+.admin-user-actions .admin-row-action { margin-inline: -9px; }
 .admin-user-protected { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
 .admin-empty-state { min-height: 190px; display: grid; align-content: center; justify-items: center; gap: 10px; color: var(--text-muted); }
 .admin-empty-state p { margin: 0; font-size: 14px; }
@@ -168,7 +172,8 @@
   .admin-house-row { grid-template-columns: minmax(150px, 1fr) minmax(128px, .9fr) minmax(90px, .65fr) auto; gap: 12px; padding-block: 13px; }
   .admin-house-actions { flex-direction: column; align-items: stretch; }
   .admin-row-action { justify-content: flex-start; }
-  .admin-user-row { grid-template-columns: minmax(120px, .9fr) minmax(120px, 1.1fr) minmax(85px, .6fr) auto; gap: 12px; padding-block: 14px; }
+  .admin-user-list { grid-template-columns: minmax(120px, .9fr) minmax(120px, 1.1fr) minmax(85px, .6fr) auto; column-gap: 12px; }
+  .admin-user-row { gap: 12px; padding-block: 14px; }
 }
 
 @media (max-width: 600px) {
@@ -203,10 +208,12 @@
   .admin-house-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 5px; }
   .admin-row-action { min-height: 44px; padding-inline: 8px; font-size: 12px; }
   .admin-preview-members { grid-template-columns: minmax(0, 1fr); }
-  .admin-user-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 13px; }
+  .admin-user-list { grid-template-columns: minmax(0, 1fr); }
+  .admin-user-row { gap: 10px; padding-block: 13px; }
   .admin-user-primary { grid-column: 1; }
   .admin-user-homes { grid-column: 1 / -1; display: grid; gap: 6px; }
   .admin-user-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .admin-user-actions .admin-row-action { margin-inline: -8px; }
   .admin-user-copy h3 { font-size: 14px; }
   .admin-user-copy p { font-size: 12px; }
   .admin-household-chips li { min-height: 28px; font-size: 12px; }
