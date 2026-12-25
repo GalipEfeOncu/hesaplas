@@ -9,7 +9,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
-| 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
 | 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
 | 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
@@ -27,15 +26,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - Yeni kişisel veri; `/gizlilik` metnini, hesap silmeyi ve evden ayrılma akışını da günceller.
 
 ## Özellikler
-
-### 2. Tekrarlayan giderler
-
-- **Neden:** kira, internet ve aidat her ay yeniden yazılıyor ve unutuluyor.
-- **İlk sürüm:** aylık şablon (ayın günü, tutar, kategori, ödeyen, paylar). Günü gelince panoda "Kira zamanı" kartı çıkar; bir üye tutarı kontrol edip onaylar. Kendiliğinden harcama oluşmaz.
-- **Veri:** `recurring_expenses`, `recurring_expense_participants` ve `(şablon, dönem)` çifti tekil olan `recurring_expense_occurrences`. `confirm_recurring_expense` RPC'si harcamayı mevcut `create_expense_with_shares_atomic` ile ekler ve dönemi işaretler.
-- **Riskler:** iki üyenin aynı anda onaylaması; 31'i olmayan aylar (son güne alınır); saat dilimi (`Europe/Istanbul`); evden ayrılan üyenin şablonda kalması (şablon duraklatılır).
-- **Bağımlılık:** yok. Bildirim gelirse hatırlatma telefona da gider.
-- **Bitti:** aynı dönem iki kez onaylanınca tek harcama oluşuyor; atlanan dönem hesaba girmiyor; üye ayrılınca şablon hatalı pay üretmiyor.
 
 ### 3. Telefon bildirimi ve borç hatırlatması
 

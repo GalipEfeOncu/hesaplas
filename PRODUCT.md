@@ -26,6 +26,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
 - Closing a period archives its open expenses and payments together. The next calculation uses only records added since.
 - A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
+- A recurring expense is a monthly reminder with a day, amount, payer, and shares. When its day comes, a member checks and confirms it or skips that month. Nothing is added without that.
 - The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
 - Searching the activity list covers closed periods from the start. The person filter means the payer.
 - The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
@@ -41,6 +42,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
 - A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
 - A cleaning by the member on turn passes the turn. A cleaning by someone else moves only the due date. Skipping passes the turn and keeps the date. A record older than the area's latest one, or a deleted record, does not move the rota. A member who leaves drops out of every rota.
+- Days follow Istanbul time; day 29 to 31 falls on the last day of shorter months. Months from before a recurring expense was added or while it was paused are never due, and only the last three can wait. A confirmed or skipped month does not come back, even if its expense is deleted.
+- When the payer or a participant of a recurring expense leaves, it stops until a member edits it.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
 - An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.
