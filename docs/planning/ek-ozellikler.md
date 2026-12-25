@@ -9,18 +9,19 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
 | 1 | [Ölçüm](#ölçüm) | Küçük | Sonraki işlerin işe yarayıp yaramadığını gösterir |
-| 2 | [Kendi alan adı](#kendi-alan-adı) kararı | Orta | Bağlantılar yayıldıktan ve kullanıcı arttıktan sonra taşımak zorlaşır |
-| 3 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
-| 4 | [IBAN kopyalama](#4-iban-ve-ödeme-onayı) | Küçük | Hesaptan ödemeye geçişi kısaltır |
-| 5 | [Aylık özet, arama, dışa aktarma](#7-aylık-özet-arama-ve-excel) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
-| 6 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
-| 7 | [Ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Bakiye kuralını değiştirir; dikkatli yapılmalı |
-| 8 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | 6 ve 7'nin olaylarını da taşır |
-| 9 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Bildirim olmadan değeri düşük |
-| 10 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız; istek gelirse öne alınabilir |
-| 11 | [Fiş fotoğrafı](#8-fiş-fotoğrafı) | Büyük | Dosya saklama, maliyet ve gizlilik yükü en yüksek iş |
+| 1 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
+| 1 | [Aylık özet ve arama](#7-aylık-özet-ve-arama) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
+| 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
+| 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
+| 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
+| 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
+| 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
+| 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
+| 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özete bağlıdır |
+| 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Deneme evine bağlıdır |
+| 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
-[Deneme evi](#girişsiz-deneme-evi), [öğrenci evleri](#öğrenci-evleri) duyurusundan önce hazır olmalı. [Ay sonu kartı](#ay-sonu-kartı) aylık özete bağlıdır.
+Aynı sıradaki işler birlikte yürütülebilir.
 
 ## Hepsi için geçerli
 
@@ -38,7 +39,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - **Veri:** değişiklik yok; mevcut davet linki kullanılır.
 - **Riskler:** koyu temada okunmayan kod (zemini hep açık kalmalı); QR üretimi için ek kütüphane.
 - **Ayrıca denenmeli:** davet linkini WhatsApp içi tarayıcıda açınca Google girişi.
-- **Bağımlılık:** alan adı kararı.
+- **Bağımlılık:** yok. Davet 7 gün geçerli olduğu için sonradan alan adı değişmesi kodu etkilemez.
 - **Bitti:** başka bir telefonun kamerası kodu açıyor ve davet kodu alanı dolu geliyor.
 
 ### 2. Tekrarlayan giderler
@@ -101,25 +102,14 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - **Bağımlılık:** yok.
 - **Bitti:** iki telefonda işaretleme çakışmıyor; vazgeçilen harcama ürünleri listede bırakıyor; başka evin listesi görünmüyor.
 
-### 7. Aylık özet, arama ve Excel
+### 7. Aylık özet ve arama
 
 - **Neden:** "Bu ay ne kadar harcadık, neye gitti?" sorusunun cevabı yok. Eski kaydı bulmak için kaydırmak gerekiyor.
-- **İlk sürüm:** ay seçerek toplam, önceki aya göre fark, kategori çubukları, kişi başına **ödediği** ve **payına düşen**. Hareketlerde açıklama araması ile kişi ve kategori süzgeci. Seçilen dönemi indirme.
+- **İlk sürüm:** ay seçerek toplam, önceki aya göre fark, kategori çubukları, kişi başına **ödediği** ve **payına düşen**. Hareketlerde açıklama araması ile kişi ve kategori süzgeci.
 - **Veri:** okuma RPC'si `household_month_summary`; toplamlar her seferinde harcamalardan hesaplanır, ayrıca saklanmaz. Ay, `expense_date` değerine göredir; dönem kapatma özeti değiştirmez. Doğrudan ödemeler harcama sayılmaz.
-- **Dışa aktarma:** Türkçe Excel'in açabildiği noktalı virgüllü, UTF-8 BOM'lu CSV. Ek kütüphane gerekmez. `=`, `+`, `-`, `@` ile başlayan metinler formül olarak çalışmayacak biçimde yazılır.
 - **Riskler:** "ödediği" ile "payı"nın karışması; Türkçe `İ/ı` araması; uzun geçmişte yavaşlık.
 - **Bağımlılık:** yok.
-- **Bitti:** özet, aynı ayın harcama listesinin toplamına kuruşu kuruşuna eşit; grafik renk olmadan da okunuyor; dosya Türkçe Excel'de doğru açılıyor.
-
-### 8. Fiş fotoğrafı
-
-- **Neden:** tutar tartışmasında kanıt olur, sonra veri girişini kısaltabilir.
-- **İlk sürüm:** harcamaya bir fotoğraf eklenir. Cihazda küçültülür ve konum bilgisi silinir. Evin üyeleri görür.
-- **Veri:** özel bir Supabase Storage alanı, ev kimliğine göre erişim kuralı ve `expense_receipts` (harcama, dosya yolu, yükleyen). Görüntüleme kısa süreli imzalı bağlantıyla yapılır.
-- **Riskler:** depolama maliyeti; fişteki kart ve kişi bilgileri. Harcama, ev veya hesap silinince dosya SQL ile silinmez; sunucuda ayrı bir temizlik işi gerekir.
-- **Sonraki sürüm:** tutar, tarih ve işletme adını otomatik doldurma. Görsel dış bir servise gideceği için ayrı onay, maliyet sınırı ve `/gizlilik` güncellemesi ister. Sonuç her zaman kullanıcının onayına sunulur.
-- **Bağımlılık:** otomatik doldurma, fotoğraf sürümünün gerçekten kullanılmasına bağlıdır.
-- **Bitti:** başka evden biri dosyaya erişemiyor; silinen harcamanın dosyası da siliniyor; yükleme hatası harcama kaydını engellemiyor.
+- **Bitti:** özet, aynı ayın harcama listesinin toplamına kuruşu kuruşuna eşit; grafik renk olmadan da okunuyor.
 
 ## Büyüme
 
@@ -156,7 +146,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - **İlk sürüm:** öğrenci evi ve yurt odası için bir tanıtım sayfası, yurt panolarına uygun QR'lı bir afiş.
 - **Veri:** değişiklik yok.
 - **Riskler:** kanıtsız kullanıcı sayısı veya yorum kullanmak (yapılmaz); hazır olmayan ürüne ilgi çekmek.
-- **Büyüklük:** küçük. **Bağımlılık:** ölçüm, deneme evi, alan adı.
+- **Büyüklük:** küçük. **Bağımlılık:** ölçüm, deneme evi. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
 - **Bitti:** dönem başında açılan evlerin iki oranı önceki evlerle karşılaştırılabiliyor.
 
 ### Kendi alan adı
@@ -177,5 +167,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - Ortak verinin çevrimdışı yazılması: iki kişinin kayıtları çakışabilir.
 - Uygulamadan para gönderme ve banka bağlantısı.
 - Serbest renk düzenleyici: yalnızca hazır temalar var.
+- Excel veya CSV olarak dışa aktarma.
+- Harcamaya fiş fotoğrafı ekleme.
 
 İlk sürümde gerek görülmeyen ve şu an planlanmayanlar: bütçe, çoklu para birimi, ağırlıklı paylar ("2 pay / 1 pay"; kişi başı tutar bu ihtiyacı karşılıyor), e-posta veya sihirli bağlantıyla giriş.
