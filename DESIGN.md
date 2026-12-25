@@ -189,9 +189,9 @@ The logo pairs the H tile with Mada lettering. In shared headers the tile uses t
 
 ### Ledger and expense forms
 
-Stack member balances vertically with written alacaklı/borçlu states and comparable amounts. Keep activity in one filterable feed that shows payer and participants.
+The top card holds the viewer's balance, then the housemates' balances stacked with written alacaklı/borçlu states and comparable amounts. Activity is one filterable feed. A record takes two lines in a narrow feed: name and amount, then date, payer, and number of people. A tap opens its shares and actions. A wide feed shows one table-like line with edit and delete always in reach.
 
-On phones the expense form fills the screen, with a fixed header and footer around a scrolling body. Equal split is the default; individual amounts appear only in that mode. Mark shares edited by hand and show the amount distributed automatically. Keep entered values when switching modes or setting the form aside.
+The expense form shows every field at once; nothing used for each entry sits behind a disclosure. On phones it fills the screen in one column, with a fixed header and footer around a scrolling body. Wider screens use two columns: the expense on the left, the people on the right. Closing keeps what was entered, and the reopened form says so and offers “Baştan başla”. Equal split is the default; individual amounts appear only in that mode. Mark shares edited by hand and show the amount distributed automatically. Keep entered values when switching modes.
 
 ### Appearance controls and motion
 

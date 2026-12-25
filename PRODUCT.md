@@ -26,7 +26,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
 - Closing a period archives its open expenses and payments together. The next calculation uses only records added since.
 - A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
-- A recurring expense is a monthly reminder with a day, amount, payer, and shares. When its day comes, a member checks and confirms it or skips that month. Nothing is added without that.
+- A recurring expense is a monthly reminder with a day, amount, payer, and shares. When its day comes, a member checks and confirms it or skips that month. Nothing is added without that. “Her ay tekrarla” in the expense form saves a new expense and its reminder together, on the day of the expense date.
 - The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
 - A month with expenses can be shared as an image: the month, number of expenses, top category, and number of cleanings. The total, and the household name with its active members, are separate switches that start off every time. Debt, balances, transfers, and who paid what never appear. The image is previewed first, made on the device, and never uploaded or stored.
 - Searching the activity list covers closed periods from the start. The person filter means the payer.
