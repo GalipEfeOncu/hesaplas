@@ -24,6 +24,13 @@ export type AdminHousehold = {
   members: Array<{ id: string; name: string; email: string | null; active: boolean; role: string }>;
 };
 
+export type AdminUsageMonth = {
+  month: string;
+  householdCount: number;
+  secondMemberCount: number;
+  threeExpenseCount: number;
+};
+
 export type AdminDashboardData = {
   adminUserId: string;
   adminEmail: string;
@@ -31,9 +38,17 @@ export type AdminDashboardData = {
   households: AdminHousehold[];
   activeMemberships: number;
   expenseCount: number;
+  /** Null when the ratios could not be read; the rest of the panel still works. */
+  usage: AdminUsageMonth[] | null;
 };
 
 type HouseholdRow = { id: string; name: string; owner_user_id: string; created_at: string };
+type UsageRow = {
+  created_month: string;
+  household_count: number;
+  second_member_count: number;
+  three_expense_count: number;
+};
 type MemberRow = {
   id: string;
   household_id: string;
@@ -44,25 +59,28 @@ type MemberRow = {
   joined_at: string;
 };
 
+function adminEmails() {
+  return new Set(
+    (process.env.ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
 export async function requireAdmin() {
   const sessionClient = await createSessionClient();
   const { data, error } = await sessionClient.auth.getUser();
 
   if (error || !data.user) redirect("/");
 
-  const allowlist = new Set(
-    (process.env.ADMIN_EMAILS ?? "")
-      .split(",")
-      .map((email) => email.trim().toLowerCase())
-      .filter(Boolean),
-  );
   const providers = data.user.app_metadata.providers;
   const hasGoogleIdentity = Array.isArray(providers) && providers.includes("google");
 
   if (
     !data.user.email ||
     !hasGoogleIdentity ||
-    !allowlist.has(data.user.email.trim().toLowerCase())
+    !adminEmails().has(data.user.email.trim().toLowerCase())
   ) {
     notFound();
   }
@@ -124,6 +142,28 @@ async function listAllMembers(client: NonNullable<ReturnType<typeof createAdminC
   }
 }
 
+async function loadUsage(
+  client: NonNullable<ReturnType<typeof createAdminClient>>,
+  users: User[],
+): Promise<AdminUsageMonth[] | null> {
+  const allowlist = adminEmails();
+  const { data, error } = await client.rpc("admin_usage_metrics", {
+    p_excluded_owner_ids: users
+      .filter((user) => user.email && allowlist.has(user.email.trim().toLowerCase()))
+      .map((user) => user.id),
+  });
+  if (error) {
+    console.error("Admin usage metrics load failed:", error);
+    return null;
+  }
+  return (data as UsageRow[]).map((row) => ({
+    month: row.created_month,
+    householdCount: row.household_count,
+    secondMemberCount: row.second_member_count,
+    threeExpenseCount: row.three_expense_count,
+  }));
+}
+
 export async function getAdminDashboardData(
   adminUserId: string,
   adminEmail: string,
@@ -131,11 +171,13 @@ export async function getAdminDashboardData(
   const client = createAdminClient();
   if (!client) return null;
 
-  const [users, households, members, expensesResult] = await Promise.all([
-    listAllAuthUsers(client),
+  const usersRequest = listAllAuthUsers(client);
+  const [users, households, members, expensesResult, usage] = await Promise.all([
+    usersRequest,
     listAllHouseholds(client),
     listAllMembers(client),
     client.from("expenses").select("id", { count: "exact", head: true }),
+    usersRequest.then((loadedUsers) => loadUsage(client, loadedUsers)),
   ]);
 
   if (expensesResult.error) throw new Error("Harcama kayıtları alınamadı.");
@@ -194,5 +236,6 @@ export async function getAdminDashboardData(
     households: adminHouseholds,
     activeMemberships: members.filter((member) => member.active).length,
     expenseCount: expensesResult.count ?? 0,
+    usage,
   };
 }

@@ -44,6 +44,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Wrong codes, unknown usernames, and taken usernames count toward one limit of 10 attempts per hour.
 - The code in an invite link stays after `#`, so it never reaches server or analytics logs.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
+- Usage is measured only as monthly counts in the admin panel, from records the app already keeps. No tracking code is added, and the counts never show a person or an expense.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.
 - Layouts must fit five members without clipping or hiding names and balances. This is a layout target, not a membership limit.
 - Interface changes preserve data semantics and core flows. Do not add another CSS framework or a heavy UI library.

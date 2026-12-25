@@ -11,6 +11,14 @@ Yönetici şunları yapabilir:
 
 Panelden üyelik düzenlenemez. Üyeler bunu uygulamadaki **Ayarlar → Ev ve üyeler** bölümünden yapar.
 
+## Kullanım oranları
+
+“Evler gerçekten kullanılıyor mu?” bölümü, evleri kurulduğu aya göre (İstanbul saati) gruplar ve iki oran verir. `admin_usage_metrics` RPC'si yalnızca aylık sayı döndürür; ev, kişi veya harcama ayrıntısı içermez.
+
+- **İkinci üyesi olan:** eve sahibinden başka en az bir kişi katılmışsa sayılır. Sonradan ayrılması veya hesabını silmesi sonucu değiştirmez.
+- **İlk 7 günde en az 3 harcama giren:** harcamanın tarihi değil, kaydedildiği an esas alınır. Sonradan silinen harcama işlem geçmişinden sayılır; işlem geçmişi eklenmeden önce silinenler bilinmez.
+- **Paydaya girmeyenler:** ilk yedi günü dolmayan evler, silinmiş evler ve sahibi `ADMIN_EMAILS` listesindeki bir hesap olan evler. Son kural deneme evlerini ayırmak içindir; yöneticinin gerçek evi de sayılmaz.
+
 ## Kurulum
 
 1. `.env.example` içindeki `NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` değerlerini tanımla.
@@ -38,4 +46,5 @@ SUPABASE_SECRET_KEY=<Supabase Dashboard > Project Settings > API Keys içindeki 
 
 - **404:** `ADMIN_EMAILS` boş veya e-posta eşleşmiyor.
 - **Veri yüklenmiyor:** sunucu anahtarı eksik.
+- **Yalnızca kullanım oranları gelmiyor:** `20261225100000_admin_usage_metrics.sql` uygulanmamış olabilir.
 - **İşlem hata veriyor:** gerekli migration uygulanmamış olabilir.

@@ -8,7 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 1 | [Ölçüm](#ölçüm) | Küçük | Sonraki işlerin işe yarayıp yaramadığını gösterir |
 | 1 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
 | 1 | [Aylık özet ve arama](#7-aylık-özet-ve-arama) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
 | 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
@@ -113,15 +112,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 ## Büyüme
 
-### Ölçüm
-
-- **Neden:** kullanımın gerçek mi yoksa tek kişilik deneme mi olduğunu bilmek.
-- **İlk sürüm:** admin panelinde iki oran: ikinci üyesi olan evler ve ilk yedi günde en az üç harcama giren evler. Oluşturulma ayına göre gruplanır.
-- **Veri:** yalnızca `service_role` için bir okuma RPC'si; `households`, `members` ve `expenses` yeterlidir. Yeni takip kodu eklenmez.
-- **Riskler:** silinen harcama ve ayrılan üye oranı düşürür; `joined_at` yeniden katılınca değişir. İlk haftası dolmamış evler hesaba katılmaz. Yazarın deneme evleri ayrılmalı.
-- **Büyüklük:** küçük. **Bağımlılık:** yok.
-- **Bitti:** panel kişi veya harcama ayrıntısı göstermeden iki oranı ve paydalarını veriyor.
-
 ### Girişsiz deneme evi
 
 - **Neden:** ziyaretçi, Google hesabını bağlamadan ürünü denemek istiyor.
@@ -146,7 +136,7 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **İlk sürüm:** öğrenci evi ve yurt odası için bir tanıtım sayfası, yurt panolarına uygun QR'lı bir afiş.
 - **Veri:** değişiklik yok.
 - **Riskler:** kanıtsız kullanıcı sayısı veya yorum kullanmak (yapılmaz); hazır olmayan ürüne ilgi çekmek.
-- **Büyüklük:** küçük. **Bağımlılık:** ölçüm, deneme evi. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
+- **Büyüklük:** küçük. **Bağımlılık:** deneme evi. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
 - **Bitti:** dönem başında açılan evlerin iki oranı önceki evlerle karşılaştırılabiliyor.
 
 ### Kendi alan adı

@@ -33,6 +33,48 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" }).format(new Date(value));
 }
 
+function formatMonth(value: string) {
+  return new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(value));
+}
+
+function UsageRatio({ count, total }: { count: number; total: number }) {
+  const percent = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 0 }).format(count / total);
+  return <><strong>{percent}</strong> <span>{count} / {total} ev</span></>;
+}
+
+function UsageSection({ usage }: { usage: AdminDashboardData["usage"] }) {
+  return (
+    <section className="admin-usage" aria-labelledby="admin-usage-title">
+      <h2 id="admin-usage-title">Evler gerçekten kullanılıyor mu?</h2>
+      {usage === null ? (
+        <p className="admin-feedback is-error" role="alert">Kullanım oranları alınamadı. Gerekli migration uygulanmamış olabilir.</p>
+      ) : usage.length === 0 ? (
+        <p className="admin-usage-note">Henüz ilk yedi günü dolan ev yok.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Kurulduğu ay</th>
+              <th scope="col">İkinci üyesi olan</th>
+              <th scope="col">İlk 7 günde en az 3 harcama giren</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usage.map((row) => (
+              <tr key={row.month}>
+                <th scope="row">{formatMonth(row.month)}</th>
+                <td><UsageRatio count={row.secondMemberCount} total={row.householdCount} /></td>
+                <td><UsageRatio count={row.threeExpenseCount} total={row.householdCount} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="admin-usage-note">Yönetici hesaplarının sahibi olduğu evler ve ilk yedi günü dolmayan evler sayılmaz. Sonradan ayrılan üye ve silinen harcama sayılır.</p>
+    </section>
+  );
+}
+
 function HouseholdNames({ households }: { households: AdminDashboardData["accounts"][number]["households"] }) {
   if (households.length === 0) return <span className="admin-muted">Bir eve bağlı değil</span>;
 
@@ -381,6 +423,8 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
         <span><strong>{data.activeMemberships}</strong> aktif üyelik</span>
         <span><strong>{data.expenseCount}</strong> harcama</span>
       </section>
+
+      <UsageSection usage={data.usage} />
 
       <section className="admin-workspace" aria-label="Yönetim kayıtları">
         <div className="admin-toolbar">
