@@ -12,9 +12,10 @@ import type { Member } from "@/features/household/types";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import HouseholdNavigation from "../_components/household-navigation";
 import DashboardDialog from "../dashboard/dashboard-dialog";
+import AreaOptions from "./area-options";
+import CleaningRotas from "./cleaning-rotas";
 
 const CUSTOM_AREA = "custom";
-const AREA_GROUPS = ["Mutfak", "Banyo ve tuvalet", "Ortak alanlar", null];
 const HISTORY_BATCH = 15;
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" });
 
@@ -112,6 +113,11 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
     };
   }, []);
 
+  function retryAreas() {
+    setAreaError("");
+    setAreaRetry((current) => current + 1);
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canWrite || request.current?.sending) return;
@@ -181,10 +187,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
               <form onSubmit={save} onChange={() => { setSaved(false); setSaveError(""); }}>
                 {areaError && <div className="cleaning-load-error inline-error">
                   <span role="alert">{areaError} Alanı elle yazabilirsin.</span>
-                  <button className="secondary-action" type="button" onClick={() => {
-                    setAreaError("");
-                    setAreaRetry((current) => current + 1);
-                  }}>Tekrar dene</button>
+                  <button className="secondary-action" type="button" onClick={retryAreas}>Tekrar dene</button>
                 </div>}
                 {!areas && !areaError && <p className="cleaning-form-message" role="status">Alan listesi yükleniyor…</p>}
                 <fieldset className="cleaning-fields" disabled={saving}>
@@ -193,14 +196,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                     <select required value={areaId} onChange={(event) => setAreaId(event.target.value)}>
                       <option value="" disabled>Alan seç</option>
                       <option value={CUSTOM_AREA}>Listede olmayan bir alan yaz</option>
-                      {AREA_GROUPS.map((group) => {
-                        const options = areas?.filter((area) => area.preset_group === group)
-                          .sort((left, right) => left.name.localeCompare(right.name, "tr"));
-                        if (!options?.length) return null;
-                        return <optgroup key={group ?? "custom"} label={group ?? "Eve özel alanlar"}>
-                          {options.map((area) => <option value={area.id} key={area.id}>{area.name}</option>)}
-                        </optgroup>;
-                      })}
+                      <AreaOptions areas={areas ?? []} />
                     </select>
                   </label>
                   {areaId === CUSTOM_AREA && <div className="cleaning-custom-area">
@@ -236,7 +232,11 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
             )}
           </section>
 
-          <CleaningHistory householdId={householdId} revision={revision} canWrite={canWrite} />
+          <div className="cleaning-records">
+            <CleaningRotas householdId={householdId} memberId={memberId} members={members} areas={areas} areaError={areaError}
+              onRetryAreas={retryAreas} revision={revision} canWrite={canWrite} />
+            <CleaningHistory householdId={householdId} revision={revision} canWrite={canWrite} />
+          </div>
         </div>
       </div>
     </main>

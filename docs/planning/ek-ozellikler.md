@@ -8,7 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
 | 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
@@ -69,16 +68,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **Riskler:** bakiye mantığı iki yerde değişir.
 - **Bağımlılık:** bildirim olmadan bekleyen onaylar panoda gösterilir.
 - **Bitti:** ayar kapalıyken davranış değişmiyor; bekleyen ödeme hiçbir bakiyeyi değiştirmiyor; TypeScript ve SQL aynı örneklerde aynı sonucu veriyor.
-
-### 5. Temizlik sırası
-
-- **Neden:** geçmiş kimin temizlediğini gösteriyor, sıranın kimde olduğunu göstermiyor.
-- **Not:** görev atama ve nöbet sırası temizlik özelliğinin ilk tasarımında bilerek dışarıda bırakıldı. Bu madde o kararı değiştirir.
-- **İlk sürüm:** isteğe bağlı olarak bir alan için kişi sırası ve sıklık. Temizlik ekranı "Sıra Ece'de" der. Kayıt girilince sıra ilerler. Başkası yaparsa kabul edilir. Ceza veya puan yoktur.
-- **Veri:** `cleaning_rotas` (ev, alan, gün aralığı, etkin) ve `cleaning_rota_members` (üye, sıra). `cleaning_logs` temizleyeni yalnızca ad olarak tuttuğu için boş bırakılabilir `cleaner_member_id` gerekir; `record_cleaning` bunu doldurur ve sırayı aynı işlemde ilerletir.
-- **Riskler:** tatil, yer değiştirme ve ayrılan üye; silinen temizlik kaydının sırayı geri alıp almayacağı.
-- **Bağımlılık:** hatırlatma için bildirim.
-- **Bitti:** sıra atlama, başkasının yapması ve üye ayrılması sırayı bozmuyor; sıra kurmayan evde ekran değişmiyor.
 
 ### 6. Alışveriş listesi
 

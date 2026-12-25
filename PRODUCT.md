@@ -29,6 +29,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
 - Searching the activity list covers closed periods from the start. The person filter means the payer.
 - The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
+- An optional cleaning rota gives one listed area an order of members and a frequency in days. Any member can set it up, change, pause, or remove it. The screen states whose turn it is and when, without penalties, points, or blame.
 
 ## Capabilities and Constraints
 
@@ -39,6 +40,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Leaving or being removed requires a zero open balance. An owner with housemates transfers ownership first. When the last member leaves, the household closes for good.
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
 - A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
+- A cleaning by the member on turn passes the turn. A cleaning by someone else moves only the due date. Skipping passes the turn and keeps the date. A record older than the area's latest one, or a deleted record, does not move the rota. A member who leaves drops out of every rota.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
 - An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.

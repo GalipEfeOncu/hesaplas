@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { createClient } from "@/lib/supabase/client";
-import { deleteCleaningLog, loadCleaningHistory, recordCleaning, type CleaningLog } from "./data-service";
+import { deleteCleaningLog, loadCleaningHistory, loadCleaningRotas, recordCleaning, saveCleaningRota, skipCleaningTurn, type CleaningLog } from "./data-service";
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/pagination", () => import("../../lib/supabase/pagination"));
@@ -77,5 +77,45 @@ describe("cleaning data service", () => {
     await recordCleaning("log-1", {
       householdId: "household", cleanerId: "member", cleanedOn: "2026-12-05", areaId: null, areaName: "Kiler", saveArea: true,
     });
+  });
+
+  it("loads rotas with the member on turn first", async () => {
+    mockSupabase((url) => {
+      expect(url.pathname).toBe("/rest/v1/cleaning_rotas");
+      expect(url.searchParams.get("household_id")).toBe("eq.household");
+      expect(url.searchParams.get("order")).toBe("active.desc,due_on.asc,id.asc");
+      expect(url.searchParams.get("turns.order")).toBe("position.asc");
+      return Response.json([{
+        id: "rota", area_id: "area", every_days: 7, due_on: "2026-12-28", active: true, area: { name: "Ocak" },
+        turns: [{ member: { id: "b", name: "Deniz" } }, { member: { id: "a", name: "Ece" } }],
+      }]);
+    });
+    await expect(loadCleaningRotas("household")).resolves.toEqual([{
+      id: "rota", areaId: "area", areaName: "Ocak", everyDays: 7, dueOn: "2026-12-28", active: true,
+      members: [{ id: "b", name: "Deniz" }, { id: "a", name: "Ece" }],
+    }]);
+  });
+
+  it("maps every rota field to the save function", async () => {
+    mockSupabase((url, init) => {
+      expect(url.pathname).toBe("/rest/v1/rpc/save_cleaning_rota");
+      expect(JSON.parse(String(init?.body))).toEqual({
+        p_id: "rota", p_household_id: "household", p_area_id: "area", p_every_days: 7, p_due_on: "2026-12-28",
+        p_active: true, p_member_ids: ["b", "a"],
+      });
+      return new Response(null, { status: 204 });
+    });
+    await saveCleaningRota({
+      id: "rota", householdId: "household", areaId: "area", everyDays: 7, dueOn: "2026-12-28", active: true, memberIds: ["b", "a"],
+    });
+  });
+
+  it("names the member whose turn is skipped", async () => {
+    mockSupabase((url, init) => {
+      expect(url.pathname).toBe("/rest/v1/rpc/skip_cleaning_turn");
+      expect(JSON.parse(String(init?.body))).toEqual({ p_household_id: "household", p_rota_id: "rota", p_member_id: "a" });
+      return new Response(null, { status: 204 });
+    });
+    await skipCleaningTurn("household", "rota", "a");
   });
 });
