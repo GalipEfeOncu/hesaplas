@@ -108,7 +108,7 @@
 .dashboard-dialog::backdrop { background: var(--scrim); }
 .expense-modal[open], .payment-modal[open] { display: flex; flex-direction: column; }
 .payment-modal { max-width: 560px; }
-.amount-input::placeholder { font-weight: 450; }
+.expense-modal { width: min(calc(100% - 32px), 860px); }
 .modal-header { min-height: 76px; padding: 15px 22px; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 16px; background: var(--surface); }
 .modal-header h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
 .modal-header p { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
@@ -120,10 +120,19 @@
 .expense-amount-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-weight: 650; }
 .expense-amount-heading h3 { margin: 0; font-size: 1rem; }
 .amount-formula-toggle { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; }
-.expense-details { margin-block: 0 16px; border-block: 1px solid var(--border-subtle); }
-.expense-details summary { min-height: 52px; padding-block: 8px; cursor: pointer; font-weight: 650; }
-.expense-details summary small { display: block; margin-inline-start: 17px; color: var(--text-muted); font-size: .875rem; font-weight: 400; }
-.expense-details-body { padding-block: .5rem 1rem; }
+.expense-kept-draft { margin: 0 0 8px; padding: 2px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; border-radius: var(--radius-control); background: var(--surface-soft); color: var(--text-muted); font-size: .875rem; }
+/* The date needs its own row once two columns no longer fit it. */
+.expense-modal .form-two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0 13px; }
+.participant-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.participant-chip { position: relative; min-width: 0; min-height: 44px; padding: 6px 14px 6px 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--control-border); border-radius: 99px; color: var(--text-muted); font-weight: 650; cursor: pointer; }
+.participant-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.participant-chip:hover { background: var(--control-hover); }
+.participant-chip:has(:checked) { border-color: transparent; background: var(--selection-fill); color: var(--text); }
+.participant-chip:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.participant-chip > span { min-width: 0; overflow-wrap: anywhere; }
+/* Keeps its space, so a name does not move when it is tapped. */
+.participant-chip :not(:checked) ~ .segment-check { visibility: hidden; }
+.participants-field + .share-mode-fieldset { margin-top: 20px; }
 .participants-field, .share-mode-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .participants-field legend, .share-mode-fieldset legend { margin-bottom: 7px; font-weight: 700; }
 .participant-option { min-height: 50px; padding: 4px 0; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
@@ -150,8 +159,7 @@
 .share-totals dt { color: var(--text-muted); }
 .expense-modal__footer { padding: 10px 22px calc(12px + env(safe-area-inset-bottom)); flex: 0 0 auto; background: var(--surface); }
 .expense-modal__footer .form-error { margin: 0 0 8px; }
-.expense-modal__actions { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); gap: 10px; }
-.expense-modal__actions button { min-width: 0; padding-inline: 10px; }
+.expense-modal__footer .primary-action { width: 100%; }
 .delete-modal { max-width: 480px; padding: 26px; }
 .delete-modal-mark { width: 46px; height: 46px; margin-bottom: 14px; display: grid; place-items: center; border-radius: 14px; background: var(--danger-surface); color: var(--negative); }
 .delete-modal h2 { margin-bottom: 8px; font-size: 22px; }
@@ -182,6 +190,12 @@
   }
 }
 @media (min-width: 760px) {
+  .expense-modal__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 32px; }
+  /* The first label on the left shares its row with a 44px button, so the right column starts level with it. */
+  html .expense-modal__body > .expense-form-group + .expense-form-group { padding-top: calc(var(--appearance-row-padding, 1rem) * .7 + 11px); border-top: 0; }
+  .expense-modal__body > .expense-kept-draft { grid-column: 1 / -1; }
+  .expense-modal__footer { text-align: right; }
+  .expense-modal__footer .primary-action { width: auto; min-width: 240px; }
   .dashboard-shell.dashboard-shell--with-actionbar { padding-bottom: 56px; }
 }
 @media (max-width: 560px) {
@@ -209,10 +223,8 @@
   .form-two-col { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .expense-modal, .payment-modal { width: 100%; max-width: none; height: var(--dialog-visible-height, 100dvh); max-height: var(--dialog-visible-height, 100dvh); border-radius: 0; }
   .modal-header { min-height: 68px; padding: 9px 16px; }
-  .expense-modal__body, .payment-modal__body { padding: 14px 17px 22px; }
+  .expense-modal__body, .payment-modal__body { padding: 14px 17px 22px; flex: 1 1 auto; }
   .expense-modal__footer { padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); }
-  .expense-modal__actions { grid-template-columns: minmax(90px, .65fr) minmax(0, 1.35fr); gap: 7px; }
-  .expense-modal__actions button { font-size: 14px; }
   .delete-modal { width: calc(100% - 28px); padding: 21px; border-radius: var(--radius-sheet); }
 }
 @media (max-width: 360px) {

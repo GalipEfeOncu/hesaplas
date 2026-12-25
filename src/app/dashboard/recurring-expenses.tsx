@@ -20,8 +20,8 @@ type Household = Pick<ReturnType<typeof useHouseholdData>, "remote" | "refreshAf
 type TemplateForm = { id: string; day: number; draft: ExpenseDraft };
 type OpenDialog =
   | { kind: "list" }
-  | { kind: "confirm"; due: DueRecurringExpense; draft: ExpenseDraft }
-  | { kind: "edit"; template: RecurringExpense | null; form: TemplateForm; fromList: boolean }
+  | { kind: "confirm"; due: DueRecurringExpense; draft: ExpenseDraft; fresh: ExpenseDraft; kept: boolean }
+  | { kind: "edit"; template: RecurringExpense | null; form: TemplateForm; fresh: TemplateForm; kept: boolean; fromList: boolean }
   | { kind: "remove"; template: RecurringExpense };
 
 const shortDate = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
@@ -72,10 +72,22 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
 
   function openForm(template: RecurringExpense | null) {
     const kept = templateForms.current.get(template?.id ?? null);
-    const form = kept ?? (template
+    const fresh = template
       ? { id: template.id, day: template.dayOfMonth, draft: draftFromTemplate(template, data.members, today) }
-      : { id: crypto.randomUUID(), day: Number(today.slice(8)), draft: newExpenseDraft(data.members, memberId) });
-    show({ kind: "edit", template, form, fromList: dialog?.kind === "list" });
+      : { id: crypto.randomUUID(), day: Number(today.slice(8)), draft: newExpenseDraft(data.members, memberId) };
+    show({ kind: "edit", template, form: kept ?? fresh, fresh, kept: Boolean(kept), fromList: dialog?.kind === "list" });
+  }
+
+  function openConfirm(due: DueRecurringExpense) {
+    const kept = expenseDrafts.current.get(dueKey(due));
+    const fresh = draftFromTemplate(due.template, data.members, due.dueOn);
+    show({ kind: "confirm", due, draft: kept ?? fresh, fresh, kept: Boolean(kept) });
+  }
+
+  function closeConfirm(due: DueRecurringExpense, draft: ExpenseDraft | null) {
+    if (draft) expenseDrafts.current.set(dueKey(due), draft);
+    else expenseDrafts.current.delete(dueKey(due));
+    setDialog(null);
   }
 
   function closeForm(draft: ExpenseDraft | null) {
@@ -151,10 +163,10 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
     const former = template ? formerMembers(template, data.members) : [];
     const payerLeft = template && !data.members.some((member) => member.active && member.id === template.payerId);
     return (
-      <div className="expense-form-group">
+      <>
         {former.length > 0 && (
           <p className="recurring-form-note">
-            {nameList.format(former)} evden ayrıldı.{payerLeft && " Ödeyen olarak sen seçildin."} Harcama ayrıntılarından ödeyeni ve paylaşanları kontrol et.
+            {nameList.format(former)} evden ayrıldı.{payerLeft && " Ödeyen olarak sen seçildin."} Ödeyeni ve paylaşanları kontrol et.
           </p>
         )}
         <label className="field-label">Ayın kaçında?
@@ -168,7 +180,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
         <p className="share-amount-hint">
           {form.day > 28 && "Kısa aylarda ayın son günü sayılır. "}Günü gelince burada hatırlatılır. Sen veya bir ev arkadaşın onaylamadan harcama eklenmez.
         </p>
-      </div>
+      </>
     );
   }
 
@@ -188,7 +200,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
                   <p><time dateTime={dueOn}>{shortDate.format(localDate(dueOn))}</time> · <strong>{formatCurrency(template.amountCents)}</strong> · {payerLabel(template)}</p>
                   <div className="recurring-actions">
                     <button className="secondary-action" aria-label={`${template.description}, ${month}: Kontrol et ve ekle`} type="button"
-                      onClick={() => show({ kind: "confirm", due: item, draft: expenseDrafts.current.get(dueKey(item)) ?? draftFromTemplate(template, data.members, dueOn) })}>
+                      onClick={() => openConfirm(item)}>
                       Kontrol et ve ekle
                     </button>
                     <button className="text-action" aria-disabled={busy} type="button" onClick={() => void skip(item)}
@@ -260,17 +272,19 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
 
       {dialog?.kind === "edit" && (
         <ExpenseForm
+          key={dialog.kept ? "kept" : "fresh"}
           household={household}
           data={data}
           expenseId={null}
           initialDraft={dialog.form.draft}
-          memberNames={memberNames}
+          freshDraft={dialog.fresh.draft}
+          kept={dialog.kept}
           title={dialog.template ? "Tekrarlayan gideri düzenle" : "Tekrarlayan gider ekle"}
           submitLabel="Kaydet"
           schedule={formSchedule(dialog)}
           save={(input, draft) => saveTemplate(dialog.template, dialog.form, input, draft)}
-          onClose={closeForm}
-          onDiscard={() => closeForm(null)}
+          onClose={(draft) => closeForm(draft ?? (dialog.form.day === dialog.fresh.day ? null : dialog.fresh.draft))}
+          onRestart={() => setDialog({ ...dialog, form: dialog.fresh, kept: false })}
           onSaved={() => {
             if (dialog.fromList) setListStatus("Tekrarlayan gider kaydedildi.");
             else onStatus("Tekrarlayan gider kaydedildi.");
@@ -281,17 +295,19 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
 
       {dialog?.kind === "confirm" && (
         <ExpenseForm
+          key={dialog.kept ? "kept" : "fresh"}
           household={household}
           data={data}
           expenseId={null}
           initialDraft={dialog.draft}
-          memberNames={memberNames}
+          freshDraft={dialog.fresh}
+          kept={dialog.kept}
           title={`${monthName.format(localDate(dialog.due.period))} kaydını kontrol et`}
           submitLabel="Onayla ve ekle"
           save={(input, draft) => confirm(dialog.due, input, draft)}
-          onClose={(draft) => { expenseDrafts.current.set(dueKey(dialog.due), draft); setDialog(null); }}
-          onDiscard={() => { expenseDrafts.current.delete(dueKey(dialog.due)); setDialog(null); }}
-          onSaved={() => { expenseDrafts.current.delete(dueKey(dialog.due)); onStatus("Harcama eklendi."); setDialog(null); }}
+          onClose={(draft) => closeConfirm(dialog.due, draft)}
+          onRestart={() => setDialog({ ...dialog, draft: dialog.fresh, kept: false })}
+          onSaved={() => { onStatus("Harcama eklendi."); closeConfirm(dialog.due, null); }}
         />
       )}
 

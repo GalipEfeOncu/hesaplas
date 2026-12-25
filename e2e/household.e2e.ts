@@ -67,7 +67,6 @@ test("keeps the total and manual shares while distributing the rest", async ({ p
   const form = await openExpenseForm(page);
   await form.getByLabel("Toplam tutar (TL)").fill("100");
   await form.getByLabel("Açıklama").fill("Pizza");
-  await form.locator("details summary").first().click();
   await form.locator(".split-mode button, [aria-pressed]").filter({ hasText: /tutar|özel|kişiye/i }).first().click();
   const shares = form.locator(".share-amount-row");
   await shares.filter({ hasText: "Mert" }).getByRole("textbox").fill("50");
@@ -77,6 +76,27 @@ test("keeps the total and manual shares while distributing the rest", async ({ p
   await expect(balanceOf(page, "Mert")).toContainText("−₺50,00");
   await expect(balanceOf(page, "Zeynep")).toContainText("−₺25,00");
   await expect(balanceOf(page, "Ada")).toContainText("+₺75,00");
+});
+
+test("keeps an unsaved expense until the form is started over", async ({ page }) => {
+  await openExampleHousehold(page, "/dashboard");
+  const form = await openExpenseForm(page);
+  const close = form.getByRole("button", { name: /formu kapat/ });
+  await close.click();
+  await openExpenseForm(page);
+  await expect(form.getByText("Kaydetmediğin bilgiler duruyor.")).toHaveCount(0);
+
+  await form.getByLabel("Açıklama").fill("Pizza");
+  await form.getByRole("checkbox", { name: "Mert" }).uncheck();
+  await close.click();
+  await openExpenseForm(page);
+  await expect(form.getByLabel("Açıklama")).toHaveValue("Pizza");
+  await expect(form.getByRole("checkbox", { name: "Mert" })).not.toBeChecked();
+
+  await form.getByRole("button", { name: "Baştan başla" }).click();
+  await expect(form.getByLabel("Açıklama")).toHaveValue("");
+  await expect(form.getByRole("checkbox", { name: "Mert" })).toBeChecked();
+  await expect(form.getByText("Kaydetmediğin bilgiler duruyor.")).toHaveCount(0);
 });
 
 test("opens while a former member still has an open balance", async ({ page }) => {

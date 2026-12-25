@@ -115,7 +115,7 @@ button:disabled { cursor: not-allowed; }
 }
 
 h1, h2, h3, p { margin-top: 0; }
-h1, h2, h3 { font-family: var(--font-reading); }
+h1, h2, h3 { font-family: var(--font-reading); font-weight: 750; }
 svg { flex: 0 0 auto; }
 
 .visually-hidden {
@@ -341,7 +341,7 @@ svg { flex: 0 0 auto; }
   font-size: 16px;
 }
 .field-label :is(select, input[type="date"]) { border-color: var(--control-edge); }
-.field-label input::placeholder, .field-label textarea::placeholder { color: var(--text-muted); opacity: 1; }
+.field-label input::placeholder, .field-label textarea::placeholder { color: var(--text-muted); font-weight: 450; opacity: 1; }
 .field-label :is(input, select, textarea):enabled:hover { background: var(--control-hover); }
 .field-label :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--negative); }
 .form-error { margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: var(--danger-surface); color: var(--negative); font-size: 15px; font-weight: 600; }

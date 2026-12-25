@@ -2,29 +2,30 @@ import { Calculator, Check, X } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { formatAmountInput, formatCurrency, parseAmountToCents, splitAmount } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
-import { localDateInputValue } from "@/features/household/local-date";
 import AmountInput from "./amount-input";
 import DashboardDialog from "./dashboard-dialog";
 import { customExpenseShares, expenseMemberOptions, type ExpenseDraft } from "./expense-draft";
 import { saveExpense, type Household, type OpenData, type SaveResult } from "./household-writes";
 import type { ExpenseInput } from "@/features/household/data-service";
 
-const shortDate = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
-
-export default function ExpenseForm({ household, data, expenseId, initialDraft, memberNames, title, submitLabel, schedule, save, onClose, onDiscard, onSaved }: {
+export default function ExpenseForm({ household, data, expenseId, initialDraft, freshDraft, kept, title, submitLabel, schedule, save, onClose, onRestart, onSaved }: {
   household: Household;
   data: OpenData;
   expenseId: string | null;
   initialDraft: ExpenseDraft;
-  memberNames: Record<string, string>;
+  /** What the form starts with when nothing was set aside. */
+  freshDraft: ExpenseDraft;
+  /** The initial draft was set aside earlier. */
+  kept: boolean;
   title?: string;
   submitLabel?: string;
   /** Takes the place of the date. */
   schedule?: ReactNode;
   /** Replaces saving an ordinary expense. */
   save?: (input: ExpenseInput, draft: ExpenseDraft) => Promise<SaveResult>;
-  onClose: (draft: ExpenseDraft) => void;
-  onDiscard: () => void;
+  /** Null when there is nothing to keep. */
+  onClose: (draft: ExpenseDraft | null) => void;
+  onRestart: () => void;
   onSaved: () => void;
 }) {
   const [draft, setDraft] = useState(initialDraft);
@@ -49,7 +50,7 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
   }
 
   function close() {
-    if (!saving) onClose(draft);
+    if (!saving) onClose(JSON.stringify(draft) === JSON.stringify(freshDraft) ? null : draft);
   }
 
   function fieldError(field: string, message: string) {
@@ -92,8 +93,6 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
     }
     if (!payerId || participantIds.length === 0) {
       setFormError("Ödeyen kişiyi ve en az bir katılımcıyı seç.");
-      const details = document.getElementById("expense-details");
-      if (details instanceof HTMLDetailsElement) details.open = true;
       document.getElementById("expense-people")?.focus();
       return;
     }
@@ -120,10 +119,13 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
         <button className="icon-button" aria-label="Taslağı sakla ve formu kapat" disabled={saving} onClick={close} type="button"><X aria-hidden="true" size={20} /></button>
       </header>
 
-      <form id="expense-form" className="expense-modal__body" onSubmit={submit} onInvalidCapture={(event) => {
-        const details = event.target instanceof HTMLElement ? event.target.closest("details") : null;
-        if (details instanceof HTMLDetailsElement) details.open = true;
-      }}>
+      <form id="expense-form" className="expense-modal__body" onSubmit={submit}>
+        {kept && (
+          <p className="expense-kept-draft">
+            Kaydetmediğin bilgiler duruyor.
+            <button className="text-action" disabled={saving} onClick={onRestart} type="button">Baştan başla</button>
+          </p>
+        )}
         <div className="expense-form-group">
           <div className="expense-amount-heading">
             <label htmlFor="expense-amount">Toplam tutar (TL)</label>
@@ -153,33 +155,33 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
             <input id="expense-description" name="description" aria-invalid={errorField === "expense-description" || undefined} aria-describedby={errorField === "expense-description" ? "expense-form-error" : undefined} onChange={(event) => { update({ description: event.target.value }); if (errorField === "expense-description") { setErrorField(""); setFormError(""); } }} placeholder="Örn. Market alışverişi" required maxLength={160} value={description} />
             {errorField === "expense-description" && <span className="form-error" id="expense-form-error" role="alert">{formError}</span>}
           </div>
-        </div>
-        {schedule}
-        <details className="expense-details" id="expense-details">
-          <summary>
-            <span>Harcama ayrıntıları</span>
-            <small>{!schedule && <>{date === localDateInputValue() ? "Bugün" : date ? shortDate.format(new Date(`${date}T12:00:00`)) : "Tarih seç"} · </>}{payerId === data.session.memberId ? schedule ? "Sen ödersin" : "Sen ödedin" : memberNames[payerId] || "Ödeyen seç"} · {participantIds.length} kişi</small>
-          </summary>
-          <div className="expense-details-body">
-            <div className="form-two-col">
-              <label className="field-label">Kategori
-                <select onChange={(event) => update({ category: event.target.value })} value={category}><option>Genel</option><option>Market</option><option>Fatura</option><option>Ev</option><option>Ulaşım</option><option>Dışarıda yemek</option></select>
-              </label>
-              {!schedule && <label className="field-label">Tarih
-                <input onChange={(event) => update({ date: event.target.value })} required max="9999-12-31" type="date" value={date} />
-              </label>}
-            </div>
-            <label className="field-label">Toplamı kim {schedule ? "öder" : "ödedi"}?
-              <select id="expense-people" onChange={(event) => update({ payer: event.target.value })} value={payerId}>{options.payers.map((member) => <option key={member.id} value={member.id}>{member.name}{member.active ? "" : " · ayrıldı"}</option>)}</select>
+          <div className="form-two-col">
+            <label className="field-label">Kategori
+              <select onChange={(event) => update({ category: event.target.value })} value={category}><option>Genel</option><option>Market</option><option>Fatura</option><option>Ev</option><option>Ulaşım</option><option>Dışarıda yemek</option></select>
             </label>
-            <fieldset className="participants-field">
-              <legend>Harcamaya kimler katılıyor?</legend>
-              {options.participants.map((member) => <label className="participant-option" key={member.id}><input checked={participantIds.includes(member.id)} onChange={() => toggleParticipant(member.id)} type="checkbox" /><span>{member.name}{member.active ? "" : " · ayrıldı"}</span><small>{participantIds.includes(member.id) ? "Dahil" : "Hariç"}</small></label>)}
-            </fieldset>
+            {!schedule && <label className="field-label">Tarih
+              <input onChange={(event) => update({ date: event.target.value })} required max="9999-12-31" type="date" value={date} />
+            </label>}
           </div>
-        </details>
+          {schedule}
+        </div>
 
-        <section className="expense-form-group" aria-label="Paylaşım">
+        <div className="expense-form-group">
+          <label className="field-label">Toplamı kim {schedule ? "öder" : "ödedi"}?
+            <select id="expense-people" onChange={(event) => update({ payer: event.target.value })} value={payerId}>{options.payers.map((member) => <option key={member.id} value={member.id}>{member.name}{member.active ? "" : " · ayrıldı"}</option>)}</select>
+          </label>
+          <fieldset className="participants-field">
+            <legend>Harcamaya kimler katılıyor?</legend>
+            <div className="participant-chips">
+              {options.participants.map((member) => (
+                <label className="participant-chip" key={member.id}>
+                  <input checked={participantIds.includes(member.id)} onChange={() => toggleParticipant(member.id)} type="checkbox" />
+                  <Check className="segment-check" size={15} aria-hidden="true" />
+                  <span>{member.name}{member.active ? "" : " · ayrıldı"}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <fieldset className="share-mode-fieldset">
             <legend>Paylaşım şekli</legend>
             <div className="share-mode-switch" role="group" aria-label="Harcama paylaşım şekli">
@@ -243,17 +245,14 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
               </div>
             </section>
           )}
-        </section>
+        </div>
       </form>
 
       <footer className="expense-modal__footer">
         {formError && !errorField && <p className="form-error" id="expense-form-error" role="alert">{formError}</p>}
-        <div className="expense-modal__actions">
-          <button className="secondary-action" disabled={saving} onClick={onDiscard} type="button">Vazgeç</button>
-          <button className="primary-action" disabled={saving || Boolean(shareError)} form="expense-form" type="submit" aria-busy={saving}>
-            {saving ? "Kaydediliyor…" : submitLabel ?? (expenseId ? "Değişiklikleri kaydet" : "Harcamayı kaydet")}
-          </button>
-        </div>
+        <button className="primary-action" disabled={saving || Boolean(shareError)} form="expense-form" type="submit" aria-busy={saving}>
+          {saving ? "Kaydediliyor…" : submitLabel ?? (expenseId ? "Değişiklikleri kaydet" : "Harcamayı kaydet")}
+        </button>
       </footer>
     </DashboardDialog>
   );

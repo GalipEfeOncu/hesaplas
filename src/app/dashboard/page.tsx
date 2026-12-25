@@ -93,8 +93,8 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   const [loadError, setLoadError] = useState("");
   const [actionStatus, setActionStatus] = useState("");
   const [shopping] = useState(() => pendingShoppingExpense(session.householdId));
-  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft } | null>(() =>
-    shopping && { id: null, draft: shoppingExpenseDraft(shopping, data.members, session.memberId) });
+  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft; fresh: ExpenseDraft; kept: boolean } | null>(() =>
+    shopping && { id: null, draft: shoppingExpenseDraft(shopping, data.members, session.memberId), fresh: newExpenseDraft(data.members, session.memberId), kept: false });
   const [savedExpenseId, setSavedExpenseId] = useState<string | null>(null);
   const [paymentFormOpen, setPaymentFormOpen] = useState(Boolean(paymentIntent));
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
@@ -131,9 +131,10 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
     });
   }
 
-  function openExpenseForm(id: string | null, defaults: ExpenseDraft) {
+  function openExpenseForm(id: string | null, fresh: ExpenseDraft) {
     captureDialogTrigger();
-    setExpenseForm({ id, draft: expenseDrafts.current.get(id) ?? defaults });
+    const kept = expenseDrafts.current.get(id);
+    setExpenseForm({ id, draft: kept ?? fresh, fresh, kept: Boolean(kept) });
   }
 
   function addExpense() {
@@ -315,13 +316,15 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
 
       {expenseForm && (
         <ExpenseForm
+          key={expenseForm.kept ? "kept" : "fresh"}
           household={household}
           data={data}
           expenseId={expenseForm.id}
           initialDraft={expenseForm.draft}
-          memberNames={memberNames}
+          freshDraft={expenseForm.fresh}
+          kept={expenseForm.kept}
           onClose={closeExpenseForm}
-          onDiscard={() => closeExpenseForm(null)}
+          onRestart={() => setExpenseForm({ ...expenseForm, draft: expenseForm.fresh, kept: false })}
           onSaved={() => { setSavedExpenseId(expenseForm.id ?? expenseForm.draft.attempt?.id ?? null); setActionStatus(expenseForm.id ? "Harcama güncellendi." : "Harcama eklendi."); closeExpenseForm(null); }}
         />
       )}
