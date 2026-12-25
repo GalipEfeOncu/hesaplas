@@ -48,6 +48,7 @@ test("leaves the household opened in this browser alone", async ({ page }) => {
   await openExampleHousehold(page, "/deneme", { expenses: [expense("e1", ada.id, 90000, [ada.id], "Elektrik")] });
   const own = () => page.evaluate(() => Object.entries(window.localStorage).filter(([key]) => !key.endsWith("-deneme-evi")).sort());
   const before = await own();
+  await page.getByRole("region", { name: "Hareketler" }).locator("summary", { hasText: "kişi" }).first().click();
   await page.getByRole("button", { name: /harcama.*sil/i }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: /sil/i }).click();
   await expect(page.getByText("Harcama silindi.")).toBeVisible();

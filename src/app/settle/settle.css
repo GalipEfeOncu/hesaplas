@@ -23,14 +23,14 @@
   letter-spacing: -.035em;
   line-height: 1.1;
 }
-.settle-heading p, .transfer-card-head p { max-width: 66ch; margin: 0; color: var(--text-muted); }
+.settle-heading p { max-width: 66ch; margin: 0; color: var(--text-muted); }
 
 .transfer-card, .settlement-history, .settle-success {
   padding: var(--appearance-panel-padding, clamp(1rem, 3vw, 1.75rem));
   border-radius: var(--radius-surface);
   background: var(--surface);
 }
-.transfer-card-head h2, .settlement-history h2, .settle-success h2 {
+.settlement-history h2, .settle-success h2 {
   margin: 0 0 .25rem;
   font-size: 1.375rem;
   font-weight: 750;
@@ -38,7 +38,7 @@
   line-height: 1.2;
 }
 .settle-totals {
-  margin: 1.25rem 0 .5rem;
+  margin: 0 0 .5rem;
   padding: .875rem 1rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

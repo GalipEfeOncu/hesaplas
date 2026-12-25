@@ -55,7 +55,7 @@ test("counts a pending payment only after its recipient confirms it", async ({ p
   await expect(page.getByRole("listitem").filter({ hasText: "Ada henüz onaylamadı" })).toContainText("Onay bekliyor");
   await page.getByRole("button", { name: /^Aldım/ }).click();
   await expect(balanceOf(page, "Mert")).toContainText("−₺200,00");
-  await expect(balanceOf(page, "Ada")).toContainText("+₺500,00");
+  await expect(page.getByRole("region", { name: "Ev hesabı" })).toContainText("+₺500,00");
   await expect(page.getByText("Onay bekliyor")).toHaveCount(0);
 });
 
@@ -89,7 +89,7 @@ test("keeps the period open and the setting on while a payment waits", async ({ 
   await expect(page.getByRole("button", { name: /^Aldım/ })).toHaveCount(0);
 
   // The rest of the debt is the most that can still be recorded.
-  await page.getByRole("button", { name: "Yapılan ödemeyi kaydet" }).click();
+  await page.getByRole("button", { name: "Ödeme kaydet" }).click();
   await expect(form.getByText(/en fazla ₺200,00/)).toBeVisible();
   await form.getByRole("button", { name: "Formu kapat" }).click();
 
@@ -105,6 +105,7 @@ test("keeps the period open and the setting on while a payment waits", async ({ 
 
   // Deleting is the way out when nobody answers.
   await page.goto("/dashboard");
+  await page.getByRole("heading", { name: /^Ada ödedi/ }).click();
   await page.getByRole("button", { name: /ödemesini sil/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Ödemeyi sil" }).click();
   await page.getByRole("link", { name: "Kim kime ödeyecek?" }).click();

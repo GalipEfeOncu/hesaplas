@@ -1,12 +1,9 @@
 import type { Member } from "@/features/household/types";
-import { formatSignedCurrency } from "@/features/household/calculations";
+import { balanceState, formatSignedCurrency } from "@/features/household/calculations";
 
 type Balance = { memberId: string; amountCents: number };
 
-function balanceState(amountCents: number) {
-  return amountCents > 0 ? "Alacaklı" : amountCents < 0 ? "Borçlu" : "Dengede";
-}
-
+/** The viewer's own balance stands above this list, so it is not repeated here. */
 export default function MemberBalances({
   members,
   balances,
@@ -18,19 +15,20 @@ export default function MemberBalances({
 }) {
   const balanceById = new Map(balances.map((balance) => [balance.memberId, balance.amountCents]));
 
-  if (members.length === 0) return <p className="balance-empty">Henüz aktif üye yok.</p>;
+  const others = members.filter((member) => member.id !== currentMemberId);
+
+  if (others.length === 0) return null;
 
   return (
     <ul className="member-balance-list" aria-label="Ev arkadaşlarının net bakiyeleri">
-      {members.map((member) => {
+      {others.map((member) => {
         const amountCents = balanceById.get(member.id) ?? 0;
-        const state = balanceState(amountCents);
 
         return (
           <li className="member-balance-row" key={member.id}>
             <span className="member-balance-copy">
-              <strong>{member.name}{member.id === currentMemberId ? <span className="member-you">Sen</span> : null}{member.active ? null : <span className="member-you">Ayrıldı</span>}</strong>
-              <span>{state}</span>
+              <strong>{member.name}</strong>
+              <span>{balanceState(amountCents)}{!member.active && " · ayrıldı"}</span>
             </span>
             <b className={amountCents > 0 ? "balance-positive" : amountCents < 0 ? "balance-negative" : "balance-even"}>
               {formatSignedCurrency(amountCents)}

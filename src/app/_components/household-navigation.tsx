@@ -1,4 +1,4 @@
-import { ArrowLeft, ChartNoAxesColumn, ChevronsUpDown, House, Mail, Settings, ShoppingBasket, Sparkles } from "lucide-react";
+import { ChartNoAxesColumn, ChevronsUpDown, House, Mail, Settings, ShoppingBasket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useReceivedInvites } from "@/features/household/use-household-data";
 import BrandLink from "./brand-logo";
@@ -10,7 +10,7 @@ type HouseholdHeaderProps = {
   memberCount: number;
 };
 
-export function HouseholdHeader({ householdId, householdName, memberCount, backHref }: HouseholdHeaderProps & { backHref?: string }) {
+function HouseholdHeader({ householdId, householdName, memberCount }: HouseholdHeaderProps) {
   // Waiting invites are only a hint here, so a failed request shows nothing.
   const inviteCount = useReceivedInvites().receivedInvites?.length ?? 0;
   return (
@@ -26,9 +26,6 @@ export function HouseholdHeader({ householdId, householdName, memberCount, backH
         <Link className="settings-entry" href={`/settings?household=${encodeURIComponent(householdId)}`} aria-label="Ayarlar">
           <Settings aria-hidden="true" size={19} /><span>Ayarlar</span>
         </Link>
-        {backHref && <Link className="header-back account-header-back" href={backHref} aria-label="Ev hesabına dön">
-          <ArrowLeft aria-hidden="true" size={17} /><span>Ev hesabı</span>
-        </Link>}
       </div>
     </header>
   );

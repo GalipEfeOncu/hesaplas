@@ -4,6 +4,8 @@ import { ada, expense, mert, openExampleHousehold, payment, zeynep } from "./exa
 const everyone = [ada.id, mert.id, zeynep.id];
 const balances = (page: Page) => page.getByRole("list", { name: "Ev arkadaşlarının net bakiyeleri" });
 const balanceOf = (page: Page, name: string) => balances(page).getByRole("listitem").filter({ hasText: name });
+/** Ada is the viewer, whose balance stands above the list. */
+const ownBalance = (page: Page) => page.getByRole("region", { name: "Ev hesabı" });
 
 async function openExpenseForm(page: Page) {
   await page.getByRole("button", { name: /harcama(yı)? ekle/i }).first().click();
@@ -58,7 +60,7 @@ test("splits a new expense equally", async ({ page }) => {
 
   await expect(form).toBeHidden();
   await expect(page.getByText("Haftalık market").first()).toBeVisible();
-  await expect(balanceOf(page, "Ada")).toContainText("+₺66,66");
+  await expect(ownBalance(page)).toContainText("+₺66,66");
   await expect(balanceOf(page, "Zeynep")).toContainText("−₺33,33");
 });
 
@@ -75,7 +77,7 @@ test("keeps the total and manual shares while distributing the rest", async ({ p
   await expect(form).toBeHidden();
   await expect(balanceOf(page, "Mert")).toContainText("−₺50,00");
   await expect(balanceOf(page, "Zeynep")).toContainText("−₺25,00");
-  await expect(balanceOf(page, "Ada")).toContainText("+₺75,00");
+  await expect(ownBalance(page)).toContainText("+₺75,00");
 });
 
 test("keeps an unsaved expense until the form is started over", async ({ page }) => {
@@ -105,7 +107,7 @@ test("opens while a former member still has an open balance", async ({ page }) =
   });
   await expect(balanceOf(page, "Zeynep")).toContainText("−₺300,00");
   await expect(balanceOf(page, "Zeynep")).toContainText(/ayrıldı/i);
-  await expect(balanceOf(page, "Ada")).toContainText("+₺600,00");
+  await expect(ownBalance(page)).toContainText("+₺600,00");
 });
 
 test("deletes a mistaken payment after confirmation", async ({ page }) => {
@@ -114,9 +116,30 @@ test("deletes a mistaken payment after confirmation", async ({ page }) => {
     payments: [payment("p1", mert.id, ada.id, 10000)],
   });
   await expect(balanceOf(page, "Mert")).toContainText("−₺200,00");
+  await page.getByRole("heading", { name: /^Mert ödedi/ }).click();
   await page.getByRole("button", { name: /ödeme.*sil/i }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: /sil/i }).click();
   await expect(balanceOf(page, "Mert")).toContainText("−₺300,00");
+});
+
+test("opens a record for its shares and actions, which a wide screen always shows", async ({ page }) => {
+  await openExampleHousehold(page, "/dashboard", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
+  const record = page.getByRole("region", { name: "Hareketler" }).getByRole("listitem");
+  const edit = record.getByRole("button", { name: "Elektrik harcamasını düzenle" });
+  await expect(record).toContainText("Ada ödedi · 3 kişi");
+  await expect(edit).toBeHidden();
+  await record.getByRole("heading", { name: "Elektrik" }).click();
+  await expect(record.getByText("₺300,00")).toHaveCount(3);
+  await expect(record.getByText("₺300,00").first()).toBeVisible();
+  await edit.click();
+  await expect(page.getByRole("dialog").getByLabel("Açıklama")).toHaveValue("Elektrik");
+  await page.getByRole("dialog").getByRole("button", { name: /formu kapat/i }).click();
+
+  await record.getByRole("heading", { name: "Elektrik" }).click();
+  await expect(edit).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(edit).toBeVisible();
+  await expect(record.getByText("₺300,00").first()).toBeHidden();
 });
 
 test("closes the period and keeps it in the history", async ({ page }) => {

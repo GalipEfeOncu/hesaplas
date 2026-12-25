@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Home, Plus, UserPlus } from "lucide-react";
+import { Home, Plus, UserPlus } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
@@ -229,33 +229,26 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
       <div className="dashboard-main" id="main-content" tabIndex={-1}>
         <div className="dashboard-sidebar">
           <section className="account-overview" aria-labelledby="account-title">
-            <h1 id="account-title" tabIndex={-1}>Ev hesabı</h1>
+            <h1 className="visually-hidden" id="account-title" tabIndex={-1}>Ev hesabı</h1>
             <div className="account-net">
               <span>Senin bakiyen · {balanceState(currentBalance)}</span>
               <strong className={currentBalance > 0 ? "balance-positive" : currentBalance < 0 ? "balance-negative" : "balance-even"}>{formatSignedCurrency(currentBalance)}</strong>
             </div>
+            <MemberBalances members={open.members} balances={open.balances} currentMemberId={session.memberId} />
             <div className="account-total">
-              <span>Açık gider toplamı</span>
+              <span>{open.expenses.length} açık harcama</span>
               <strong>{formatCurrency(open.totalCents)}</strong>
-              <small>{open.expenses.length} harcama · {open.payments.length} yapılan ödeme</small>
             </div>
             <div className="account-actions">
-              <Link className="secondary-action account-settlement-action" href={household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`}>
-                <span>Kim kime ödeyecek?</span><ArrowRight aria-hidden="true" size={17} />
-              </Link>
-              {canRecordPayment && <button className="text-action account-payment-action" onClick={openPaymentForm} type="button"><ArrowUpRight aria-hidden="true" size={17} /> Yapılan ödemeyi kaydet</button>}
+              <Link className="secondary-action" href={household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`}>Kim kime ödeyecek?</Link>
+              {canRecordPayment && <button className="secondary-action" onClick={openPaymentForm} type="button">Ödeme kaydet</button>}
             </div>
           </section>
-
-          {canWrite && household.recurring && (
-            <RecurringExpenses household={household} data={data} memberNames={memberNames} recurring={household.recurring} onStatus={setActionStatus} />
-          )}
 
           <div className="desktop-dashboard-actions">
             {canWrite ? <button className="primary-action" onClick={addExpense} type="button"><Plus aria-hidden="true" size={18} /> Harcama ekle</button>
               : <Link className="primary-action" href="/start?mode=create">Google hesabını bağla</Link>}
           </div>
-          <a className="text-action mobile-member-link" href="#member-balances-title">Ev arkadaşlarının bakiyeleri <ArrowRight aria-hidden="true" size={16} /></a>
         </div>
 
         <div className="dashboard-content">
@@ -271,22 +264,22 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
             }}
             onReject={(record) => requestDelete({ kind: "rejection", record })}
           />
-          <ActivityFeed
-            canEdit={canWrite}
-            expenses={data.expenses}
-            loadHistory={remote ? household.loadHistory : undefined}
-            memberNames={memberNames}
-            onDelete={requestDelete}
-            onEditExpense={(expense) => openExpenseForm(expense.id, draftFromExpense(expense))}
-            payments={data.debtPayments}
-            runs={data.runs}
-          />
+          <RecurringExpenses household={household} data={data} memberNames={memberNames} recurring={canWrite ? household.recurring : undefined} onStatus={setActionStatus}>
+            {(recurringEntry) => (
+              <ActivityFeed
+                tools={recurringEntry}
+                canEdit={canWrite}
+                expenses={data.expenses}
+                loadHistory={remote ? household.loadHistory : undefined}
+                memberNames={memberNames}
+                onDelete={requestDelete}
+                onEditExpense={(expense) => openExpenseForm(expense.id, draftFromExpense(expense))}
+                payments={data.debtPayments}
+                runs={data.runs}
+              />
+            )}
+          </RecurringExpenses>
         </div>
-
-        <section className="member-balances-section" aria-labelledby="member-balances-title">
-          <header><h2 id="member-balances-title" tabIndex={-1}>Ev arkadaşları</h2><span>{activeMemberCount} kişi</span></header>
-          <MemberBalances members={open.members} balances={open.balances} currentMemberId={session.memberId} />
-        </section>
       </div>
 
       <div className="mobile-actionbar" aria-label="Ana işlemler">

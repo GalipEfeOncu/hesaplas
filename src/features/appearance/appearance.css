@@ -29,8 +29,8 @@ html[data-density="compact"] {
 
 html[data-density] :is(.dashboard-sidebar, .dashboard-content) { gap: var(--appearance-gap); }
 html[data-density] :is(.account-overview, .activity-section, .transfer-card, .settlement-history) { padding: var(--appearance-panel-padding); }
-html[data-density] .member-balance-row { min-height: var(--appearance-row-min-height); padding-block: calc(var(--appearance-row-padding) * .5); }
-html[data-density] .activity-item { padding-block: var(--appearance-row-padding); }
+html[data-density] .member-balance-row { min-height: calc(var(--appearance-row-min-height) * .58); }
+html[data-density] :is(.activity-row > summary, .activity-item--settlement) { padding-block: calc(var(--appearance-row-padding) * .7); }
 html[data-density] .transfer-list { gap: calc(var(--appearance-gap) * .4); }
 html[data-density] .transfer-row { min-height: calc(var(--appearance-row-min-height) + .75rem); padding-block: calc(var(--appearance-row-padding) * .65); }
 html[data-density] .settlement-history-row { min-height: var(--appearance-row-min-height); padding-block: calc(var(--appearance-row-padding) * .6); }
@@ -42,14 +42,12 @@ html[data-density] :is(input:not([type="checkbox"]):not([type="radio"]), select,
 /* The incumbent views use fixed px type. Rem values let all preference sizes
    propagate while preserving the current hierarchy and minimum touch targets. */
 html[data-font-size] :is(.account-household__name, .member-balance-copy > strong, .activity-amount, .transfer-row > b, .share-input-wrap input) { font-size: 1rem; }
-html[data-font-size] :is(.account-member-count, .account-total > span, .account-net > span, .member-balances-section > header > span, .activity-count, .activity-heading p, .activity-meta, .activity-actions button, .activity-shares summary, .debt-payment-hint, .debt-payment-empty, .modal-header p, .share-amount-hint, .transfer-card-head p, .settle-card-foot > p, .history-heading > span, .settlement-history-row b, .settlement-history-row strong) { font-size: .875rem; }
-html[data-font-size] :is(.account-total small, .member-balance-copy .member-you, .participant-option small, .share-amount-row small, .transfer-person small) { font-size: .8125rem; }
-html[data-font-size] :is(.member-balance-copy > span, .activity-kind, .activity-status) { font-size: .875rem; }
+html[data-font-size] :is(.account-member-count, .account-total > span, .account-net > span, .activity-count, .activity-meta, .activity-actions button, .debt-payment-hint, .debt-payment-empty, .modal-header p, .share-amount-hint, .settle-card-foot > p, .history-heading > span, .settlement-history-row b, .settlement-history-row strong) { font-size: .875rem; }
+html[data-font-size] :is(.participant-option small, .share-amount-row small, .transfer-person small) { font-size: .8125rem; }
+html[data-font-size] :is(.member-balance-copy > span, .activity-status) { font-size: .875rem; }
 html[data-font-size] :is(.member-balance-row > b, .share-mode-switch button) { font-size: .9375rem; }
-html[data-font-size] .activity-item h3 { font-size: 1.0625rem; }
-html[data-font-size] .transfer-card-head h2 { font-size: 1.4375rem; }
+html[data-font-size] .activity-item h3 { font-size: 1rem; }
 html[data-font-size] :is(.activity-heading h2, .delete-modal h2) { font-size: 1.5rem; }
-html[data-font-size] .member-balances-section > header h2 { font-size: 1.1875rem; }
 html[data-font-size] :is(.modal-header h2, .history-heading h2, .settle-empty h3) { font-size: 1.25rem; }
 html[data-font-size] .expense-form-group h3 { font-size: 1.125rem; }
 html[data-font-size] .share-amount-section h4 { font-size: 1rem; }
@@ -61,6 +59,7 @@ html[data-reduced-motion="true"], html[data-reduced-motion="true"] * { scroll-be
 html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 
 @media (max-width: 560px) {
+  html[data-density] .dashboard-content { gap: 1rem; }
   html[data-density="standard"] { --appearance-panel-padding: 1.0625rem; }
   html[data-density="comfortable"] { --appearance-panel-padding: 1.25rem; }
   html[data-density="compact"] { --appearance-panel-padding: .875rem; }
@@ -68,13 +67,8 @@ html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, 
   html[data-font-size] .account-member-count { font-size: .8125rem; }
   html[data-font-size] .activity-heading h2 { font-size: 1.375rem; }
   html[data-font-size] .activity-filters > button { font-size: .875rem; }
-  html[data-font-size] .activity-item h3 { font-size: 1rem; }
-  html[data-font-size="large"] .activity-item article { grid-template-columns: minmax(0, 1fr); }
-  html[data-font-size="large"] .activity-amount { padding-top: .25rem; text-align: left; }
   html[data-font-size="large"] .member-balance-row { align-items: flex-start; flex-wrap: wrap; gap: .375rem 1rem; }
   html[data-font-size="large"] .member-balance-row > b { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-  html[data-font-size="large"] .activity-item-main { grid-template-columns: minmax(0, 1fr); }
-  html[data-font-size="large"] .activity-status { justify-self: start; }
   html[data-font-size="large"] .account-net > strong { white-space: normal; overflow-wrap: anywhere; }
   html[data-font-size="large"] .transfer-row > b { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 }

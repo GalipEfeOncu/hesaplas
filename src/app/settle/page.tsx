@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { HouseholdHeader } from "../_components/household-navigation";
+import HouseholdNavigation from "../_components/household-navigation";
 import DemoNavigation from "../deneme/demo-navigation";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, ChevronDown, Clock, Home } from "lucide-react";
@@ -193,8 +193,8 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
   return (
     <main className="settle-shell dashboard-shell">
-      {household.demo ? <DemoNavigation householdName={data.session.householdName} memberCount={data.members.length} />
-        : <HouseholdHeader householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} backHref={dashboardHref} />}
+      {household.demo ? <DemoNavigation current="account" householdName={data.session.householdName} memberCount={data.members.length} />
+        : <HouseholdNavigation current="account" householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} />}
 
       {remote && !data.account.hasGoogleIdentity && (
         <aside className="account-upgrade">
@@ -205,8 +205,8 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
       <section className="settle-main" aria-labelledby="settle-title">
         <div className="settle-heading">
-          <h1 id="settle-title">Dönem hesabı</h1>
-          <p>Ev arkadaşlarınla açık bakiyeleri gözden geçir. Yapılan ödemeleri kaydedebilir veya dönemi kapatabilirsin.</p>
+          <h1 id="settle-title">Kim kime ödeyecek?</h1>
+          <p>Öneriler açık harcamalar ve kayıtlı ödemeler üzerinden hesaplanır.</p>
         </div>
 
         {(dataError != null || retryingLedger) && (
@@ -232,12 +232,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
         )}
 
         {(!closedRunId || hasOpenItems) && (
-          <section className="transfer-card" aria-labelledby="transfer-title">
-            <div className="transfer-card-head">
-              <h2 id="transfer-title">Kim kime ödeyecek?</h2>
-              <p>Öneriler açık harcamalar ve kayıtlı ödemeler üzerinden hesaplanır.</p>
-            </div>
-
+          <section className="transfer-card" aria-label="Önerilen ödemeler">
             {hasOpenItems && (
               <dl className="settle-totals">
                 <div><dt>{openExpenses.length} açık harcama</dt><dd>{formatCurrency(expenseTotal)}</dd></div>

@@ -25,8 +25,6 @@
   .account-member-count { font-size: .8125rem; }
   .account-household__invites { justify-self: start; padding: 1px 7px; }
   .account-tools { gap: 4px; }
-  .account-header-back { width: 44px; min-width: 44px; padding: 0; }
-  .account-header-back > span { display: none; }
 }
 
 @media (max-width: 360px) {

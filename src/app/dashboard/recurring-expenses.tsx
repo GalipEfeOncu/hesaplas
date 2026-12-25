@@ -1,5 +1,5 @@
 import { Plus, Repeat, Trash2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { formatCurrency } from "@/features/household/calculations";
 import type { ExpenseInput } from "@/features/household/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
@@ -30,25 +30,30 @@ const nameList = new Intl.ListFormat("tr-TR");
 const days = Array.from({ length: 31 }, (_, index) => index + 1);
 const localDate = (value: string) => new Date(`${value}T12:00:00`);
 
-/** Without a template this is only a quiet button that adds one. */
-export default function RecurringExpenses({ household, data, memberNames, recurring, onStatus }: {
+const none: Recurring = { templates: [], due: [] };
+/** Takes the focus when the control that had it is gone. */
+const feedTitle: RefObject<HTMLElement | null> = { get current() { return document.getElementById("activity-title"); } };
+
+/** Shows what waits for an answer above the activity feed. The feed gets the button that opens the list. */
+export default function RecurringExpenses({ household, data, memberNames, recurring, onStatus, children }: {
   household: Household;
   data: OpenData;
   memberNames: Record<string, string>;
-  recurring: Recurring;
+  /** Undefined while it loads and where it is not available. */
+  recurring: Recurring | undefined;
   onStatus: (message: string) => void;
+  children: (entry: ReactNode) => ReactNode;
 }) {
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [listStatus, setListStatus] = useState("");
-  const entry = useRef<HTMLButtonElement>(null);
   const expenseDrafts = useRef(new Map<string, ExpenseDraft>());
   const templateForms = useRef(new Map<string | null, TemplateForm>());
-  const rememberFocus = useReturnFocus(Boolean(dialog), entry);
+  const rememberFocus = useReturnFocus(Boolean(dialog), feedTitle);
 
   const { householdId, memberId } = data.session;
-  const { templates, due } = recurring;
+  const { templates, due } = recurring ?? none;
   const stopped = templates.filter((template) => template.status === "member_left");
   const today = localDateInputValue();
   const payerLabel = (template: RecurringExpense) =>
@@ -121,7 +126,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
     if (await run(() => skipRecurringExpense(householdId, item), "Bu ay atlanamadı. Tekrar dene.")) {
       expenseDrafts.current.delete(dueKey(item));
       onStatus(`${item.template.description} için ${monthName.format(localDate(item.period))} atlandı. Gerekirse harcamayı elle ekleyebilirsin.`);
-      entry.current?.focus({ preventScroll: true });
+      feedTitle.current?.focus({ preventScroll: true });
     }
   }
 
@@ -185,10 +190,10 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
   }
 
   return (
-    <div className="recurring-expenses">
+    <>
       {error && !dialog && <p className="inline-error" role="alert">{error}</p>}
       {(due.length > 0 || stopped.length > 0) && (
-        <section aria-label="Tekrarlayan giderler">
+        <section className="recurring-due" aria-label="Günü gelen giderler">
           <ul>
             {due.map((item) => {
               const { template, period, dueOn } = item;
@@ -196,8 +201,10 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
               const skipLabel = period.slice(0, 7) === today.slice(0, 7) ? "Bu ay atla" : `${month} ayını atla`;
               return (
                 <li key={dueKey(item)}>
-                  <h2>{template.description} zamanı</h2>
-                  <p><time dateTime={dueOn}>{shortDate.format(localDate(dueOn))}</time> · <strong>{formatCurrency(template.amountCents)}</strong> · {payerLabel(template)}</p>
+                  <div>
+                    <h2>{template.description} zamanı</h2>
+                    <p><time dateTime={dueOn}>{shortDate.format(localDate(dueOn))}</time> · <strong>{formatCurrency(template.amountCents)}</strong> · {payerLabel(template)}</p>
+                  </div>
                   <div className="recurring-actions">
                     <button className="secondary-action" aria-label={`${template.description}, ${month}: Kontrol et ve ekle`} type="button"
                       onClick={() => openConfirm(item)}>
@@ -213,8 +220,10 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
             })}
             {stopped.map((template) => (
               <li key={template.id}>
-                <h2>{template.description} duraklatıldı</h2>
-                <p>{stoppedText(formerMembers(template, data.members))}</p>
+                <div>
+                  <h2>{template.description} duraklatıldı</h2>
+                  <p>{stoppedText(formerMembers(template, data.members))}</p>
+                </div>
                 <div className="recurring-actions">
                   <button className="secondary-action" aria-label={`${template.description}: Düzenle`} onClick={() => openForm(template)} type="button">Düzenle</button>
                 </div>
@@ -224,10 +233,11 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
         </section>
       )}
 
-      <button className="text-action recurring-entry" ref={entry} type="button"
-        onClick={() => { if (templates.length > 0) show({ kind: "list" }); else openForm(null); }}>
-        <Repeat aria-hidden="true" size={17} /> {templates.length > 0 ? "Tekrarlayan giderler" : "Tekrarlayan gider ekle"}
-      </button>
+      {children(recurring && (
+        <button className="text-action" onClick={() => show({ kind: "list" })} type="button">
+          <Repeat aria-hidden="true" size={17} /> Tekrarlayanlar
+        </button>
+      ))}
 
       {dialog?.kind === "list" && (
         <DashboardDialog className="payment-modal" labelledBy="recurring-title" onDismiss={closeList}>
@@ -324,7 +334,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
           </div>
         </DashboardDialog>
       )}
-    </div>
+    </>
   );
 }
 
