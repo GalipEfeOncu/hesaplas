@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadConsistentLedger } from "./consistent-ledger";
+import { loadConsistentLedger, loadConsistentRecurring } from "./consistent-ledger";
 import { RequestCache } from "./request-cache";
 import type { Expense, Member } from "./types";
 
@@ -74,5 +74,34 @@ describe("consistent household ledger", () => {
     ) as Promise<ReturnType<typeof ledgerWith>>, FRESH_FOR, true)).rejects.toBe(offline);
     expect(ledgers.get(KEY).value?.expenses[0].participantIds).toEqual(["a"]);
     expect(members.get(KEY).value).toHaveLength(1);
+  });
+});
+
+describe("consistent recurring expenses", () => {
+  const recurringWith = (status: "active" | "paused" | "member_left", ...ids: string[]) => ({
+    templates: [{
+      id: "rent", dayOfMonth: 1, payerId: "a", amountCents: 9000, description: "Kira", category: "Ev", status,
+      participants: ids.map((memberId) => ({ memberId, fixedShareCents: null })),
+    }],
+    due: [],
+  });
+
+  it.each([
+    ["active", "joined", [member("a")]],
+    ["active", "came back", [member("a"), { ...member("new"), active: false }]],
+    ["paused", "joined", [member("a")]],
+  ] as const)("reads the members again before an %s template names someone who just %s", async (status, _, known) => {
+    const members = new RequestCache<Member[]>();
+    members.set(KEY, [...known], FRESH_FOR);
+    await loadConsistentRecurring(KEY, members, async () => recurringWith(status, "a", "new"), async () => [member("a"), member("new")], FRESH_FOR);
+    expect(members.get(KEY).value).toEqual([member("a"), member("new")]);
+  });
+
+  it.each(["member_left", "paused"] as const)("does not read them again for a %s template that someone left", async (status) => {
+    const members = new RequestCache<Member[]>();
+    members.set(KEY, [member("a"), { ...member("old"), active: false }], FRESH_FOR);
+    const readMembers = vi.fn(async () => []);
+    await loadConsistentRecurring(KEY, members, async () => recurringWith(status, "a", "old"), readMembers, FRESH_FOR);
+    expect(readMembers).not.toHaveBeenCalled();
   });
 });

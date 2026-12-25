@@ -6,7 +6,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { toAccountSnapshot } from "@/features/auth/client";
 import { loadRecurringExpenses, type RecurringExpenses } from "@/features/recurring/data-service";
 import { calculateBalances } from "./calculations";
-import { loadConsistentLedger } from "./consistent-ledger";
+import { loadConsistentLedger, loadConsistentRecurring } from "./consistent-ledger";
 import {
   HouseholdMembershipNotFoundError,
   loadRemoteActivityHistory,
@@ -346,9 +346,9 @@ export function useHouseholdData(requestedId: string | null, {
   }, [session, summaryMonth]);
   const summaryQuery = useResource(monthSummaryCache, summaryKey, readSummary, Boolean(summaryKey));
   const readRecurring = useCallback(async () => {
-    if (!session) throw new Error("Ev oturumu sona erdi.");
-    return loadRecurringExpenses(session.householdId);
-  }, [session]);
+    if (!session || !sessionKey) throw new Error("Ev oturumu sona erdi.");
+    return loadConsistentRecurring(sessionKey, memberCache, () => loadRecurringExpenses(session.householdId), readMembers, FRESH_FOR);
+  }, [readMembers, session, sessionKey]);
   const recurringQuery = useResource(recurringCache, sessionKey, readRecurring, remote && Boolean(session) && recurring);
   const householdListKey = cacheKey(remote ? scope : "local", null);
   const householdQuery = useResource(householdListCache, householdListKey, readHouseholds, households);
