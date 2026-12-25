@@ -44,6 +44,24 @@ describe("openAccount", () => {
   });
 });
 
+describe("pending payments", () => {
+  const pending = payment({ id: "pending", fromMemberId: "b", amountCents: 4000, pending: true });
+
+  it("change no balance but reduce what can still be recorded", () => {
+    const open = openAccount(members, { expenses: [expense()], debtPayments: [pending] });
+    expect(open).toMatchObject({ payments: [], pendingPayments: [pending] });
+    expect(open.balances).toContainEqual({ memberId: "b", amountCents: -10000 });
+    expect(paymentChoices(open.payable, "b", "a")).toMatchObject({ fromId: "b", toId: "a", maxCents: 6000 });
+  });
+
+  it("leave nothing to record once they cover the debt", () => {
+    const open = openAccount([member("a"), member("b")], {
+      expenses: [expense({ participantIds: ["a", "b"] })], debtPayments: [{ ...pending, amountCents: 15000 }],
+    });
+    expect(paymentChoices(open.payable, "b", "a")).toMatchObject({ debtors: [], creditors: [], maxCents: 0 });
+  });
+});
+
 describe("paymentChoices", () => {
   const balances = [
     { memberId: "a", amountCents: 7000 }, { memberId: "b", amountCents: -5000 },

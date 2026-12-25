@@ -74,6 +74,24 @@ describe("household history text", () => {
       .toBe("Ev adı değiştirildi");
   });
 
+  it("tells the steps of a payment that needed confirmation", () => {
+    const payment = { from_member_id: CAN, to_member_id: ECE, amount_cents: 100, confirmed_at: null };
+    const pending = entry({ entity: "debt_payments", action: "insert", after_values: { ...payment, status: "pending" } });
+    expect(entryTitle(pending)).toBe("Borç ödemesi eklendi");
+    expect(visibleText(pending)).toContain("Bekliyor");
+    const confirmed = entry({ entity: "debt_payments", before_values: { status: "pending" }, after_values: { status: "confirmed" } });
+    expect(entryTitle(confirmed)).toBe("Ödeme onaylandı");
+    expect(entryTitle(entry({ entity: "debt_payments", action: "delete", before_values: { ...payment, status: "pending" } })))
+      .toBe("Onay bekleyen ödeme kaldırıldı");
+    expect(entryTitle(entry({ entity: "households", before_values: { payment_confirmation: false }, after_values: { payment_confirmation: true } })))
+      .toBe("Ödeme onayı açıldı");
+  });
+
+  it("does not mention confirmation in households that never used it", () => {
+    expect(auditFields(entry({ entity: "debt_payments", action: "insert", after_values: { amount_cents: 100, status: "confirmed" } }))).toEqual(["amount_cents"]);
+    expect(auditFields(entry({ entity: "households", action: "insert", after_values: { name: "Ev", payment_confirmation: false } }))).toEqual(["name"]);
+  });
+
   it("shows the settlement state instead of the period ID", () => {
     const item = entry({ entity: "expenses", before_values: { settlement_run_id: null }, after_values: { settlement_run_id: ACCOUNT } });
     expect(visibleText(item)).toBe("Açık Kapatıldı");

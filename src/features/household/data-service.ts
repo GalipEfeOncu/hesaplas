@@ -24,7 +24,7 @@ type RemoteMember = {
 };
 
 type RemoteMembership = RemoteMember & {
-  household: { name: string } | Array<{ name: string }> | null;
+  household: { name: string; payment_confirmation: boolean } | Array<{ name: string; payment_confirmation: boolean }> | null;
 };
 
 type RemoteExpense = {
@@ -88,6 +88,7 @@ type RemoteDebtPayment = {
   amount_cents: number;
   paid_at: string;
   description: string;
+  status: "pending" | "confirmed";
   settlement_run_id: string | null;
   created_at: string;
 };
@@ -141,6 +142,7 @@ function toDebtPayment(payment: RemoteDebtPayment): DebtPayment {
     amountCents: payment.amount_cents,
     paidAt: payment.paid_at,
     note: payment.description,
+    pending: payment.status === "pending" || undefined,
     settlementRunId: payment.settlement_run_id ?? undefined,
     createdAt: payment.created_at,
   };
@@ -191,7 +193,7 @@ export async function loadRemoteHouseholdSession(
   const supabase = createClient();
   let query = supabase
     .from("members")
-    .select("id, household_id, user_id, name, role, active, joined_at, household:households(name)")
+    .select("id, household_id, user_id, name, role, active, joined_at, household:households(name, payment_confirmation)")
     .eq("user_id", userId)
     .eq("active", true);
   if (preferredHouseholdId) query = query.eq("household_id", preferredHouseholdId);
@@ -211,6 +213,7 @@ export async function loadRemoteHouseholdSession(
     memberId: membership.id,
     memberName: membership.name,
     role: membership.role,
+    paymentConfirmation: household?.payment_confirmation,
   };
 }
 
@@ -288,7 +291,7 @@ async function loadRemoteExpenses(session: LocalSession, settled: boolean, supab
 async function loadRemoteDebtPayments(session: LocalSession, settled: boolean, supabase: ReturnType<typeof createClient>) {
   const payments = await readAllPages<RemoteDebtPayment>((from, to) => {
     const query = supabase.from("debt_payments")
-      .select("id, household_id, from_member_id, to_member_id, amount_cents, paid_at, description, settlement_run_id, created_at", { count: "exact" })
+      .select("id, household_id, from_member_id, to_member_id, amount_cents, paid_at, description, status, settlement_run_id, created_at", { count: "exact" })
       .eq("household_id", session.householdId)
       .order("paid_at", { ascending: false }).order("id").range(from, to);
     return settled ? query.not("settlement_run_id", "is", null) : query.is("settlement_run_id", null);
@@ -355,6 +358,16 @@ export async function createRemoteDebtPayment(
 export async function deleteRemoteDebtPayment(session: LocalSession, paymentId: string) {
   const supabase = await getGoogleClient();
   const { error } = await supabase.rpc("delete_debt_payment_atomic", {
+    p_household_id: session.householdId,
+    p_payment_id: paymentId,
+  });
+  if (error) throw error;
+}
+
+/** Only the recipient of a pending payment can answer it. Rejecting removes the payment. */
+export async function answerRemoteDebtPayment(session: LocalSession, paymentId: string, received: boolean) {
+  const supabase = await getGoogleClient();
+  const { error } = await supabase.rpc(received ? "confirm_debt_payment" : "reject_debt_payment", {
     p_household_id: session.householdId,
     p_payment_id: paymentId,
   });

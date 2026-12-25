@@ -18,6 +18,7 @@ import { HouseholdHistory } from "./household-history";
 import { HouseholdInvites } from "./household-invites";
 import { HouseholdManagement } from "./household-management";
 import { IbanSetting } from "./iban-setting";
+import { PaymentConfirmationSetting } from "./payment-confirmation-setting";
 import { TelegramSettings } from "./telegram-settings";
 import { UsernameSetting } from "./username-setting";
 import "./settings.css";
@@ -266,6 +267,7 @@ function Settings({ section, requestedId, household }: {
               <HouseholdManagement household={household} session={session} members={members} canManage={canManage} heading={DetailHeading}>
                 <HouseholdInvites household={household} session={session} canManage={canManage} heading={DetailHeading} />
               </HouseholdManagement>
+              <PaymentConfirmationSetting household={household} session={session} canManage={canManage} heading={DetailHeading} />
               <IbanSetting household={household} session={session} members={members} canManage={canManage} heading={DetailHeading} />
             </>}
             <section className="settings-block" aria-labelledby="homes-heading">

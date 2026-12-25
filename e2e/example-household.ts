@@ -12,17 +12,17 @@ export function expense(id: string, payerId: string, amountCents: number, partic
   return { id, householdId, payerId, amountCents, participantIds, description, category: "Market", expenseDate: "2026-01-05", createdAt, updatedAt: createdAt };
 }
 
-export function payment(id: string, fromMemberId: string, toMemberId: string, amountCents: number): DebtPayment {
-  return { id, householdId, fromMemberId, toMemberId, amountCents, paidAt: "2026-01-06", note: "", createdAt };
+export function payment(id: string, fromMemberId: string, toMemberId: string, amountCents: number, pending?: boolean): DebtPayment {
+  return { id, householdId, fromMemberId, toMemberId, amountCents, paidAt: "2026-01-06", note: "", pending, createdAt };
 }
 
-type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[]; ibans?: Record<string, string> };
+type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[]; ibans?: Record<string, string>; paymentConfirmation?: boolean };
 
-export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [], ibans = {} }: ExampleData = {}) {
+export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [], ibans = {}, paymentConfirmation }: ExampleData = {}) {
   const members: Member[] = [ada, mert, zeynep].map((member, index) => ({
     ...member, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt, iban: ibans[member.id],
   }));
-  const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, role: "owner" };
+  const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, role: "owner", paymentConfirmation };
   await page.goto("/gizlilik");
   await page.evaluate((entries) => {
     for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, JSON.stringify(value));

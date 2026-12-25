@@ -4,7 +4,13 @@ import { formatCurrency } from "@/features/household/calculations";
 import { formatIban } from "@/features/household/iban";
 
 /** Shown only to the person who owes, so they can pay in their own bank app. */
-export function PaymentDetails({ recipient, iban, amountCents }: { recipient: string; iban?: string; amountCents: number }) {
+export function PaymentDetails({ recipient, iban, amountCents, reduced }: {
+  recipient: string;
+  iban?: string;
+  amountCents: number;
+  /** Pending payments already cover a part of the transfer. */
+  reduced: boolean;
+}) {
   const [notice, setNotice] = useState("");
 
   async function copy(text: string, copied: string) {
@@ -25,6 +31,7 @@ export function PaymentDetails({ recipient, iban, amountCents }: { recipient: st
         {/* Bank apps expect a decimal comma, and some reject a thousands separator. */}
         <button className="text-action" type="button" onClick={() => void copy((amountCents / 100).toFixed(2).replace(".", ","), `${formatCurrency(amountCents)} kopyalandı.`)}><Copy aria-hidden="true" size={15} /> Tutarı kopyala</button>
       </div>
+      {reduced && <p>Onay bekleyen ödemeler düşülünce kalan tutar: {formatCurrency(amountCents)}</p>}
       <p role="status">{notice}</p>
     </div>
   );

@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { HouseholdHeader } from "../_components/household-navigation";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Clock, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { calculateBalances, formatCurrency, simplifyDebts } from "@/features/household/calculations";
+import { calculateBalances, formatCurrency, payableBalances, simplifyDebts } from "@/features/household/calculations";
 import { closeRemoteSettlement } from "@/features/household/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
-import type { Member, SettlementRun, Transfer } from "@/features/household/types";
+import type { Balance, Member, SettlementRun, Transfer } from "@/features/household/types";
 import { PaymentDetails } from "./payment-details";
 import "./settle.css";
 
@@ -20,13 +20,16 @@ function transferTotal(transfers: Transfer[]) {
   return transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
 }
 
-function TransferList({ transfers, memberById, paymentHref, viewerId }: {
+function TransferList({ transfers, memberById, paymentHref, viewerId, payable = [] }: {
   transfers: Transfer[];
   memberById: Map<string, Member>;
   paymentHref?: string;
   /** Set for open transfers. Payment details appear on the ones this member owes. */
   viewerId?: string;
+  /** Balances without the amounts that pending payments already cover. */
+  payable?: Balance[];
 }) {
+  const payableCents = (memberId: string) => Math.abs(payable.find((balance) => balance.memberId === memberId)?.amountCents ?? 0);
   return (
     <ul className="transfer-list">
       {transfers.map((transfer) => {
@@ -34,6 +37,7 @@ function TransferList({ transfers, memberById, paymentHref, viewerId }: {
         const recipient = memberById.get(transfer.toMemberId);
         const from = sender?.name ?? "Eski üye";
         const to = recipient?.name ?? "Eski üye";
+        const remainingCents = Math.min(transfer.amountCents, payableCents(transfer.fromMemberId), payableCents(transfer.toMemberId));
         const paymentParams = new URLSearchParams({ payFrom: transfer.fromMemberId, payTo: transfer.toMemberId });
         return (
           <li className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
@@ -41,8 +45,10 @@ function TransferList({ transfers, memberById, paymentHref, viewerId }: {
             <span className="transfer-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
             <div className="transfer-person"><strong>{to}</strong><small>Alacak{recipient?.active === false && " · ayrıldı"}</small></div>
             <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
-            {paymentHref && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
-            {recipient?.active && transfer.fromMemberId === viewerId && <PaymentDetails recipient={to} iban={recipient.iban} amountCents={transfer.amountCents} />}
+            {paymentHref && remainingCents > 0 && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
+            {recipient?.active && transfer.fromMemberId === viewerId && remainingCents > 0 && (
+              <PaymentDetails recipient={to} iban={recipient.iban} amountCents={remainingCents} reduced={remainingCents < transfer.amountCents} />
+            )}
           </li>
         );
       })}
@@ -86,7 +92,8 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   }, [closedRunId]);
 
   const openExpenses = useMemo(() => ledger?.expenses.filter((expense) => !expense.settlementRunId) ?? [], [ledger]);
-  const openPayments = useMemo(() => ledger?.debtPayments.filter((payment) => !payment.settlementRunId) ?? [], [ledger]);
+  const openPayments = useMemo(() => ledger?.debtPayments.filter((payment) => !payment.settlementRunId && !payment.pending) ?? [], [ledger]);
+  const pendingPayments = ledger?.debtPayments.filter((payment) => payment.pending) ?? [];
   const balances = useMemo(() => members && ledger
     ? calculateBalances(members, openExpenses, openPayments)
     : [], [members, ledger, openExpenses, openPayments]);
@@ -99,7 +106,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   const expenseTotal = openExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
   const paymentTotal = openPayments.reduce((sum, payment) => sum + payment.amountCents, 0);
   const suggestedTotal = transferTotal(transfers);
-  const ledgerVersion = JSON.stringify([expenseIds.slice().sort(), paymentIds.slice().sort(), expenseTotal, paymentTotal, transfers]);
+  const ledgerVersion = JSON.stringify([expenseIds.slice().sort(), paymentIds.slice().sort(), pendingPayments.map((payment) => payment.id).sort(), expenseTotal, paymentTotal, transfers]);
   const confirmationChanged = reviewedLedger !== null && reviewedLedger !== ledgerVersion;
 
   async function retryLedger() {
@@ -130,7 +137,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   }
 
   async function closeCurrentPeriod() {
-    if (!data || !canWrite || !hasOpenItems || !isCurrent || confirmationChanged || closingRef.current) return;
+    if (!data || !canWrite || !hasOpenItems || pendingPayments.length > 0 || !isCurrent || confirmationChanged || closingRef.current) return;
     closingRef.current = true;
     setClosing(true);
     setCloseError(false);
@@ -230,7 +237,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             )}
 
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={data.session.memberId} />
+              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={data.session.memberId} payable={payableBalances(balances, pendingPayments)} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />
@@ -241,7 +248,23 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
               </div>
             )}
 
-            {hasOpenItems && (
+            {pendingPayments.length > 0 && (
+              <section className="settle-pending" aria-labelledby="settle-pending-title">
+                <h3 id="settle-pending-title"><Clock aria-hidden="true" size={17} /> Dönem şimdi kapatılamaz</h3>
+                <p>Şu ödemeler onay bekliyor. Parayı alan kişi ev hesabında onaylayınca veya ödeme silinince dönemi kapatabilirsin.</p>
+                <ul>
+                  {pendingPayments.map((payment) => (
+                    <li key={payment.id}>
+                      <span>{memberById.get(payment.fromMemberId)?.name ?? "Eski üye"} → {memberById.get(payment.toMemberId)?.name ?? "Eski üye"}</span>
+                      <strong>{formatCurrency(payment.amountCents)}</strong>
+                    </li>
+                  ))}
+                </ul>
+                <Link className="text-action" href={dashboardHref}>Ev hesabında gör <ArrowRight aria-hidden="true" size={16} /></Link>
+              </section>
+            )}
+
+            {hasOpenItems && pendingPayments.length === 0 && (
               <div className="settle-card-foot">
                 <p>Dönemi kapatınca açık kayıtlar geçmişe taşınır ve bu kayıtlardan doğan bakiyeler açık hesaptan düşer.</p>
                 {canWrite && <button className="secondary-action" aria-disabled={!isCurrent || closing} onClick={openConfirmation} type="button">Kapatmayı gözden geçir <ArrowRight aria-hidden="true" size={17} /></button>}

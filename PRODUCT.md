@@ -41,6 +41,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
 - A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
 - A cleaning by the member on turn passes the turn. A cleaning by someone else moves only the due date. Skipping passes the turn and keeps the date. A record older than the area's latest one, or a deleted record, does not move the rota. A member who leaves drops out of every rota.
+- The owner can turn on payment confirmation, which starts off. While on, a payment entered by anyone but its recipient changes no balance until the recipient confirms it. It still counts toward the payment limit. The recipient can reject it, and any member can delete it. A payment to someone who left counts at once.
+- While a payment waits, the period cannot close, the setting cannot be turned off, and neither side can leave or be removed. Telegram announces a payment only when it starts to count.
 - A member may add one Turkish IBAN per household. Active housemates can see it, and the person who owes copies it with the amount. It never enters the household history or Telegram and is deleted when the member leaves or is removed.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.

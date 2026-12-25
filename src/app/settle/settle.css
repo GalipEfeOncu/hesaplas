@@ -80,6 +80,14 @@
 .transfer-details > div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .transfer-details button { min-height: 44px; }
 
+.settle-pending { margin-top: .75rem; padding: .875rem 1rem; border-radius: var(--radius-control); background: var(--surface-soft); }
+.settle-pending h3 { margin: 0 0 .25rem; display: flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 700; }
+.settle-pending p { max-width: 66ch; margin: 0; color: var(--text-muted); }
+.settle-pending ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.settle-pending li { padding: .375rem 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; overflow-wrap: anywhere; }
+.settle-pending li strong { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.settle-pending .text-action { min-height: 44px; }
+
 .settle-card-foot {
   margin-top: .75rem;
   padding-top: 1rem;

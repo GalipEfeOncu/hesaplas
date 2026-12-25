@@ -39,6 +39,16 @@
 .desktop-dashboard-actions { display: grid; gap: 9px; }
 .desktop-dashboard-actions > * { width: 100%; }
 .dashboard-content { grid-area: activity; min-width: 0; }
+.pending-payments { margin-bottom: 1rem; padding: 18px 22px; border-radius: var(--radius-surface); background: var(--surface); }
+.pending-payments h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.pending-payments p { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
+.pending-payments ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.pending-payments li { padding: 12px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.pending-payments li + li { border-top: 1px solid var(--border-subtle); }
+.pending-payments li:last-child { padding-bottom: 0; }
+.pending-payment-copy { min-width: 0; flex: 1 1 14rem; overflow-wrap: anywhere; }
+.pending-payment-copy strong { font-variant-numeric: tabular-nums; }
+.pending-payment-answer { display: flex; flex-wrap: wrap; gap: 8px; }
 .activity-section { min-width: 0; padding: 22px; border-radius: var(--radius-surface); background: var(--surface); }
 .activity-heading { align-items: flex-start; }
 .activity-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.03em; }
@@ -70,7 +80,7 @@
 .activity-kind { color: var(--text-muted); }
 .activity-status { padding: 2px 8px; border-radius: 99px; }
 .activity-status.is-open { background: var(--success-surface); color: var(--positive); }
-.activity-status.is-settled { background: var(--surface-soft); color: var(--text-muted); }
+.activity-status:is(.is-settled, .is-pending) { background: var(--surface-soft); color: var(--text-muted); }
 .activity-item h3 { grid-column: 1 / -1; max-width: 100%; margin: 2px 0 0; overflow-wrap: anywhere; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .activity-item h3 span { color: var(--text-muted); font-weight: 500; }
 .activity-meta { grid-column: 1 / -1; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
@@ -182,7 +192,7 @@
   .account-net > strong { font-size: 1.75rem; }
   .member-balances-section { padding: 0 3px; }
   .member-balance-row { min-height: 54px; padding-block: 5px; }
-  .activity-section { padding: 17px 15px; }
+  .activity-section, .pending-payments { padding: 17px 15px; }
   .activity-heading h2 { font-size: 22px; }
   .activity-heading p { max-width: 29ch; }
   .activity-filters { gap: 2px; }
@@ -191,6 +201,7 @@
   .activity-item article { grid-template-columns: minmax(0, 1fr) 104px; gap: 4px 7px; }
   .activity-item-main { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 7px; }
   .activity-kind, .activity-status { padding-inline: 7px; font-size: 12px; }
+  .activity-item .activity-status.is-pending { grid-column: 1 / -1; justify-self: start; }
   .activity-item h3 { font-size: 16px; }
   .activity-meta { font-size: 14px; }
   .activity-amount { font-size: 15px; }

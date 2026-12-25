@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createRemoteDebtPayment, createRemoteExpense, deleteRemoteDebtPayment, updateRemoteExpense,
+  answerRemoteDebtPayment, createRemoteDebtPayment, createRemoteExpense, deleteRemoteDebtPayment, updateRemoteExpense,
 } from "@/features/household/data-service";
 import { saveLocalDebtPayments } from "@/features/household/local-store";
 import type { LocalSession } from "../../features/household/local-store";
-import { createExpenseOnce, createPaymentOnce, deleteRecord, savedEarlier, type SaveResult } from "./household-writes";
+import {
+  confirmPayment, createExpenseOnce, createPaymentOnce, deleteRecord, savedEarlier, savePayment, type SaveResult,
+} from "./household-writes";
 
 vi.mock("@/features/household/data-service", () => ({
-  createRemoteDebtPayment: vi.fn(), createRemoteExpense: vi.fn(), deleteRemoteDebtPayment: vi.fn(), deleteRemoteExpense: vi.fn(), updateRemoteExpense: vi.fn(),
+  answerRemoteDebtPayment: vi.fn(), createRemoteDebtPayment: vi.fn(), createRemoteExpense: vi.fn(), deleteRemoteDebtPayment: vi.fn(), deleteRemoteExpense: vi.fn(), updateRemoteExpense: vi.fn(),
 }));
+vi.mock("@/features/household/calculations", () => import("../../features/household/calculations"));
 vi.mock("@/features/household/local-store", () => ({ saveLocalDebtPayments: vi.fn(), saveLocalExpenses: vi.fn() }));
 
 const session: LocalSession = { householdId: "home", householdName: "Ev", memberId: "a", memberName: "A", role: "owner" };
@@ -130,5 +133,48 @@ describe("deleteRecord", () => {
     await deleteRecord(household, data, { kind: "payment", record });
     expect(deleteRemoteDebtPayment).toHaveBeenCalledWith(session, "p1");
     expect(household.refreshAfterWrite).toHaveBeenCalled();
+  });
+});
+
+describe("payment confirmation", () => {
+  const member = (id: string, active = true) =>
+    ({ id, householdId: "home", name: id, role: "member" as const, active, joinedAt: "2026-09-01" });
+  const pending = { id: "p1", householdId: "home", ...payment(100), pending: true, createdAt: "2026-12-01T10:00:00Z" };
+  const household = (remote: boolean) => ({ remote, refreshAfterWrite: vi.fn(), updateOpen: vi.fn() });
+  const data = {
+    session: { ...session, paymentConfirmation: true }, members: [member("a"), member("b"), member("left", false)], expenses: [], debtPayments: [pending],
+  };
+
+  it.each([
+    ["waits for another member", "b", true],
+    ["counts at once when the recipient enters it", "a", undefined],
+    ["counts at once for someone who left", "left", undefined],
+  ])("%s", async (_, toMemberId, expected) => {
+    await savePayment(household(false), { ...data, debtPayments: [] }, { ...payment(100), toMemberId }, null);
+    expect(vi.mocked(saveLocalDebtPayments).mock.calls[0][1][0].pending).toBe(expected);
+  });
+
+  it("counts at once while the setting is off", async () => {
+    await savePayment(household(false), { ...data, session, debtPayments: [] }, { ...payment(100), toMemberId: "b" }, null);
+    expect(vi.mocked(saveLocalDebtPayments).mock.calls[0][1][0].pending).toBeUndefined();
+  });
+
+  it("confirms on the server before the balance changes", async () => {
+    const refused = household(true);
+    vi.mocked(answerRemoteDebtPayment).mockRejectedValueOnce(connectionLost);
+    await expect(confirmPayment(refused, data, "p1")).rejects.toBe(connectionLost);
+    expect(refused.updateOpen).not.toHaveBeenCalled();
+    expect(refused.refreshAfterWrite).toHaveBeenCalledOnce();
+
+    const accepted = household(true);
+    await confirmPayment(accepted, data, "p1");
+    expect(answerRemoteDebtPayment).toHaveBeenLastCalledWith(data.session, "p1", true);
+    expect(accepted.updateOpen.mock.calls[0][0].debtPayments[0].pending).toBeUndefined();
+  });
+
+  it("rejects through the recipient's own function", async () => {
+    await deleteRecord(household(true), data, { kind: "rejection", record: pending });
+    expect(answerRemoteDebtPayment).toHaveBeenCalledWith(data.session, "p1", false);
+    expect(deleteRemoteDebtPayment).not.toHaveBeenCalled();
   });
 });
