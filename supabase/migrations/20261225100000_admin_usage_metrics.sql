@@ -43,7 +43,8 @@ as $$
     ) entered
   ) first_week
   where household.created_at <= now() - interval '7 days'
-    and household.owner_user_id <> all (coalesce(p_excluded_owner_ids, '{}'))
+    -- A household whose owner deleted the account has no owner and still counts.
+    and (household.owner_user_id = any (p_excluded_owner_ids)) is not true
   group by 1
   order by 1 desc;
 $$;

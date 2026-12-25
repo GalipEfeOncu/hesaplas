@@ -42,6 +42,9 @@ begin
   values ('00000000-0000-4000-8000-0000000000a1', v_friend, 'QA Friend', false),
     ('00000000-0000-4000-8000-0000000000a4', v_friend, 'QA Friend', true);
 
+  -- The owner of a2 deleted the account, so the household has no owner.
+  update public.households set owner_user_id = null where id = '00000000-0000-4000-8000-0000000000a2';
+
   -- a1: third expense just inside the week. a2: third exactly at its end.
   insert into public.expenses (household_id, payer_member_id, amount_cents, description, created_by_user_id, created_at)
   select member.household_id, member.id, 100, 'QA expense', v_owner, entry.created_at
