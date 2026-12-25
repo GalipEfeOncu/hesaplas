@@ -58,7 +58,7 @@ export default function PrivacyPage() {
             </div>
             <div>
               <dt>Harcama ve ödemeler</dt>
-              <dd>Tutar, tarih, açıklama, kategori, ödeyen kişi, kişi payları, üyeler arasındaki ödemeler, kapatılan dönemler ve kaydı giren hesap. Uygulama para aktarmaz; banka veya kart bilgisi istemez.</dd>
+              <dd>Tutar, tarih, açıklama, kategori, ödeyen kişi, kişi payları, üyeler arasındaki ödemeler, kapatılan dönemler ve kaydı giren hesap. Tekrarlayan gider eklenirse ayın günü, tutar, ödeyen, paylaşanlar ve hangi ayların onaylandığı veya atlandığı. Uygulama para aktarmaz; banka veya kart bilgisi istemez.</dd>
             </div>
             <div>
               <dt>Temizlik</dt>

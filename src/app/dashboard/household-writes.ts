@@ -50,11 +50,13 @@ function contentChanged(attempt: SaveAttempt, content: string) {
   return attempt.unconfirmed.some((sent) => sent !== content);
 }
 
-export async function createExpenseOnce(session: LocalSession, input: ExpenseInput, previous: SaveAttempt | null) {
+export async function createExpenseOnce(
+  session: LocalSession, input: ExpenseInput, previous: SaveAttempt | null, create = createRemoteExpense,
+) {
   const attempt = previous ?? newAttempt();
   const content = JSON.stringify(input);
   return send(attempt, content, async () => {
-    await createRemoteExpense(session, attempt.id, input);
+    await create(session, attempt.id, input);
     // Creating with a known ID returns the earlier record untouched, so changed content needs an update.
     if (contentChanged(attempt, content)) await updateRemoteExpense(session, attempt.id, input);
   });

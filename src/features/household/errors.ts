@@ -26,6 +26,11 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Payment exceeds the open debt", "Tutar açık borçtan fazla olamaz. Güncel borcu kontrol et."],
   ["does not currently owe money", "Seçilen kişinin şu anda borcu yok."],
   ["is not currently owed money", "Seçilen kişinin şu anda alacağı yok."],
+  ["Recurring period was confirmed", "Bu ayın kaydı zaten eklendi. Hareketlerde görebilirsin."],
+  ["Recurring period was skipped", "Bu ay zaten atlandı. Gerekirse harcamayı elle ekleyebilirsin."],
+  ["Recurring period is not due", "Bu gider şu anda onay beklemiyor. Duraklatılmış veya değişmiş olabilir."],
+  ["Recurring expense not found", "Bu tekrarlayan gider artık yok. Sayfayı yenile."],
+  ["must be an active member of this household", "Seçilen kişilerden biri artık evde değil. Sayfayı yenileyip yeniden seç."],
   ["ousehold membership", "Bu evde etkin bir üyeliğin yok."],
 ];
 
