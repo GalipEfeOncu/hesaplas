@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { isAuthApiError, isAuthSessionMissingError, type User } from "@supabase/supabase-js";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { toAccountSnapshot } from "@/features/auth/client";
+import { loadRecurringExpenses, type RecurringExpenses } from "@/features/recurring/data-service";
 import { calculateBalances } from "./calculations";
 import { loadConsistentLedger } from "./consistent-ledger";
 import {
@@ -48,6 +49,7 @@ const ledgerCache = new RequestCache<Ledger>();
 const runCache = new RequestCache<Runs>();
 const historyCache = new RequestCache<History>();
 const monthSummaryCache = new RequestCache<MonthSummary>();
+const recurringCache = new RequestCache<RecurringExpenses>();
 const remote = isSupabaseConfigured();
 
 type BrowserAuth = { user: User | null; scope: string | null; pending: boolean; error?: unknown };
@@ -72,6 +74,7 @@ function clearCaches() {
   runCache.clear();
   historyCache.clear();
   monthSummaryCache.clear();
+  recurringCache.clear();
 }
 
 function publishAuth(user: User | null, error?: unknown) {
@@ -284,10 +287,12 @@ type Options = {
   membership?: boolean; members?: boolean; ledger?: boolean; runs?: boolean | "local"; households?: boolean; invites?: boolean;
   /** YYYY-MM */
   summaryMonth?: string;
+  /** Not available for example data. */
+  recurring?: boolean;
 };
 
 export function useHouseholdData(requestedId: string | null, {
-  membership = true, members = false, ledger = false, runs = false, households = false, invites = false, summaryMonth,
+  membership = true, members = false, ledger = false, runs = false, households = false, invites = false, summaryMonth, recurring = false,
 }: Options = {}) {
   const browserAuth = useBrowserAuth();
   const { user, scope, pending } = browserAuth;
@@ -340,6 +345,11 @@ export function useHouseholdData(requestedId: string | null, {
       : summarizeMonth(readLocalMembers(session), readLocalExpenses(session), summaryMonth);
   }, [session, summaryMonth]);
   const summaryQuery = useResource(monthSummaryCache, summaryKey, readSummary, Boolean(summaryKey));
+  const readRecurring = useCallback(async () => {
+    if (!session) throw new Error("Ev oturumu sona erdi.");
+    return loadRecurringExpenses(session.householdId);
+  }, [session]);
+  const recurringQuery = useResource(recurringCache, sessionKey, readRecurring, remote && Boolean(session) && recurring);
   const householdListKey = cacheKey(remote ? scope : "local", null);
   const householdQuery = useResource(householdListCache, householdListKey, readHouseholds, households);
   const inviteHouseholdId = remote && session?.role === "owner" ? session.householdId : null;
@@ -350,9 +360,10 @@ export function useHouseholdData(requestedId: string | null, {
   const account = useMemo(() => remote ? user && toAccountSnapshot(user) : LOCAL_ACCOUNT, [user]);
   const authorized = () => !remote || (scope !== null && auth.scope === scope);
 
-  /** The household list and monthly summaries are totals of the records changed here. */
+  /** The household list and monthly summaries are totals of the records changed here. A departure can pause recurring expenses. */
   function expireTotals() {
     monthSummaryCache.clear();
+    if (sessionKey) recurringCache.expire(sessionKey);
     if (householdListKey) householdListCache.expire(householdListKey);
   }
 
@@ -414,6 +425,12 @@ export function useHouseholdData(requestedId: string | null, {
     }
   }
 
+  async function refreshRecurring() {
+    if (!sessionKey || !authorized()) return;
+    recurringCache.expire(sessionKey);
+    await recurringQuery.refresh(true);
+  }
+
   function loadHistory() {
     if (!session || !sessionKey || !authorized()) return Promise.reject(new Error("Ev oturumu sona erdi."));
     return historyCache.load(sessionKey, () => loadRemoteActivityHistory(session), FRESH_FOR, historyCache.get(sessionKey).error !== undefined);
@@ -421,7 +438,7 @@ export function useHouseholdData(requestedId: string | null, {
 
   async function retry() {
     if (browserAuth.error) return refreshAuth();
-    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true), memberInviteQuery.refresh(true), summaryQuery.refresh(true)]);
+    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true), memberInviteQuery.refresh(true), summaryQuery.refresh(true), recurringQuery.refresh(true)]);
   }
 
   return {
@@ -449,6 +466,9 @@ export function useHouseholdData(requestedId: string | null, {
     summary: summaryQuery.value,
     summaryLoading: summaryQuery.loading,
     summaryError: summaryQuery.error,
+    recurring: recurringQuery.value,
+    recurringError: recurringQuery.error,
+    refreshRecurring,
     runs: runQuery.value ?? EMPTY_RUNS,
     runsLoading: runQuery.loading,
     runsError: runQuery.error,

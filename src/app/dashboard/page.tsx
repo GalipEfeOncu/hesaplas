@@ -11,6 +11,7 @@ import DeleteDialog from "./delete-dialog";
 import ExpenseForm from "./expense-form";
 import MemberBalances from "./member-balances";
 import PaymentForm, { type PaymentIntent } from "./payment-form";
+import RecurringExpenses from "./recurring-expenses";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
 import { balanceState, formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
@@ -42,6 +43,7 @@ function DashboardRoute() {
     members: true,
     ledger: true,
     runs: "local",
+    recurring: true,
   });
   const { account, ledger, members, runs, session } = household;
   const withoutHome = household.remote && Boolean(account)
@@ -84,7 +86,7 @@ function DashboardUnavailable({ error, onRetry }: { error: unknown; onRetry: () 
 function Dashboard({ household, data, paymentIntent }: { household: Household; data: DashboardData; paymentIntent: PaymentIntent | null }) {
   const { ledger, members, remote } = household;
   const { account, session } = data;
-  const dataError = household.membershipError ?? household.membersError ?? household.ledgerError;
+  const dataError = household.membershipError ?? household.membersError ?? household.ledgerError ?? household.recurringError;
   const [loadError, setLoadError] = useState("");
   const [actionStatus, setActionStatus] = useState("");
   const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft } | null>(null);
@@ -234,6 +236,10 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
               {canRecordPayment && <button className="text-action account-payment-action" onClick={openPaymentForm} type="button"><ArrowUpRight aria-hidden="true" size={17} /> Yapılan ödemeyi kaydet</button>}
             </div>
           </section>
+
+          {canWrite && household.recurring && (
+            <RecurringExpenses household={household} data={data} memberNames={memberNames} recurring={household.recurring} onStatus={setActionStatus} />
+          )}
 
           <div className="desktop-dashboard-actions">
             {canWrite ? <button className="primary-action" onClick={addExpense} type="button"><Plus aria-hidden="true" size={18} /> Harcama ekle</button>
