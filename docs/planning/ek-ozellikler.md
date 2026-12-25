@@ -164,7 +164,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 - **Neden:** `ev-harcama-takip.vercel.app` ürün adıyla uyuşmuyor ve akılda kalmıyor.
 - **İlk sürüm:** alan adını al, Vercel'e bağla, eski adresleri yönlendir.
 - **Dokunulacak yerler:** Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url`, webhook kaydı, README.
-- **Riskler:** oturum ve cihaz tercihleri adrese bağlıdır; herkes yeniden giriş yapar, kurulu PWA eski adreste kalır. Yanlış sıra Google girişini bozar ([geçmiş ölçüm](../reports/2026-10-02-mobile-auth-analysis.md)).
+- **Riskler:** oturum ve cihaz tercihleri adrese bağlıdır; herkes yeniden giriş yapar, kurulu PWA eski adreste kalır. Yanlış sıra Google girişini bozar: Supabase, izin listesinde olmayan dönüş adresini Site URL'e yönlendirir ve oturum yeni adreste görünmez.
 - **Büyüklük:** orta. **Bağımlılık:** alan adı satın alma kararı.
 - **Bitti:** yeni adreste giriş ve Telegram çalışıyor; eski adres yönlendiriyor; mevcut kullanıcıya yeniden kurulum anlatılıyor.
 
