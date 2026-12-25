@@ -51,6 +51,7 @@ Arayüz değişikliğinde örnek veriyle bak:
 Bunları ayrı bir test ortamında, gerçek kullanıcı verisi olmadan dene:
 
 - Google ile giriş ve geri dönüş, tarayıcı veya PWA kapanıp açıldıktan sonra oturum.
+- Davet linkini WhatsApp içi tarayıcıda açınca Google girişi; davet QR kodunu başka bir telefonun kamerasıyla açma.
 - PWA kurulumu ve çevrimdışı sayfası.
 - Görünüm tercihlerinin gerçek hesapla cihazlar arasında eşitlenmesi.
 - Telegram gönderimi ([kabul kontrolü](./telegram.md#kabul-kontrolü)).
