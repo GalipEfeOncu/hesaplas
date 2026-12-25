@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ORIGIN = "https://hesaplas.test";
 type Handler = (event: Record<string, unknown>) => void;
-type FakeWindow = { url: string; focus: () => Promise<void>; navigate: ReturnType<typeof vi.fn> };
+type FakeWindow = { url: string; focus: () => Promise<void>; navigate: ReturnType<typeof vi.fn>; postMessage: ReturnType<typeof vi.fn> };
 
 let handlers: Record<string, Handler>;
 let windows: FakeWindow[];
@@ -19,7 +19,7 @@ async function dispatch(type: string, event: Record<string, unknown>) {
 const push = (json: () => unknown) => dispatch("push", { data: { json } });
 const tap = (url?: string) => dispatch("notificationclick", { notification: { close() {}, data: { url } } });
 const openPage = (path: string, navigate = async () => undefined) => {
-  windows.push({ url: ORIGIN + path, focus: async () => focused(path), navigate: vi.fn(navigate) });
+  windows.push({ url: ORIGIN + path, focus: async () => focused(path), navigate: vi.fn(navigate), postMessage: vi.fn() });
   return windows.at(-1)!;
 };
 
@@ -54,11 +54,13 @@ describe("push in the service worker", () => {
     expect(openWindow).toHaveBeenCalledWith(`${ORIGIN}/settle?household=1`);
   });
 
-  it("prefers the window that already shows the page", async () => {
+  it("prefers the window that already shows the page and lets it read the news", async () => {
     const other = openPage("/dashboard?household=2");
     const same = openPage("/settle?household=1");
     await tap("/settle?household=1");
     expect(focused.mock.calls).toEqual([["/settle?household=1"]]);
+    expect(same.postMessage).toHaveBeenCalledExactlyOnceWith("household-changed");
+    expect(other.postMessage).not.toHaveBeenCalled();
     expect([other.navigate, same.navigate, openWindow].some((call) => call.mock.calls.length)).toBe(false);
   });
 

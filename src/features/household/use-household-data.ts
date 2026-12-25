@@ -232,14 +232,20 @@ function useResource<T>(
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refresh();
     };
+    // Sent by public/sw.js when someone taps a notification about the page that is already open.
+    const refreshChanged = ({ data }: MessageEvent) => {
+      if (data === "household-changed") void refresh(true);
+    };
     void refresh();
     window.addEventListener("focus", refreshVisible);
     window.addEventListener("online", refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
+    navigator.serviceWorker?.addEventListener("message", refreshChanged);
     return () => {
       window.removeEventListener("focus", refreshVisible);
       window.removeEventListener("online", refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
+      navigator.serviceWorker?.removeEventListener("message", refreshChanged);
     };
   }, [enabled, key, refresh]);
 
