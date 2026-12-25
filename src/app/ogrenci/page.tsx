@@ -144,7 +144,6 @@ export default function StudentPage() {
       <footer className="public-footer">
         <BrandLink />
         <Link className="public-footer__link" href="/gizlilik">Gizlilik</Link>
-        <Link href="/ogrenci/afis">Yurt panosu için afiş</Link>
       </footer>
     </main>
   );

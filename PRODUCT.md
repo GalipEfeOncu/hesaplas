@@ -63,7 +63,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - The invite QR code carries the same link as sharing and is drawn on the device. It stays dark on white in every theme.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
 - `/deneme` shows a sample household without an account, on the same account, settlement, and summary screens. It always says “Örnek veri”, keeps its changes only in this browser until the month ends, and never reads or writes a real household. It lists its own sections and leaves out everything that needs an account.
-- `/ogrenci` introduces the app to student homes and dorm rooms with features it already has; its figures are marked as examples. `/ogrenci/afis` is a one-page A4 poster whose QR code follows `SITE_URL`. Print it only once the permanent domain is in place, because a printed code cannot change.
+- `/ogrenci` introduces the app to student homes and dorm rooms with features it already has; its figures are marked as examples.
 - Usage is measured only as monthly counts in the admin panel, from records the app already keeps. No tracking code is added, and the counts never show a person or an expense.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.
 - Layouts must fit five members without clipping or hiding names and balances. This is a layout target, not a membership limit.
