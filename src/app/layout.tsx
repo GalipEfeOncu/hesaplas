@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
-import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE, SITE_URL } from "@/lib/brand";
+import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TITLE, SHARE_IMAGE, SITE_URL } from "@/lib/brand";
 import "@fontsource-variable/mada";
 import "./globals.css";
 import "@/features/appearance/appearance.css";
@@ -10,12 +10,9 @@ import { PreferencesProvider } from "@/features/appearance/preferences-provider"
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
 import { PushRenewal } from "@/features/push/push-renewal";
 
-const brandTitle = `${BRAND_NAME} — ${BRAND_TAGLINE}`;
-const shareImage = { url: "/hesaplas-paylasim.png", width: 1200, height: 630, alt: brandTitle };
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: brandTitle, template: `%s | ${BRAND_NAME}` },
+  title: { default: BRAND_TITLE, template: `%s | ${BRAND_NAME}` },
   description: BRAND_DESCRIPTION,
   applicationName: BRAND_NAME,
   icons: { icon: "/icon.svg?v=hesaplas", apple: "/apple-icon.png?v=hesaplas" },
@@ -24,8 +21,8 @@ export const metadata: Metadata = {
     title: BRAND_NAME,
     statusBarStyle: "default",
   },
-  openGraph: { type: "website", locale: "tr_TR", siteName: BRAND_NAME, title: brandTitle, description: BRAND_DESCRIPTION, images: [shareImage] },
-  twitter: { card: "summary_large_image", title: brandTitle, description: BRAND_DESCRIPTION, images: [shareImage] },
+  openGraph: { type: "website", locale: "tr_TR", siteName: BRAND_NAME, title: BRAND_TITLE, description: BRAND_DESCRIPTION, images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: BRAND_TITLE, description: BRAND_DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
 export const viewport: Viewport = {
