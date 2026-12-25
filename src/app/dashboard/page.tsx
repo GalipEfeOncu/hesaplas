@@ -21,6 +21,7 @@ import { useHouseholdData } from "@/features/household/use-household-data";
 import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
 import type { SettlementRun } from "@/features/household/types";
 import { draftFromExpense, newExpenseDraft, type ExpenseDraft } from "./expense-draft";
+import { saveNewExpense } from "./new-expense";
 import { savedEarlier, type OpenData, type OpenRecord } from "./household-writes";
 import { openAccount } from "./open-account";
 import ShoppingExpenseLink, { shoppingExpenseDraft } from "./shopping-expense-link";
@@ -316,9 +317,15 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
           initialDraft={expenseForm.draft}
           freshDraft={expenseForm.fresh}
           kept={expenseForm.kept}
+          canRepeat={!expenseForm.id && canWrite && Boolean(household.recurring)}
+          save={expenseForm.id ? undefined : (input, draft) => saveNewExpense(household, data, input, draft)}
           onClose={closeExpenseForm}
           onRestart={() => setExpenseForm({ ...expenseForm, draft: expenseForm.fresh, kept: false })}
-          onSaved={() => { setSavedExpenseId(expenseForm.id ?? expenseForm.draft.attempt?.id ?? null); setActionStatus(expenseForm.id ? "Harcama güncellendi." : "Harcama eklendi."); closeExpenseForm(null); }}
+          onSaved={(repeats) => {
+            setSavedExpenseId(expenseForm.id ?? expenseForm.draft.attempt?.id ?? null);
+            setActionStatus(expenseForm.id ? "Harcama güncellendi." : repeats ? "Harcama eklendi. Her ay hatırlatılacak." : "Harcama eklendi.");
+            closeExpenseForm(null);
+          }}
         />
       )}
     </main>

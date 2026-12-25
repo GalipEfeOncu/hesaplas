@@ -34,7 +34,7 @@ const none: Recurring = { templates: [], due: [] };
 /** Takes the focus when the control that had it is gone. */
 const feedTitle: RefObject<HTMLElement | null> = { get current() { return document.getElementById("activity-title"); } };
 
-/** Shows what waits for an answer above the activity feed. The feed gets the button that opens the list. */
+/** Shows what waits for an answer above the activity feed. The feed gets the button that opens the list, once there is one. */
 export default function RecurringExpenses({ household, data, memberNames, recurring, onStatus, children }: {
   household: Household;
   data: OpenData;
@@ -233,7 +233,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
         </section>
       )}
 
-      {children(recurring && (
+      {children(templates.length > 0 && (
         <button className="text-action" onClick={() => show({ kind: "list" })} type="button">
           <Repeat aria-hidden="true" size={17} /> Tekrarlayanlar
         </button>

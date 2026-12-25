@@ -18,7 +18,7 @@ export function draftFromTemplate(template: RecurringExpense, members: Member[],
     participants: members.filter((member) => template.participants.some((share) => share.memberId === member.id)).map((member) => member.id),
     splitMode: fixed.length > 0 ? "custom" : "equal",
     manualShares: Object.fromEntries(fixed.map((share) => [share.memberId, formatAmountInput(share.fixedShareCents!)])),
-    attempt: null,
+    repeat: false, attempt: null,
   };
 }
 

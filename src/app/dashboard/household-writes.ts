@@ -11,8 +11,11 @@ export type OpenData = { session: LocalSession; members: Member[]; expenses: Exp
 export type PaymentInput = Pick<DebtPayment, "fromMemberId" | "toMemberId" | "amountCents" | "paidAt" | "note">;
 export type OpenRecord = { kind: "expense"; record: Expense } | { kind: "payment" | "rejection"; record: DebtPayment };
 
-/** `unconfirmed` lists the contents sent without a clear answer. Any one of them may have been saved. */
-export type SaveAttempt = { id: string; unconfirmed: string[] };
+/**
+ * `unconfirmed` lists the contents sent without a clear answer. Any one of them may have been saved.
+ * `repeats` means a monthly template with the same ID may have been saved too.
+ */
+export type SaveAttempt = { id: string; unconfirmed: string[]; repeats?: boolean };
 export type SaveResult = { saved: true } | { saved: false; error: unknown; attempt: SaveAttempt | null };
 
 function newAttempt(): SaveAttempt {

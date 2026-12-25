@@ -77,7 +77,7 @@ export async function deleteRecurringExpense(householdId: string, id: string) {
 }
 
 /** Repeating this with the same expense ID adds nothing. */
-export async function confirmRecurringExpense(householdId: string, { template, period }: DueRecurringExpense, expenseId: string, input: ExpenseInput) {
+export async function confirmRecurringExpense(householdId: string, { template, period }: { template: Pick<RecurringExpense, "id">; period: string }, expenseId: string, input: ExpenseInput) {
   const { error } = await createClient().rpc("confirm_recurring_expense", {
     p_household_id: householdId,
     p_id: template.id,

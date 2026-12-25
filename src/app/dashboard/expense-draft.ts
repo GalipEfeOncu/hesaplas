@@ -13,6 +13,8 @@ export type ExpenseDraft = {
   participants: string[];
   splitMode: "equal" | "custom";
   manualShares: Record<string, string>;
+  /** Only a new expense can be repeated every month. */
+  repeat: boolean;
   attempt: SaveAttempt | null;
 };
 
@@ -26,7 +28,7 @@ export function newExpenseDraft(members: Member[], payer: string): ExpenseDraft 
   return {
     amount: "", description: "", category: "Genel", date: localDateInputValue(), payer,
     participants: members.filter((member) => member.active).map((member) => member.id),
-    splitMode: "equal", manualShares: {}, attempt: null,
+    splitMode: "equal", manualShares: {}, repeat: false, attempt: null,
   };
 }
 
@@ -37,7 +39,7 @@ export function draftFromExpense(expense: Expense): ExpenseDraft {
   return {
     amount: formatAmountInput(expense.amountCents), description: expense.description,
     category: expense.category ?? "Genel", date: expense.expenseDate, payer: expense.payerId,
-    participants: expense.participantIds, splitMode: wasEqualSplit ? "equal" : "custom", manualShares: {}, attempt: null,
+    participants: expense.participantIds, splitMode: wasEqualSplit ? "equal" : "custom", manualShares: {}, repeat: false, attempt: null,
   };
 }
 

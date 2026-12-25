@@ -5,10 +5,11 @@ import { householdErrorMessage } from "@/features/household/errors";
 import AmountInput from "./amount-input";
 import DashboardDialog from "./dashboard-dialog";
 import { customExpenseShares, expenseMemberOptions, type ExpenseDraft } from "./expense-draft";
+import { istanbulToday } from "./new-expense";
 import { saveExpense, type Household, type OpenData, type SaveResult } from "./household-writes";
 import type { ExpenseInput } from "@/features/household/data-service";
 
-export default function ExpenseForm({ household, data, expenseId, initialDraft, freshDraft, kept, title, submitLabel, schedule, save, onClose, onRestart, onSaved }: {
+export default function ExpenseForm({ household, data, expenseId, initialDraft, freshDraft, kept, title, submitLabel, schedule, canRepeat = false, save, onClose, onRestart, onSaved }: {
   household: Household;
   data: OpenData;
   expenseId: string | null;
@@ -21,12 +22,14 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
   submitLabel?: string;
   /** Takes the place of the date. */
   schedule?: ReactNode;
+  /** Offers to repeat the expense every month. `save` has to handle it. */
+  canRepeat?: boolean;
   /** Replaces saving an ordinary expense. */
   save?: (input: ExpenseInput, draft: ExpenseDraft) => Promise<SaveResult>;
   /** Null when there is nothing to keep. */
   onClose: (draft: ExpenseDraft | null) => void;
   onRestart: () => void;
-  onSaved: () => void;
+  onSaved: (repeats: boolean) => void;
 }) {
   const [draft, setDraft] = useState(initialDraft);
   const [expenseFormula, setExpenseFormula] = useState(false);
@@ -44,6 +47,10 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
   const amountCents = parseAmountToCents(amount);
   const custom = splitMode === "custom" ? customExpenseShares(amountCents, participantIds, manualShares, savedExpense) : null;
   const shareError = custom?.error ?? "";
+  // The reminder of a later date in this month would add the same expense again.
+  const inFuture = date > istanbulToday();
+  const repeat = canRepeat && draft.repeat && !inFuture;
+  const day = Number(date.slice(8));
 
   function update(changes: Partial<ExpenseDraft>) {
     setDraft((current) => ({ ...current, ...changes }));
@@ -102,10 +109,10 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
     setSaving(true);
     const participantShares = [...shares].map(([memberId, shareCents]) => ({ memberId, amountCents: shareCents }));
     const input = { payerId, amountCents, description: description.trim(), category, expenseDate: date, participantIds, participantShares };
-    const result = save ? await save(input, draft) : await saveExpense(household, data, expenseId, input, draft.attempt);
+    const result = save ? await save(input, { ...draft, repeat }) : await saveExpense(household, data, expenseId, input, draft.attempt);
     setSaving(false);
     if (result.saved) {
-      onSaved();
+      onSaved(repeat);
       return;
     }
     update({ attempt: result.attempt });
@@ -244,6 +251,24 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
                 {shareError && <p className="form-error">{shareError}</p>}
               </div>
             </section>
+          )}
+          {canRepeat && (
+            <div className="expense-repeat">
+              <label className="settings-switch-label">
+                <span>Her ay tekrarla</span>
+                <input aria-describedby="expense-repeat-hint" checked={repeat} disabled={inFuture} onChange={(event) => {
+                  const hint = event.target.closest(".expense-repeat");
+                  update({ repeat: event.target.checked });
+                  window.requestAnimationFrame(() => hint?.scrollIntoView({ block: "nearest" }));
+                }} role="switch" type="checkbox" />
+                <span className="settings-switch" aria-hidden="true" />
+              </label>
+              <p className="share-amount-hint" id="expense-repeat-hint">
+                {inFuture ? "İleri tarihli harcama tekrarlanamaz."
+                  : repeat && day ? `Bu harcama şimdi eklenir. Sonra her ayın ${day}. günü hatırlatılır, onaylamadan eklenmez.${day > 28 ? " Kısa aylarda ayın son günü sayılır." : ""}`
+                  : "Kira, internet veya aidat gibi giderler için."}
+              </p>
+            </div>
           )}
         </div>
       </form>
