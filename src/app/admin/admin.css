@@ -60,6 +60,19 @@
 .admin-summary > span { color: var(--text-muted); font-size: 14px; }
 .admin-summary strong { margin-right: 4px; color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
 
+.admin-usage { margin-top: 26px; padding: 17px; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgb(20 24 21 / 5%); }
+.admin-usage h2 { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: -.015em; }
+.admin-usage table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.admin-usage th, .admin-usage td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.admin-usage th:last-child, .admin-usage td:last-child { padding-right: 0; }
+.admin-usage thead th { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+.admin-usage tbody th { font-weight: 650; }
+.admin-usage td { font-variant-numeric: tabular-nums; }
+.admin-usage td strong { margin-right: 6px; }
+.admin-usage td span { display: inline-block; color: var(--text-muted); font-size: 13px; }
+.admin-usage .admin-feedback { border-radius: 9px; }
+.admin-usage-note { max-width: 75ch; margin: 12px 0 0; color: var(--text-muted); font-size: 13px; }
+
 .admin-workspace { margin-top: 26px; overflow: hidden; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgb(20 24 21 / 5%); }
 .admin-toolbar { min-height: 70px; padding: 12px 17px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border-subtle); }
 .admin-tabs { height: 44px; display: flex; align-items: center; gap: 4px; }
@@ -192,6 +205,9 @@
   .admin-summary { margin-top: 17px; padding: 12px; gap: 9px 16px; border-radius: 12px; }
   .admin-summary > span { font-size: 13px; }
   .admin-summary strong { font-size: 16px; }
+  .admin-usage { margin-top: 17px; padding: 14px 12px; border-radius: 13px; }
+  .admin-usage table { font-size: 13px; }
+  .admin-usage thead th, .admin-usage td span { font-size: 12px; }
   .admin-workspace { margin-top: 17px; border-radius: 13px; }
   .admin-toolbar { padding: 11px 12px; align-items: stretch; flex-direction: column; gap: 8px; }
   .admin-tabs { height: 44px; }
