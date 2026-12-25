@@ -240,7 +240,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             )}
 
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={data.session.memberId} payable={payableBalances(balances, pendingPayments)} />
+              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} payable={payableBalances(balances, pendingPayments)} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />
