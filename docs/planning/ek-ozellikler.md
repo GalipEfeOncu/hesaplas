@@ -8,11 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
-| 1 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
-=======
-| 1 | [Ölçüm](#ölçüm) | Küçük | Sonraki işlerin işe yarayıp yaramadığını gösterir |
->>>>>>> is/qr
 | 1 | [Aylık özet ve arama](#7-aylık-özet-ve-arama) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
 | 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
