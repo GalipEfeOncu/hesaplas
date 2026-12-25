@@ -181,6 +181,11 @@ html[data-density] .settings-invite-form .settings-button--primary { min-height:
 .settings-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .settings-invite-actions .settings-button { padding-inline: 11px; }
 .settings-invite-actions .settings-text-button { padding-inline: 4px; }
+.settings-invite-qr { width: min(100%, 280px); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; color: var(--text-muted); font-size: .875rem; }
+.settings-invite-qr svg { display: block; width: 100%; height: 100%; border-radius: 12px; }
+.settings-invite-qr-code { display: grid; justify-items: center; margin: 14px 0 20px; text-align: center; }
+.settings-invite-qr-code strong { font-size: 1.125rem; font-weight: 700; letter-spacing: .035em; user-select: all; }
+.settings-invite-qr-code span { color: var(--text-muted); font-size: .8125rem; }
 .settings-username { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
 .settings-username strong { font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .settings-block-action { margin-top: 14px; }

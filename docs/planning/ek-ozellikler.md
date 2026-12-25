@@ -9,7 +9,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
 | 1 | [Ölçüm](#ölçüm) | Küçük | Sonraki işlerin işe yarayıp yaramadığını gösterir |
-| 1 | [Davet linkini QR ile gösterme](#1-davet-linkini-qr-ile-gösterme) | Küçük | Aynı evdeki kişinin katılmasını kolaylaştırır |
 | 1 | [Aylık özet ve arama](#7-aylık-özet-ve-arama) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
 | 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
@@ -31,16 +30,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - Yeni kişisel veri; `/gizlilik` metnini, hesap silmeyi ve evden ayrılma akışını da günceller.
 
 ## Özellikler
-
-### 1. Davet linkini QR ile gösterme
-
-- **Neden:** aynı odadaki ev arkadaşı linki mesajla beklemeden katılabilsin.
-- **İlk sürüm:** Ayarlar'daki etkin davetin yanında "QR göster". Kare kod, "Linki paylaş" ile aynı linki taşır ve cihazda üretilir; link dış bir servise gönderilmez.
-- **Veri:** değişiklik yok; mevcut davet linki kullanılır.
-- **Riskler:** koyu temada okunmayan kod (zemini hep açık kalmalı); QR üretimi için ek kütüphane.
-- **Ayrıca denenmeli:** davet linkini WhatsApp içi tarayıcıda açınca Google girişi.
-- **Bağımlılık:** yok. Davet 7 gün geçerli olduğu için sonradan alan adı değişmesi kodu etkilemez.
-- **Bitti:** başka bir telefonun kamerası kodu açıyor ve davet kodu alanı dolu geliyor.
 
 ### 2. Tekrarlayan giderler
 

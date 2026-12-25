@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Copy, Plus, RefreshCw, Share2, X } from "lucide-react";
+import { Copy, Plus, QrCode, RefreshCw, Share2, X } from "lucide-react";
 import { useReturnFocus } from "../dashboard/dashboard-dialog";
 import { householdErrorMessage } from "@/features/household/errors";
 import { inviteLink } from "@/features/household/invite-link";
 import { createHouseholdInvite, formatInviteExpiry, revokeHouseholdInvite, type HouseholdInvite } from "@/features/household/invite-service";
 import type { LocalSession } from "@/features/household/local-store";
 import type { useHouseholdData } from "@/features/household/use-household-data";
+import { InviteQrDialog } from "./invite-qr-dialog";
 import { MemberInvites } from "./member-invites";
 import { RevokeInviteDialog } from "./revoke-invite-dialog";
 
@@ -39,8 +40,9 @@ function LinkInvites({ household, session, heading: DetailHeading }: Props) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pendingRevoke, setPendingRevoke] = useState<HouseholdInvite | null>(null);
+  const [shownQr, setShownQr] = useState<HouseholdInvite | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const rememberFocus = useReturnFocus(pendingRevoke !== null, title);
+  const rememberFocus = useReturnFocus(pendingRevoke !== null || shownQr !== null, title);
 
   async function create() {
     setCreating(true);
@@ -88,6 +90,13 @@ function LinkInvites({ household, session, heading: DetailHeading }: Props) {
     setPendingRevoke(invite);
   }
 
+  function showQr(invite: HouseholdInvite) {
+    rememberFocus();
+    setNotice("");
+    setError("");
+    setShownQr(invite);
+  }
+
   async function revoke(invite: HouseholdInvite) {
     await revokeHouseholdInvite(invite.id);
     household.updateInvites((current) => current.filter((item) => item.id !== invite.id));
@@ -105,6 +114,7 @@ function LinkInvites({ household, session, heading: DetailHeading }: Props) {
             <div><strong translate="no">{invite.code}</strong><span>{formatInviteExpiry(invite.expiresAt)} tarihine kadar geçerli</span></div>
             <div className="settings-invite-actions">
               <button className="settings-button" type="button" aria-label={`Linki paylaş: ${invite.code}`} onClick={() => void share(invite)}><Share2 size={16} aria-hidden="true" />Linki paylaş</button>
+              <button className="settings-button" type="button" aria-label={`QR göster: ${invite.code}`} onClick={() => showQr(invite)}><QrCode size={16} aria-hidden="true" />QR göster</button>
               <button className="settings-button" type="button" aria-label={`Kodu kopyala: ${invite.code}`} onClick={() => void copy(invite.code, "Davet kodu kopyalandı.")}><Copy size={16} aria-hidden="true" />Kodu kopyala</button>
               <button className="settings-text-button" type="button" aria-label={`İptal et: ${invite.code}`} onClick={() => askRevoke(invite)}><X size={16} aria-hidden="true" />İptal et</button>
             </div>
@@ -115,6 +125,7 @@ function LinkInvites({ household, session, heading: DetailHeading }: Props) {
       {invitesError !== undefined && <div className="settings-error" role="alert"><div>{householdErrorMessage(invitesError, "Davetler yüklenemedi.")}</div><button className="settings-button" type="button" onClick={() => void household.retry()}><RefreshCw size={16} aria-hidden="true" />Tekrar dene</button></div>}
       {error && <div className="settings-error" role="alert">{error}</div>}
       <p className="settings-inline-notice" role="status">{notice}</p>
+      {shownQr && <InviteQrDialog invite={shownQr} onDismiss={() => setShownQr(null)} />}
       {pendingRevoke && <RevokeInviteDialog
         title={`${pendingRevoke.code} iptal edilsin mi?`}
         description="Bu kod ve linki artık çalışmaz. Daha önce katılan ev arkadaşların evde kalır."

@@ -43,6 +43,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - An invite to a username lasts 7 days and admits only that account, which accepts or declines it on “Evlerim”. After a decline, the household cannot invite that account by username again until the invite expires.
 - Wrong codes, unknown usernames, and taken usernames count toward one limit of 10 attempts per hour.
 - The code in an invite link stays after `#`, so it never reaches server or analytics logs.
+- The invite QR code carries the same link as sharing and is drawn on the device. It stays dark on white in every theme.
 - Without Supabase configuration, the app opens browser-only example data already in local storage. It cannot create or join a household.
 - The app is an installable PWA with one codebase and no store release. Offline it shows a notice and never implies that shared data can be written.
 - Layouts must fit five members without clipping or hiding names and balances. This is a layout target, not a membership limit.
