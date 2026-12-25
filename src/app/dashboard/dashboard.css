@@ -3,36 +3,6 @@
   padding-bottom: calc(116px + env(safe-area-inset-bottom));
 }
 .dashboard-loading, .empty-dashboard { margin-top: 14vh; }
-.account-tools > details, .account-tools > details > summary { min-height: 44px; }
-.invite-menu, .account-menu { position: relative; }
-.invite-menu > summary, .account-menu > summary { list-style: none; cursor: pointer; }
-.invite-menu > summary::-webkit-details-marker, .account-menu > summary::-webkit-details-marker { display: none; }
-.invite-menu > summary { min-height: 44px; padding: 0 13px; font-size: 14px; }
-.account-menu > summary { width: 44px; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--surface); }
-.invite-menu > summary:hover, .account-menu > summary:hover { border-color: var(--border-strong); background: var(--surface-soft); }
-.invite-popover, .account-menu-popover {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 9px);
-  right: 0;
-  width: min(330px, calc(100vw - 28px));
-  padding: 18px;
-  border-radius: 16px;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sheet);
-}
-.invite-popover > strong { font-size: 17px; }
-.invite-popover > p { margin: 5px 0 14px; color: var(--text-muted); font-size: 14px; }
-.invite-code { min-height: 56px; padding: 4px 4px 4px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 10px; background: var(--surface-soft); }
-.invite-code code { font-size: 18px; font-weight: 750; letter-spacing: .06em; }
-.invite-code button { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 9px; background: var(--surface-raised); }
-.invite-code button:hover { background: var(--surface-soft); }
-.invite-create { width: 100%; }
-.invite-no-code { margin-bottom: 0 !important; }
-.account-menu-popover { width: 220px; padding: 7px; }
-.account-menu-popover a, .account-menu-popover button { width: 100%; min-height: 48px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font-size: 15px; text-align: left; text-decoration: none; }
-.account-menu-popover a:hover, .account-menu-popover button:hover { background: var(--surface-soft); }
-.account-menu-theme { display: none; }
 .account-upgrade { margin-bottom: 22px; }
 .inline-error { margin: 10px 0; }
 .dashboard-main { display: grid; grid-template-areas: "summary activity" "members activity"; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 22px clamp(22px, 3vw, 38px); }
@@ -40,7 +10,6 @@
 .dashboard-action-status:not(:empty) { margin-block-end: 14px; padding: .625rem .875rem; border-radius: var(--radius-control); background: var(--success-surface); color: var(--positive); font-weight: 650; }
 .account-overview { padding: 23px; border-radius: var(--radius-surface); background: var(--surface); }
 .account-overview h1 { margin: 0; font-size: 1.4375rem; letter-spacing: -.03em; }
-.account-period { margin: 0; color: var(--text-muted); font-size: 13px; }
 .account-total { margin-top: 15px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: 2px 8px; border-radius: var(--radius-control); background: var(--ledger-surface); color: var(--ledger-text); }
 .account-total > span { color: var(--ledger-muted); font-size: 14px; }
 .account-net > span { color: var(--text-muted); font-size: 14px; }
@@ -148,9 +117,6 @@
 .share-mode-switch { padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: 12px; background: var(--surface-soft); }
 .share-mode-switch button { min-height: 48px; padding: 6px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; }
 .share-mode-switch > button[aria-pressed="false"]:hover { background: var(--control-hover); color: var(--text); }
-.derived-total, .share-total { min-height: 56px; margin-bottom: 13px; padding: 8px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 11px; background: var(--surface-soft); }
-.derived-total span, .share-total span { color: var(--text-muted); font-size: 14px; }
-.derived-total strong, .share-total strong { font-size: 17px; font-variant-numeric: tabular-nums; }
 .share-amount-section { margin-top: 14px; }
 .share-amount-section h4 { margin-bottom: 5px; font-size: 16px; }
 .share-amount-list { display: grid; }
@@ -204,18 +170,8 @@
 }
 @media (max-width: 560px) {
   .dashboard-shell.dashboard-shell--with-actionbar { padding-inline: 14px; }
-  .invite-menu > summary { width: 44px; padding: 0; overflow: hidden; gap: 0; font-size: 0; }
-  .invite-menu > summary svg { width: 19px; height: 19px; }
-  .account-tools > .theme-control { display: none; }
-  .account-menu-theme { padding: 9px 10px 10px; display: grid; gap: 6px; }
-  .account-menu-theme > span { color: var(--text-muted); font-size: 13px; font-weight: 650; }
-  .account-menu-theme .theme-control { width: 100%; }
-  .account-menu-theme .theme-control > summary { border: 0; background: var(--surface-soft); }
-  .account-menu-popover { width: min(250px, calc(100vw - 28px)); }
-  .account-menu > summary { width: 42px; min-height: 44px; }
   .account-overview { padding: 18px; }
   .account-overview h1 { font-size: 1.3125rem; }
-  .account-period { font-size: 14px; }
   .account-total { margin-top: 13px; padding: 13px; }
   .account-net > strong { font-size: 1.75rem; }
   .member-balances-section { padding: 0 3px; }
