@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { HouseholdHeader } from "../_components/household-navigation";
+import DemoNavigation from "../deneme/demo-navigation";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -46,8 +47,9 @@ function TransferList({ transfers, memberById, paymentHref }: {
   );
 }
 
-export default function SettlePage() {
-  return <Suspense fallback={<SettlementLoading />}><SettlementRoute /></Suspense>;
+/** `/deneme/kapat` passes its sample household as `demo`, and then nothing here reads the session or the database. */
+export default function SettlePage({ demo }: { demo?: ReturnType<typeof useHouseholdData> }) {
+  return <Suspense fallback={<SettlementLoading />}>{demo ? <Settlement key={demo.scope} household={demo} /> : <SettlementRoute />}</Suspense>;
 }
 
 function SettlementLoading() {
@@ -169,11 +171,12 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
     return <main className="dashboard-shell"><div className="empty-dashboard"><span className="empty-dashboard-icon"><Home size={25} /></span><h1>Önce evini aç.</h1><p>Google hesabınla giriş yapınca üyesi olduğun evin açık hesabı görünür.</p><Link className="primary-action" href="/start">Google ile devam et <ArrowRight size={17} /></Link></div></main>;
   }
 
-  const dashboardHref = `/dashboard?household=${encodeURIComponent(data.session.householdId)}`;
+  const dashboardHref = `${household.demo ? "/deneme" : "/dashboard"}?household=${encodeURIComponent(data.session.householdId)}`;
 
   return (
     <main className="settle-shell dashboard-shell">
-      <HouseholdHeader householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} backHref={dashboardHref} />
+      {household.demo ? <DemoNavigation householdName={data.session.householdName} memberCount={data.members.length} />
+        : <HouseholdHeader householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} backHref={dashboardHref} />}
 
       {remote && !data.account.hasGoogleIdentity && (
         <aside className="account-upgrade">

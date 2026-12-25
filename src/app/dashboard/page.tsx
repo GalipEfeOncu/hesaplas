@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Home, Plus, UserPlus } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
+import DemoNavigation from "../deneme/demo-navigation";
 import ActivityFeed from "./activity-feed";
 import DeleteDialog from "./delete-dialog";
 import ExpenseForm from "./expense-form";
@@ -24,8 +25,9 @@ import "./dashboard.css";
 type Household = ReturnType<typeof useHouseholdData>;
 type DashboardData = OpenData & { account: AccountSnapshot; runs: SettlementRun[] };
 
-export default function DashboardPage() {
-  return <Suspense fallback={<DashboardLoading />}><DashboardRoute /></Suspense>;
+/** `/deneme` passes its sample household as `demo`, and then nothing here reads the session or the database. */
+export default function DashboardPage({ demo }: { demo?: Household }) {
+  return <Suspense fallback={<DashboardLoading />}>{demo ? <DashboardView household={demo} /> : <DashboardRoute />}</Suspense>;
 }
 
 function DashboardLoading() {
@@ -33,16 +35,15 @@ function DashboardLoading() {
 }
 
 function DashboardRoute() {
+  return <DashboardView household={useHouseholdData(useSearchParams().get("household"), { members: true, ledger: true, runs: "local" })} />;
+}
+
+function DashboardView({ household }: { household: Household }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const from = searchParams.get("payFrom");
   const to = searchParams.get("payTo");
   const paymentIntent = from && to && from !== to ? { from, to } : null;
-  const household = useHouseholdData(searchParams.get("household"), {
-    members: true,
-    ledger: true,
-    runs: "local",
-  });
   const { account, ledger, members, runs, session } = household;
   const withoutHome = household.remote && Boolean(account)
     && !household.membershipLoading && !household.membershipError && !session;
@@ -184,12 +185,12 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   return (
     <main className="dashboard-shell dashboard-shell--with-actionbar">
       <a className="skip-link" href="#main-content">İçeriğe geç</a>
-      <HouseholdNavigation
+      {household.demo ? <DemoNavigation current="account" householdName={session.householdName} memberCount={activeMemberCount} /> : <HouseholdNavigation
         current="account"
         householdId={session.householdId}
         householdName={session.householdName}
         memberCount={activeMemberCount}
-      />
+      />}
 
       {remote && !account.hasGoogleIdentity && (
         <aside className="account-upgrade" aria-label="Google hesabını bağla">
@@ -228,7 +229,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
               <small>{open.expenses.length} harcama · {open.payments.length} yapılan ödeme</small>
             </div>
             <div className="account-actions">
-              <Link className="secondary-action account-settlement-action" href={`/settle?household=${encodeURIComponent(session.householdId)}`}>
+              <Link className="secondary-action account-settlement-action" href={household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`}>
                 <span>Kim kime ödeyecek?</span><ArrowRight aria-hidden="true" size={17} />
               </Link>
               {canRecordPayment && <button className="text-action account-payment-action" onClick={openPaymentForm} type="button"><ArrowUpRight aria-hidden="true" size={17} /> Yapılan ödemeyi kaydet</button>}

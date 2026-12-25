@@ -66,11 +66,12 @@ export default function HomePage() {
             <Link className="primary-action landing-primary" href="/start?mode=create">
               <House aria-hidden="true" size={18} /> Ev oluştur <ArrowRight aria-hidden="true" size={18} />
             </Link>
+            <Link className="secondary-action" href="/deneme">Örnek evi dene</Link>
             <Link className="text-link" href="/start?mode=join">
               Davet kodum var <ArrowUpRight aria-hidden="true" size={15} />
             </Link>
           </div>
-          <p className="landing-account-note">Ev oluşturmak veya davet koduyla katılmak için Google hesabı gerekir.</p>
+          <p className="landing-account-note">Ev oluşturmak veya davet koduyla katılmak için Google hesabı gerekir. Örnek evi denemek için hesap gerekmez.</p>
         </div>
 
         <section className="sample-panel" aria-label="Örnek ev hesabı">
