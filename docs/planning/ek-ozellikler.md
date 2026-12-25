@@ -11,10 +11,9 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
 | 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
-| 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
 | 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özetin RPC'sini kullanır |
-| 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Deneme evine bağlıdır |
+| 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Tanıtım için; deneme evi hazır |
 | 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
 Aynı sıradaki işler birlikte yürütülebilir.
@@ -80,15 +79,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 ## Büyüme
 
-### Girişsiz deneme evi
-
-- **Neden:** ziyaretçi, Google hesabını bağlamadan ürünü denemek istiyor.
-- **İlk sürüm:** `/deneme` adresinde örnek üyeler ve harcamalarla çalışan ev. "Örnek veri" etiketi hep görünür. Veri tarayıcıda kalır ve sıfırlanabilir. Çıkışta "Kendi evini oluştur" vardır.
-- **Veri:** veritabanı değişmez. Yerel örnek veri modu şu an yalnız Supabase ayarı yokken açılır (`use-household-data.ts`); canlı sitede sayfa bazında seçilebilir olmalı.
-- **Riskler:** örnek verinin gerçek hesapla karışması; iki veri yolunun ayrışması.
-- **Büyüklük:** orta. **Bağımlılık:** yok.
-- **Bitti:** deneme sırasında Supabase'e ev verisi yazılmıyor; girişli kullanıcının evi etkilenmiyor.
-
 ### Ay sonu kartı
 
 - **Neden:** evin grubunda paylaşılabilecek, uygulamayı da tanıtan bir görsel.
@@ -104,7 +94,7 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **İlk sürüm:** öğrenci evi ve yurt odası için bir tanıtım sayfası, yurt panolarına uygun QR'lı bir afiş.
 - **Veri:** değişiklik yok.
 - **Riskler:** kanıtsız kullanıcı sayısı veya yorum kullanmak (yapılmaz); hazır olmayan ürüne ilgi çekmek.
-- **Büyüklük:** küçük. **Bağımlılık:** deneme evi. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
+- **Büyüklük:** küçük. **Bağımlılık:** yok, `/deneme` hazır. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
 - **Bitti:** dönem başında açılan evlerin iki oranı önceki evlerle karşılaştırılabiliyor.
 
 ### Kendi alan adı
