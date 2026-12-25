@@ -48,7 +48,7 @@ html[data-font-size] :is(.member-balance-copy > span, .activity-status) { font-s
 html[data-font-size] :is(.member-balance-row > b, .share-mode-switch button) { font-size: .9375rem; }
 html[data-font-size] .activity-item h3 { font-size: 1rem; }
 html[data-font-size] :is(.activity-heading h2, .delete-modal h2) { font-size: 1.5rem; }
-html[data-font-size] :is(.modal-header h2, .history-heading h2, .settle-empty h3) { font-size: 1.25rem; }
+html[data-font-size] :is(.modal-header h2, .history-heading h2, .settle-empty h2) { font-size: 1.25rem; }
 html[data-font-size] .expense-form-group h3 { font-size: 1.125rem; }
 html[data-font-size] .share-amount-section h4 { font-size: 1rem; }
 html[data-font-size] .settle-success h2 { font-size: 1.625rem; }

@@ -247,7 +247,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />
                 <div>
-                  <h3>{hasOpenItems ? "Bakiye dengede" : "Açık hesap yok"}</h3>
+                  <h2>{hasOpenItems ? "Bakiye dengede" : "Açık hesap yok"}</h2>
                   <p>{hasOpenItems ? "Açık kayıtlara göre ödeme önerisi yok." : "Yeni harcamalar ve ödemeler açık hesaba eklenir."}</p>
                 </div>
               </div>
@@ -255,7 +255,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
             {pendingPayments.length > 0 && (
               <section className="settle-pending" aria-labelledby="settle-pending-title">
-                <h3 id="settle-pending-title"><Clock aria-hidden="true" size={17} /> Dönem şimdi kapatılamaz</h3>
+                <h2 id="settle-pending-title"><Clock aria-hidden="true" size={17} /> Dönem şimdi kapatılamaz</h2>
                 <p>Şu ödemeler onay bekliyor. Parayı alan kişi ev hesabında onaylayınca veya ödeme silinince dönemi kapatabilirsin.</p>
                 <ul>
                   {pendingPayments.map((payment) => (

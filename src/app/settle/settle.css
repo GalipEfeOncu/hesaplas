@@ -85,7 +85,7 @@
 .transfer-reminder p { margin: 0; color: var(--text-muted); font-size: .875rem; }
 
 .settle-pending { margin-top: .75rem; padding: .875rem 1rem; border-radius: var(--radius-control); background: var(--surface-soft); }
-.settle-pending h3 { margin: 0 0 .25rem; display: flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 700; }
+.settle-pending h2 { margin: 0 0 .25rem; display: flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 700; }
 .settle-pending p { max-width: 66ch; margin: 0; color: var(--text-muted); }
 .settle-pending ul { margin: .5rem 0 0; padding: 0; list-style: none; }
 .settle-pending li { padding: .375rem 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; overflow-wrap: anywhere; }
@@ -106,7 +106,7 @@
 .settle-card-foot > button { justify-content: space-between; }
 .settle-empty { padding: 1.25rem 0 .5rem; display: flex; align-items: start; gap: .75rem; }
 .settle-empty > svg { flex: none; margin-top: .125rem; color: var(--positive); }
-.settle-empty h3 { margin: 0; font-size: 1.125rem; }
+.settle-empty h2 { margin: 0; font-size: 1.125rem; }
 .settle-empty p, .settle-success p, .history-detail p { margin: .125rem 0 0; color: var(--text-muted); }
 
 .settle-feedback {
