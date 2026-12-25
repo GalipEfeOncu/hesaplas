@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRightLeft, Check, Edit2, History, ReceiptText, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Check, Edit2, History, ReceiptText, Search, Trash2, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { matchesSearch } from "@/features/household/activity-search";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
 import type { DebtPayment, Expense, SettlementRun } from "@/features/household/types";
 import type { OpenRecord } from "./household-writes";
@@ -12,6 +13,10 @@ type HistoryState = "idle" | "loading" | "error" | ActivityHistory;
 const activityDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 const activityPageSize = 8;
+const emptySearch = { text: "", payer: "", category: "" };
+
+const expenseCategory = (expense: Expense) => expense.category || "Genel";
+const paymentNote = (payment: DebtPayment) => payment.note || "Yapılan ödeme";
 
 function dateLabel(date: string) {
   return activityDate.format(new Date(`${date}T12:00:00`));
@@ -54,6 +59,12 @@ export default function ActivityFeed({
   const [filter, setFilter] = useState("open");
   const [historyState, setHistoryState] = useState<HistoryState>("idle");
   const [visibleCount, setVisibleCount] = useState(activityPageSize);
+  // The period to return to when the search closes. Null while it is closed.
+  const [periodBeforeSearch, setPeriodBeforeSearch] = useState<string | null>(null);
+  const [search, setSearch] = useState(emptySearch);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchOpen = periodBeforeSearch !== null;
+  const searching = Boolean(search.text.trim() || search.payer || search.category);
   const itemRefs = useRef(new Map<number, HTMLLIElement>());
   const history = typeof historyState === "string" ? null : historyState;
   const showStatus = filter !== "open";
@@ -75,6 +86,28 @@ export default function ActivityFeed({
     if (value !== "open") void requestHistory();
   }
 
+  function toggleSearch() {
+    if (searchOpen) {
+      setPeriodBeforeSearch(null);
+      setSearch(emptySearch);
+      selectFilter(periodBeforeSearch);
+    } else {
+      setPeriodBeforeSearch(filter);
+      // People search for old records, so closed periods are included from the start.
+      if (filter === "open") selectFilter("all");
+    }
+  }
+
+  function updateSearch(changes: Partial<typeof emptySearch>) {
+    setSearch({ ...search, ...changes });
+    setVisibleCount(activityPageSize);
+  }
+
+  function clearSearch() {
+    updateSearch(emptySearch);
+    searchInput.current?.focus();
+  }
+
   const availableYears = useMemo(() => [...new Set([
     ...expenses.map((expense) => expense.expenseDate.slice(0, 4)),
     ...payments.map((payment) => payment.paidAt.slice(0, 4)),
@@ -92,21 +125,31 @@ export default function ActivityFeed({
       || (filter === "open" ? !expense.settlementRunId : filter === "month"
         ? expense.expenseDate.startsWith(monthKey)
         : expense.expenseDate.startsWith(filter)))
+    .filter((expense) => (!search.payer || expense.payerId === search.payer)
+      && (!search.category || expenseCategory(expense) === search.category)
+      && matchesSearch(expense.description, search.text))
     .map((expense) => ({ kind: "expense" as const, date: expense.expenseDate, createdAt: expense.createdAt, expense }));
   const paymentItems = visiblePayments
     .filter((payment) => filter === "all"
       || (filter === "open" ? !payment.settlementRunId : filter === "month"
         ? payment.paidAt.startsWith(monthKey)
         : payment.paidAt.startsWith(filter)))
+    .filter((payment) => (!search.payer || payment.fromMemberId === search.payer)
+      && !search.category
+      && matchesSearch(paymentNote(payment), search.text))
     .map((payment) => ({ kind: "payment" as const, date: payment.paidAt, createdAt: payment.createdAt, payment }));
-  const settlementItems = !showStatus ? [] : (history?.runs ?? runs)
+  const settlementItems = !showStatus || searching ? [] : (history?.runs ?? runs)
     .filter((run) => filter === "all" || (filter === "month" ? run.createdAt.startsWith(monthKey) : run.createdAt.startsWith(filter)))
     .map((run) => ({ kind: "settlement" as const, date: run.createdAt, createdAt: run.createdAt, run }));
   const items = [...expenseItems, ...paymentItems, ...settlementItems].sort((a, b) =>
     b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
   );
 
-  const emptyText = filter === "open"
+  const categories = [...new Set([
+    ...visibleExpenses.map(expenseCategory), ...(search.category ? [search.category] : []),
+  ])].sort((a, b) => a.localeCompare(b, "tr"));
+
+  const emptyText = searching ? filter === "all" ? "Aramana uyan hareket yok." : "Seçili dönemde aramana uyan hareket yok." : filter === "open"
     ? "Açık hareket yok. Yeni bir gider veya ödeme eklendiğinde burada görünür."
     : filter === "month"
       ? "Bu ay henüz hareket yok. Yeni bir kayıt eklediğinde burada görünür."
@@ -117,7 +160,12 @@ export default function ActivityFeed({
         <div>
           <h2 id="activity-title" tabIndex={-1}>Hareketler</h2>
         </div>
-        {!awaitingHistory && <span className="activity-count">{items.length} hareket</span>}
+        <div className="activity-heading-tools">
+          <span className="activity-count" aria-live="polite">{!awaitingHistory && `${items.length} hareket`}</span>
+          <button className="text-action activity-search-toggle" aria-expanded={searchOpen} aria-label={searchOpen ? "Aramayı kapat" : undefined} onClick={toggleSearch} type="button">
+            {searchOpen ? <><X aria-hidden="true" size={17} /> Kapat</> : <><Search aria-hidden="true" size={17} /> Ara</>}
+          </button>
+        </div>
       </header>
 
       <div className="activity-filters" role="group" aria-label="Hareketleri filtrele">
@@ -152,10 +200,33 @@ export default function ActivityFeed({
         )}
       </div>
 
+      {searchOpen && (
+        <form className="activity-search" role="search" aria-label="Hareketlerde ara" onSubmit={(event) => event.preventDefault()}>
+          <label className="field-label">Açıklama
+            <input autoComplete="off" autoFocus onChange={(event) => updateSearch({ text: event.target.value })} placeholder="Örneğin elektrik" ref={searchInput} type="search" value={search.text} />
+          </label>
+          <div className="activity-search-choices">
+            <label className="field-label">Ödeyen
+              <select onChange={(event) => updateSearch({ payer: event.target.value })} value={search.payer}>
+                <option value="">Herkes</option>
+                {Object.entries(memberNames).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <label className="field-label">Kategori
+              <select onChange={(event) => updateSearch({ category: event.target.value })} value={search.category}>
+                <option value="">Tümü</option>
+                {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+          </div>
+          {searching && items.length > 0 && <button className="text-action" onClick={clearSearch} type="button">Filtreleri temizle</button>}
+        </form>
+      )}
+
       {showStatus && historyState === "loading" && <p className="activity-history-status" role="status">Eski kayıtlar yükleniyor…</p>}
       {showStatus && historyState === "error" && (
         <div className="activity-history-status">
-          <p role="alert">Hareket geçmişi yüklenemedi.</p>
+          <p role="alert">Hareket geçmişi yüklenemedi.{searching && " Şu an yalnız açık kayıtlarda aranıyor."}</p>
           <button className="secondary-action" onClick={() => void requestHistory()} type="button">Tekrar dene</button>
         </div>
       )}
@@ -163,6 +234,8 @@ export default function ActivityFeed({
         <div className="activity-empty">
           <ReceiptText aria-hidden="true" size={21} />
           <p>{emptyText}</p>
+          {searching && <button className="secondary-action" onClick={clearSearch} type="button">Filtreleri temizle</button>}
+          {searching && filter !== "all" && <button className="text-action" onClick={() => selectFilter("all")} type="button">Tüm kayıtlarda ara</button>}
         </div>
       )) : (
         <ul className="activity-list">
@@ -186,7 +259,7 @@ export default function ActivityFeed({
                   )}
                   <h3>{item.expense.description}</h3>
                   <p className="activity-meta">
-                    {dateLabel(item.expense.expenseDate)} · {item.expense.category || "Genel"} · {memberNames[item.expense.payerId] ?? "Bilinmeyen"} ödedi · {item.expense.participantIds.length} kişi paylaştı
+                    {dateLabel(item.expense.expenseDate)} · {expenseCategory(item.expense)} · {memberNames[item.expense.payerId] ?? "Bilinmeyen"} ödedi · {item.expense.participantIds.length} kişi paylaştı
                   </p>
                   {item.expense.participantShares && (
                     <details className="activity-shares">
@@ -222,7 +295,7 @@ export default function ActivityFeed({
                     </span>
                   )}
                   <h3>{memberNames[item.payment.fromMemberId] ?? "Bilinmeyen"} ödedi <span>· {memberNames[item.payment.toMemberId] ?? "Bilinmeyen"} aldı</span></h3>
-                  <p className="activity-meta">{dateLabel(item.payment.paidAt)} · {item.payment.note || "Yapılan ödeme"}</p>
+                  <p className="activity-meta">{dateLabel(item.payment.paidAt)} · {paymentNote(item.payment)}</p>
                 </div>
                 <strong className="activity-amount">{formatCurrency(item.payment.amountCents)}</strong>
                 {canEdit && !item.payment.settlementRunId && (
