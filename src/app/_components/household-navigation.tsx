@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronsUpDown, House, Mail, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, ChartNoAxesColumn, ChevronsUpDown, House, Mail, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useReceivedInvites } from "@/features/household/use-household-data";
 import BrandLink from "./brand-logo";
@@ -34,7 +34,7 @@ export function HouseholdHeader({ householdId, householdName, memberCount, backH
   );
 }
 
-export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: HouseholdHeaderProps & { current: "account" | "cleaning" }) {
+export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: HouseholdHeaderProps & { current: "account" | "cleaning" | "summary" }) {
   const query = `?household=${encodeURIComponent(householdId)}`;
   return (
     <>
@@ -45,6 +45,9 @@ export default function HouseholdNavigation({ householdId, householdName, member
         </Link>
         <Link href={`/cleaning${query}`} aria-current={current === "cleaning" ? "page" : undefined}>
           <Sparkles size={17} aria-hidden="true" /> Temizlik
+        </Link>
+        <Link href={`/summary${query}`} aria-current={current === "summary" ? "page" : undefined}>
+          <ChartNoAxesColumn size={17} aria-hidden="true" /> Özet
         </Link>
       </nav>
     </>

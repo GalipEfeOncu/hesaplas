@@ -60,3 +60,9 @@
   border-bottom-color: var(--accent-text);
   color: var(--accent-text);
 }
+
+/* Four sections have to fit on one row at 320px. */
+@media (max-width: 480px) {
+  .household-navigation { flex-wrap: nowrap; gap: 0; }
+  .household-navigation a { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: .125rem; padding: .375rem .125rem; font-size: .8125rem; line-height: 1.2; white-space: nowrap; }
+}

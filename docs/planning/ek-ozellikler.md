@@ -8,14 +8,13 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 1 | [Aylık özet ve arama](#7-aylık-özet-ve-arama) | Orta | Var olan veriyi kullanır, yeni kayıt türü gerekmez |
 | 1 | [Temizlik sırası](#5-temizlik-sırası) | Orta | Yalnız temizlik ekranına dokunur |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
 | 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
 | 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
-| 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özete bağlıdır |
+| 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özetin RPC'sini kullanır |
 | 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Deneme evine bağlıdır |
 | 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
@@ -90,15 +89,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **Bağımlılık:** yok.
 - **Bitti:** iki telefonda işaretleme çakışmıyor; vazgeçilen harcama ürünleri listede bırakıyor; başka evin listesi görünmüyor.
 
-### 7. Aylık özet ve arama
-
-- **Neden:** "Bu ay ne kadar harcadık, neye gitti?" sorusunun cevabı yok. Eski kaydı bulmak için kaydırmak gerekiyor.
-- **İlk sürüm:** ay seçerek toplam, önceki aya göre fark, kategori çubukları, kişi başına **ödediği** ve **payına düşen**. Hareketlerde açıklama araması ile kişi ve kategori süzgeci.
-- **Veri:** okuma RPC'si `household_month_summary`; toplamlar her seferinde harcamalardan hesaplanır, ayrıca saklanmaz. Ay, `expense_date` değerine göredir; dönem kapatma özeti değiştirmez. Doğrudan ödemeler harcama sayılmaz.
-- **Riskler:** "ödediği" ile "payı"nın karışması; Türkçe `İ/ı` araması; uzun geçmişte yavaşlık.
-- **Bağımlılık:** yok.
-- **Bitti:** özet, aynı ayın harcama listesinin toplamına kuruşu kuruşuna eşit; grafik renk olmadan da okunuyor.
-
 ## Büyüme
 
 ### Girişsiz deneme evi
@@ -114,9 +104,9 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 - **Neden:** evin grubunda paylaşılabilecek, uygulamayı da tanıtan bir görsel.
 - **İlk sürüm:** kayıt sayısı, en çok harcanan kategori ve temizlik sayısı. **Borç, bakiye ve kimin kime ödeyeceği hiçbir zaman yer almaz.** Toplam tutar ve adlar varsayılan olarak kapalıdır. Kart cihazda üretilir, sunucuda saklanmaz.
-- **Veri:** aylık özet RPC'si.
+- **Veri:** aylık özet RPC'si (`household_month_summary`); harcama sayısını ve kategorileri verir.
 - **Riskler:** ev arkadaşının bilgisinin izinsiz paylaşılması.
-- **Büyüklük:** küçük. **Bağımlılık:** 7. madde.
+- **Büyüklük:** küçük. **Bağımlılık:** yok.
 - **Bitti:** paylaşmadan önce önizleme var; varsayılan kartta kişisel bilgi yok.
 
 ### Öğrenci evleri
