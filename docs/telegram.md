@@ -1,6 +1,6 @@
 # Telegram grup bildirimleri
 
-Her ev isteğe bağlı olarak bir özel Telegram grubuna bağlanır. Yeni harcama ve ödemeler, harcama düzenlemeleri, silinen kayıtlar ve dönem kapanışı gruba yazılır. Bütün evler aynı botu kullanır; bir grup yalnızca bir eve bağlanabilir.
+Her ev isteğe bağlı olarak bir özel Telegram grubuna bağlanır. Yeni harcama ve ödemeler, harcama düzenlemeleri, silinen kayıtlar ve dönem kapanışı gruba yazılır. Ödeme onayı açıksa ödeme, alan kişi onaylayınca yazılır. Bütün evler aynı botu kullanır; bir grup yalnızca bir eve bağlanabilir.
 
 - [Ev sahibi için kurulum](#ev-sahibi-için-kurulum)
 - [Üye için kullanım](#üye-için-kullanım)
