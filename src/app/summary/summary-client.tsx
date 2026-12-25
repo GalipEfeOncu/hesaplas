@@ -10,6 +10,7 @@ import { localDateInputValue } from "@/features/household/local-date";
 import { previousMonth, type MonthSummary } from "@/features/household/month-summary";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import HouseholdNavigation from "../_components/household-navigation";
+import DemoNavigation from "../deneme/demo-navigation";
 
 const monthFormat = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" });
 const monthLabel = (month: string) => monthFormat.format(new Date(`${month}-01T12:00:00Z`));
@@ -19,10 +20,19 @@ export function SummaryLoading() {
 }
 
 export default function SummaryClient() {
+  const [month, setMonth] = useState(() => localDateInputValue().slice(0, 7));
+  const household = useHouseholdData(useSearchParams().get("household"), { members: true, summaryMonth: month });
+  return <SummaryView household={household} month={month} onMonthChange={setMonth} />;
+}
+
+/** Also shows the sample household at `/deneme/ozet`, so it must read the data only from `household`. */
+export function SummaryView({ household, month, onMonthChange: setMonth }: {
+  household: ReturnType<typeof useHouseholdData>;
+  month: string;
+  onMonthChange: (month: string) => void;
+}) {
   const router = useRouter();
   const currentMonth = localDateInputValue().slice(0, 7);
-  const [month, setMonth] = useState(currentMonth);
-  const household = useHouseholdData(useSearchParams().get("household"), { members: true, summaryMonth: month });
   const { members, session, summary } = household;
   const [recordedMonths, setRecordedMonths] = useState<string[]>([]);
   // The month list stays in place while another month loads.
@@ -57,12 +67,12 @@ export default function SummaryClient() {
   return (
     <main className="dashboard-shell">
       <a className="skip-link" href="#main-content">İçeriğe geç</a>
-      <HouseholdNavigation
+      {household.demo ? <DemoNavigation current="summary" householdName={session.householdName} memberCount={members.length} /> : <HouseholdNavigation
         current="summary"
         householdId={session.householdId}
         householdName={session.householdName}
         memberCount={members.filter((member) => member.active).length}
-      />
+      />}
       <div className="summary-main" id="main-content" tabIndex={-1}>
         <header className="summary-heading">
           <h1>Aylık özet</h1>
@@ -80,7 +90,7 @@ export default function SummaryClient() {
           </p>
         )}
         {summary
-          ? <Summary summary={summary} month={month} unfinished={month === currentMonth} accountHref={`/dashboard?household=${encodeURIComponent(session.householdId)}`} />
+          ? <Summary summary={summary} month={month} unfinished={month === currentMonth} accountHref={household.demo ? "/deneme" : `/dashboard?household=${encodeURIComponent(session.householdId)}`} />
           : household.summaryLoading && <p className="summary-panel" role="status">Aylık özet hazırlanıyor…</p>}
       </div>
     </main>

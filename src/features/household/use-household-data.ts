@@ -425,6 +425,7 @@ export function useHouseholdData(requestedId: string | null, {
   }
 
   return {
+    demo: false as boolean,
     remote, session, account, updateOpen, updateSession, updateMembers, updateInvites, updateMemberInvites, refreshAfterWrite, retry, loadHistory,
     scope: remote ? scope : "local",
     signedOut: remote && !browserAuth.pending && !user && !browserAuth.error,
