@@ -24,6 +24,17 @@ export async function loadCleaningHistory(householdId: string, limit: number, si
   return { logs: logs.slice(0, limit), hasMore: logs.length > limit };
 }
 
+/** `month` is YYYY-MM. */
+export async function countCleanings(householdId: string, month: string, signal: AbortSignal) {
+  const [year, number] = month.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  const { count, error } = await createClient().from("cleaning_logs")
+    .select("id", { count: "exact", head: true }).eq("household_id", householdId)
+    .gte("cleaned_on", `${month}-01`).lte("cleaned_on", `${month}-${lastDay}`).abortSignal(signal);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export type CleaningInput = {
   householdId: string;
   cleanerId: string;

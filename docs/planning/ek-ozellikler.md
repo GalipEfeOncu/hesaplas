@@ -9,7 +9,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
-| 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özetin RPC'sini kullanır |
 | 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Tanıtım için; deneme evi hazır |
 | 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
@@ -41,15 +40,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 
 ## Büyüme
-
-### Ay sonu kartı
-
-- **Neden:** evin grubunda paylaşılabilecek, uygulamayı da tanıtan bir görsel.
-- **İlk sürüm:** kayıt sayısı, en çok harcanan kategori ve temizlik sayısı. **Borç, bakiye ve kimin kime ödeyeceği hiçbir zaman yer almaz.** Toplam tutar ve adlar varsayılan olarak kapalıdır. Kart cihazda üretilir, sunucuda saklanmaz.
-- **Veri:** aylık özet RPC'si (`household_month_summary`); harcama sayısını ve kategorileri verir.
-- **Riskler:** ev arkadaşının bilgisinin izinsiz paylaşılması.
-- **Büyüklük:** küçük. **Bağımlılık:** yok.
-- **Bitti:** paylaşmadan önce önizleme var; varsayılan kartta kişisel bilgi yok.
 
 ### Öğrenci evleri
 

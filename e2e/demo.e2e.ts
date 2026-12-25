@@ -62,3 +62,18 @@ test("offers only the first demo page to search engines", async ({ request }) =>
   expect(await (await request.get("/deneme")).text()).not.toContain("noindex");
   for (const path of ["/deneme/kapat", "/deneme/ozet"]) expect(await (await request.get(path)).text()).toContain("noindex");
 });
+
+test("downloads the month card of the sample household without sending it anywhere", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(navigator, { canShare: undefined }));
+  const sent: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET" || /\/(rest|auth)\/v1\//.test(request.url())) sent.push(request.url()); });
+  await page.goto("/deneme/ozet");
+  await page.getByRole("button", { name: "Ay kartını paylaş" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("img")).toHaveAccessibleName(/^Örnek veri\. .+ Ay henüz bitmedi\. \d+ harcama\. En çok harcanan kategori: [^.]+\.$/);
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Görseli indir" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^hesaplas-\d{4}-\d{2}\.png$/);
+  await expect(dialog.getByRole("status")).toHaveText("Görsel indirildi.");
+  expect(sent).toEqual([]);
+});

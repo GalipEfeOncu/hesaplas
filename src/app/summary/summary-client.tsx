@@ -3,12 +3,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { formatCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import { previousMonth, type MonthSummary } from "@/features/household/month-summary";
 import { useHouseholdData } from "@/features/household/use-household-data";
+import MonthCardAction from "./month-card";
 import HouseholdNavigation from "../_components/household-navigation";
 import DemoNavigation from "../deneme/demo-navigation";
 
@@ -90,7 +91,8 @@ export function SummaryView({ household, month, onMonthChange: setMonth }: {
           </p>
         )}
         {summary
-          ? <Summary summary={summary} month={month} unfinished={month === currentMonth} accountHref={household.demo ? "/deneme" : `/dashboard?household=${encodeURIComponent(session.householdId)}`} />
+          ? <Summary summary={summary} month={month} unfinished={month === currentMonth} accountHref={household.demo ? "/deneme" : `/dashboard?household=${encodeURIComponent(session.householdId)}`}
+              card={summary.expenseCount > 0 && <MonthCardAction key={month} summary={summary} month={month} monthName={monthLabel(month)} unfinished={month === currentMonth} householdName={session.householdName} sample={household.demo} cleaningHouseholdId={household.remote ? session.householdId : undefined} />} />
           : household.summaryLoading && <p className="summary-panel" role="status">Aylık özet hazırlanıyor…</p>}
       </div>
     </main>
@@ -105,7 +107,7 @@ function comparison({ totalCents, previousTotalCents }: MonthSummary, month: str
   return `${previous} toplamından ${formatCurrency(Math.abs(difference))} ${difference > 0 ? "fazla" : "az"}.`;
 }
 
-function Summary({ summary, month, unfinished, accountHref }: { summary: MonthSummary; month: string; unfinished: boolean; accountHref: string }) {
+function Summary({ summary, month, unfinished, accountHref, card }: { summary: MonthSummary; month: string; unfinished: boolean; accountHref: string; card: ReactNode }) {
   const largest = summary.categories[0]?.totalCents ?? 0;
   return (
     <>
@@ -115,6 +117,7 @@ function Summary({ summary, month, unfinished, accountHref }: { summary: MonthSu
           <strong>{formatCurrency(summary.totalCents)}</strong>
           <p>{summary.expenseCount} harcama</p>
           <p>{comparison(summary, month)}{unfinished && " Bu ay henüz bitmedi."}</p>
+          {card}
         </section>
 
         <section className="summary-panel summary-categories" aria-labelledby="summary-categories-title">

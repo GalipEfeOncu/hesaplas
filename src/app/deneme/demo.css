@@ -9,7 +9,7 @@ html:has(.demo-bar) { scroll-padding-top: 5rem; }
 .demo-household { min-width: 0; display: flex; align-items: center; gap: 9px; margin-left: 5px; }
 
 /* A form can cover the whole phone screen, so it repeats the label. */
-.demo-bar ~ * :is(.expense-modal, .payment-modal)::before { content: "Örnek veri"; flex: 0 0 auto; padding: 6px 22px; background: var(--warning-surface); color: var(--warning); font-size: .875rem; font-weight: 700; }
+body:has(.demo-bar) :is(.expense-modal, .payment-modal)::before { content: "Örnek veri"; flex: 0 0 auto; padding: 6px 22px; background: var(--warning-surface); color: var(--warning); font-size: .875rem; font-weight: 700; }
 
 @media (max-width: 560px) {
   .demo-bar > div { gap: .25rem; }

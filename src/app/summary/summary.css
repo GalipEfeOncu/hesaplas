@@ -48,3 +48,12 @@
   .summary-main { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
   .summary-heading, .summary-main > :is(.inline-error, [role="status"]) { grid-column: 1 / -1; }
 }
+
+.summary-card-action { margin: .5rem 0 0 -4px; }
+.month-card-preview { width: min(100%, 360px, 42dvh); aspect-ratio: 4 / 5; border: 1px solid var(--border-subtle); margin: 0 auto .75rem; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-surface); background: var(--surface-soft); color: var(--text-muted); }
+.month-card-preview img { display: block; width: 100%; height: auto; }
+.month-card-preview p { margin: 1rem; }
+.month-card-switch { width: 100%; min-height: 48px; justify-content: space-between; font-size: 1rem; }
+.month-card-note { margin: .5rem 0 0; color: var(--text-muted); font-size: .875rem; }
+.month-card-note:empty { margin: 0; }
+.month-card-note:not(:empty) + .primary-action { margin-top: .5rem; }
