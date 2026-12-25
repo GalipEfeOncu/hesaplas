@@ -66,6 +66,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54322 -U postgres -d postgres -f supabase/tests/household_cleaning.sql
+      - name: Verify cleaning rotas
+        env:
+          PGPASSWORD: postgres
+        run: psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54322 -U postgres -d postgres -f supabase/tests/cleaning_rotas.sql
       - name: Verify household membership management
         env:
           PGPASSWORD: postgres
