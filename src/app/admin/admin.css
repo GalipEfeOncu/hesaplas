@@ -72,6 +72,8 @@
 .admin-search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 18%, transparent); }
 .admin-search input { width: 100%; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; }
 .admin-search input::placeholder { color: var(--text-muted); opacity: 1; }
+/* The panel has its own clear button. */
+.admin-search input::-webkit-search-cancel-button { appearance: none; }
 .admin-search > button { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); }
 .admin-search > button:hover { background: var(--surface-soft); color: var(--text); }
 
