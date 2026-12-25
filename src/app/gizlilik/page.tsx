@@ -62,7 +62,7 @@ export default function PrivacyPage() {
             </div>
             <div>
               <dt>Temizlik</dt>
-              <dd>Temizlenen alan, temizleyen kişi, tarih, kaydı giren kişi ve eve özel eklenen alan adları.</dd>
+              <dd>Temizlenen alan, temizleyen kişi, tarih, kaydı giren kişi ve eve özel eklenen alan adları. Temizlik sırası kurulursa sıradaki kişiler, sıklık ve sıradaki tarih. Evden ayrılan kişi sıradan çıkar.</dd>
             </div>
             <div>
               <dt>İşlem geçmişi</dt>
