@@ -27,6 +27,7 @@ Ev arkadaşlarının ortak harcama ve temizlik kayıtlarını tuttuğu, telefon 
 - **Özel paylar:** toplam sabit kalır, elle değiştirilen paylar korunur, kalan otomatik paylara dağılır.
 - **Migration:** uygulanmış dosyayı değiştirme, yenisini ekle. Yeni tabloda RLS (satır bazlı erişim kuralı) aç, yetkileri açıkça ver.
 - **SQL testi:** her veritabanı değişikliğine test yaz ve `.github/workflows/quality.yml` dosyasına ekle.
+- **SQL önerileri:** `supabase-postgres-best-practices` skill'i genel tavsiyedir; bu dosyayla çelişirse bu dosya geçerli (para `numeric` değil, kuruş). RLS kurallarında çağrılan fonksiyonlardan `authenticated` yetkisini kaldırma, sorgular hata verir.
 - **Gizli anahtarlar:** `SUPABASE_SECRET_KEY` ve `TELEGRAM_*` yalnızca sunucuda kullanılır.
 - **Hatalar:** kullanıcıya `householdErrorMessage` ile Türkçe mesaj göster; Supabase hataları `Error` nesnesi değildir.
 - **Arayüz:** metinler Türkçe. Tasarımda `PRODUCT.md`, `DESIGN.md` ve `impeccable` skill'ini, erişilebilirlik kontrolünde `web-design-guidelines` skill'ini kullan. Tasarım ekran görüntülerini istenmedikçe paylaşma.
