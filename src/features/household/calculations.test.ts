@@ -6,7 +6,7 @@ import {
   simplifyDebts,
   splitAmount,
 } from "./calculations";
-import type { Expense, Member } from "./types";
+import type { DebtPayment, Expense, Member } from "./types";
 
 const members: Member[] = [
   { id: "a", householdId: "home", name: "A", role: "owner", active: true, joinedAt: "2026-09-01" },
@@ -52,6 +52,17 @@ describe("calculateBalances", () => {
       { memberId: "c", amountCents: -75000 },
       { memberId: "d", amountCents: -75000 },
     ]);
+  });
+
+  it("counts a payment only after its confirmation", () => {
+    // supabase/tests/payment_confirmation.sql expects the same balances for the same records.
+    const payment = (id: string, fromMemberId: string, amountCents: number, pending?: boolean): DebtPayment =>
+      ({ id, householdId: "home", fromMemberId, toMemberId: "a", amountCents, paidAt: "2026-09-19", note: "", pending, createdAt: "2026-09-19T10:00:00.000Z" });
+    const balances = (pending?: boolean) => calculateBalances(members.slice(0, 3), [expense("a", 90000, ["a", "b", "c"])],
+      [payment("p1", "c", 5000), payment("p2", "b", 10000, pending)]).map((balance) => balance.amountCents);
+
+    expect(balances(true)).toEqual([55000, -30000, -25000]);
+    expect(balances()).toEqual([45000, -20000, -25000]);
   });
 
   it("only charges selected participants", () => {

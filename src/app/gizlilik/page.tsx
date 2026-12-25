@@ -58,7 +58,11 @@ export default function PrivacyPage() {
             </div>
             <div>
               <dt>Harcama ve ödemeler</dt>
-              <dd>Tutar, tarih, açıklama, kategori, ödeyen kişi, kişi payları, üyeler arasındaki ödemeler, kapatılan dönemler ve kaydı giren hesap. Tekrarlayan gider eklenirse ayın günü, tutar, ödeyen, paylaşanlar ve hangi ayların onaylandığı veya atlandığı. Uygulama para aktarmaz; banka veya kart bilgisi istemez.</dd>
+              <dd>Tutar, tarih, açıklama, kategori, ödeyen kişi, kişi payları, üyeler arasındaki ödemeler ve onaylandıkları zaman, kapatılan dönemler ve kaydı giren hesap. Tekrarlayan gider eklenirse ayın günü, tutar, ödeyen, paylaşanlar ve hangi ayların onaylandığı veya atlandığı. Uygulama para aktarmaz; kart bilgisi veya banka şifresi istemez.</dd>
+            </div>
+            <div>
+              <dt>IBAN</dt>
+              <dd>Yalnızca sen eklersen tutulur. Sana borcu olan ev arkadaşın ödeme yaparken kopyalayabilsin diye o evin üyelerine gösterilir. İşlem geçmişine ve Telegram’a yazılmaz.</dd>
             </div>
             <div>
               <dt>Temizlik</dt>
@@ -100,7 +104,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-sharing">
           <h2 id="privacy-sharing">Kimler görür, kimlere aktarılır?</h2>
           <ul>
-            <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, alışveriş listesini, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
+            <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, eklenen IBAN’ları, alışveriş listesini, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
             <li><strong>Davet ettiğin kişi</strong> evin adını, evdeki adını, kullanıcı adını, evdeki kişi sayısını ve davetin son tarihini görür. Evin kayıtlarını ancak katılınca görür.</li>
             <li><strong>Seni davet eden evin sahibi</strong> yazdığı kullanıcı adının var olduğunu ve daveti reddedip reddetmediğini görür. Katılırsan ev üyeleri evde kullandığın adı görür. Kullanıcı adları hiçbir yerde listelenmez ve aranamaz; seni davet etmek isteyen, adını tam yazmalıdır.</li>
             <li><strong>Uygulama yöneticisi</strong> hizmeti yönetmek için hesapların adını, e-postasını, son giriş zamanını ve ev üyeliklerini görebilir.</li>
@@ -124,7 +128,7 @@ export default function PrivacyPage() {
 
         <section aria-labelledby="privacy-deletion">
           <h2 id="privacy-deletion">Saklama ve hesap silme</h2>
-          <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır.</p>
+          <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır. IBAN’ını istediğin zaman kaldırabilirsin; evden ayrılınca veya çıkarılınca o evdeki kaydı silinir.</p>
           <p>Bir davet en çok 7 gün geçerlidir; süresi dolan davetler sonraki davet işlemlerinde silinir. Yanlış deneme kayıtları 1 saat sonra geçersiz olur ve sonraki denemede silinir. Hesabın silinince kullanıcı adın, sana gelen ve kullanıcı adıyla gönderdiğin davetler de silinir.</p>
           <ol>
             <li>Açık borç ve alacağını kapat. Ev sahibiysen ve evde başka üye varsa ev sahipliğini devret.</li>

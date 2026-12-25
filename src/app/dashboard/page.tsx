@@ -12,6 +12,7 @@ import DeleteDialog from "./delete-dialog";
 import ExpenseForm from "./expense-form";
 import MemberBalances from "./member-balances";
 import PaymentForm, { type PaymentIntent } from "./payment-form";
+import PendingPayments from "./pending-payments";
 import RecurringExpenses from "./recurring-expenses";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
 import { balanceState, formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
@@ -115,7 +116,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   const activeMemberCount = data.members.filter((member) => member.active).length;
   const currentBalance = open.balances.find((balance) => balance.memberId === session.memberId)?.amountCents ?? 0;
   const canWrite = !remote || account.hasGoogleIdentity;
-  const canRecordPayment = canWrite && open.balances.some((balance) => balance.amountCents < 0);
+  const canRecordPayment = canWrite && open.payable.some((balance) => balance.amountCents < 0);
 
   function captureDialogTrigger() {
     dialogReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -172,7 +173,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   function finishDelete({ kind, record }: OpenRecord) {
     if (kind === "expense") expenseDrafts.current.delete(record.id);
     setPendingDelete(null);
-    setActionStatus(kind === "expense" ? "Harcama silindi." : "Ödeme silindi.");
+    setActionStatus({ expense: "Harcama silindi.", payment: "Ödeme silindi.", rejection: "Ödeme kaydı kaldırıldı." }[kind]);
     window.requestAnimationFrame(() => document.getElementById("activity-title")?.focus());
   }
 
@@ -257,6 +258,18 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
         </div>
 
         <div className="dashboard-content">
+          <PendingPayments
+            canAnswer={canWrite}
+            household={household}
+            data={data}
+            payments={open.pendingPayments}
+            memberNames={memberNames}
+            onConfirmed={() => {
+              setActionStatus("Ödeme onaylandı. Bakiyeler güncellendi.");
+              window.requestAnimationFrame(() => document.getElementById("activity-title")?.focus());
+            }}
+            onReject={(record) => requestDelete({ kind: "rejection", record })}
+          />
           <ActivityFeed
             canEdit={canWrite}
             expenses={data.expenses}
@@ -294,10 +307,10 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
         open={paymentFormOpen && canWrite}
         household={household}
         data={data}
-        balances={open.balances}
+        balances={open.payable}
         intent={paymentIntent}
         onClose={closePaymentForm}
-        onSaved={() => { setActionStatus("Yapılan ödeme kaydedildi."); closePaymentForm(); }}
+        onSaved={(message) => { setActionStatus(message); closePaymentForm(); }}
       />
 
       {expenseForm && (

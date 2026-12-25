@@ -25,6 +25,7 @@ export function splitAmount(amountCents: number, participantIds: string[]) {
   );
 }
 
+/** Mirrors `open_ledger_balances` in SQL. Pending payments change nothing. */
 export function calculateBalances(
   members: Member[],
   expenses: Expense[],
@@ -71,6 +72,7 @@ export function calculateBalances(
     if (!balances.has(payment.toMemberId)) {
       throw new Error(`Unknown payment recipient: ${payment.toMemberId}`);
     }
+    if (payment.pending) continue;
 
     balances.set(payment.fromMemberId, (balances.get(payment.fromMemberId) ?? 0) + payment.amountCents);
     balances.set(payment.toMemberId, (balances.get(payment.toMemberId) ?? 0) - payment.amountCents);
@@ -79,6 +81,17 @@ export function calculateBalances(
   return members.map((member) => ({
     memberId: member.id,
     amountCents: balances.get(member.id) ?? 0,
+  }));
+}
+
+/** What can still be recorded: a pending payment uses up its sender's debt and its recipient's credit. Same limit as in SQL. */
+export function payableBalances(balances: Balance[], pendingPayments: DebtPayment[]): Balance[] {
+  const total = (payments: DebtPayment[]) => payments.reduce((sum, payment) => sum + payment.amountCents, 0);
+  return balances.map(({ memberId, amountCents }) => ({
+    memberId,
+    amountCents: amountCents < 0
+      ? Math.min(0, amountCents + total(pendingPayments.filter((payment) => payment.fromMemberId === memberId)))
+      : Math.max(0, amountCents - total(pendingPayments.filter((payment) => payment.toMemberId === memberId))),
   }));
 }
 

@@ -8,7 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
 | 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özetin RPC'sini kullanır |
 | 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Tanıtım için; deneme evi hazır |
@@ -35,27 +34,11 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **Bağımlılık:** Cron ve pg_net kurulumu ([telegram.md](../telegram.md)).
 - **Bitti:** Android'de ve ana ekrana eklenmiş iPhone'da bildirim geliyor; başka evin üyesine gitmiyor; çıkış ve hesap silme aboneliği kaldırıyor; sıklık sınırı SQL testinden geçiyor.
 
-### 4. IBAN ve ödeme onayı
 
-İki ayrı iş olarak yapılır.
 
-**IBAN kopyalama (küçük)**
 
-- **Neden:** "Kim kime ödeyecek?" ekranından bankaya geçerken IBAN sohbette aranıyor.
-- **İlk sürüm:** üye isterse IBAN'ını ekler. Ona borcu olan kişi ödeme satırından IBAN'ı ve tutarı kopyalar. Uygulama para göndermez.
-- **Veri:** `member_payment_details` (üye, IBAN). `members` tablosuna sütun eklenmez, çünkü o tablo denetim kaydına yazılır. IBAN denetim kaydına ve Telegram'a girmez. Biçim ve kontrol basamağı doğrulanır.
-- **Riskler:** kişisel veri; yanlış IBAN; ayrılan üyenin bilgisinin kalması.
-- **Bitti:** yalnızca aynı evin etkin üyeleri görüyor; evden ayrılınca ve hesap silinince kayıt siliniyor.
 
-**"Ödedim / aldım" onayı (orta)**
 
-- **Neden:** şu an herhangi bir üye ödeme kaydedebiliyor ve bakiye hemen değişiyor. Alan kişinin haberi olmayabiliyor.
-- **İlk sürüm:** ev sahibinin Ayarlar'dan açıp kapattığı bir ev ayarı; başlangıçta kapalıdır. Kapalıyken ödemeler bugünkü gibi hemen sayılır. Açıkken ödeyen "Ödedim" der, alan "Aldım" ile onaylar veya reddeder. Bakiye yalnızca onayla değişir. Alan kişinin girdiği ödeme doğrudan onaylı sayılır.
-- **Veri:** `debt_payments` tablosuna `status` ve `confirmed_at`; eski kayıtlar onaylı kabul edilir. Onay ve ret için iki RPC. `record_debt_payment_atomic`, `close_settlement_atomic` ve `calculations.ts` yalnızca onaylı ödemeyi sayar; bekleyenler tutar sınırına dahil edilir.
-- **Kararlar:** bekleyen ödeme varken dönem kapanmaz. Üçüncü bir üyenin girdiği ödeme de alan kişinin onayını bekler. Bekleyen ödeme varken ayar kapatılamaz. Cevap gelmezse bekleyen ödeme silinerek dönem açılır.
-- **Riskler:** bakiye mantığı iki yerde değişir.
-- **Bağımlılık:** bildirim olmadan bekleyen onaylar panoda gösterilir.
-- **Bitti:** ayar kapalıyken davranış değişmiyor; bekleyen ödeme hiçbir bakiyeyi değiştirmiyor; TypeScript ve SQL aynı örneklerde aynı sonucu veriyor.
 
 ## Büyüme
 

@@ -47,6 +47,9 @@ A shared household record for expenses and cleaning. It calculates balances from
 - When the payer or a participant of a recurring expense leaves, it stops until a member edits it.
 - Checked items leave the shopping list only when their expense is saved or a member removes them. An abandoned or later deleted expense leaves them on the list, still checked. The expense is kept even if its items could not be taken off.
 - Checking an item sets a state instead of toggling it, so two phones agree. The list refreshes when the screen returns to the front; changes are not saved offline. It holds up to 100 items and stays out of the activity history and Telegram.
+- The owner can turn on payment confirmation, which starts off. While on, a payment entered by anyone but its recipient changes no balance until the recipient confirms it. It still counts toward the payment limit. The recipient can reject it, and any member can delete it. A payment to someone who left counts at once.
+- While a payment waits, the period cannot close, the setting cannot be turned off, and neither side can leave or be removed. Telegram announces a payment only when it starts to count.
+- A member may add one Turkish IBAN per household. Active housemates can see it, and the person who owes copies it with the amount. It never enters the household history or Telegram and is deleted when the member leaves or is removed.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
 - An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.

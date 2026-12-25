@@ -1,4 +1,5 @@
 export const USERNAME_RULES = "Kullanıcı adı 3 ile 20 karakter arasında olmalı; yalnız a-z harfleri, rakam ve alt çizgi içerebilir.";
+export const IBAN_RULES = "IBAN geçerli değil. TR ile başlamalı ve ardından 24 rakam gelmeli; rakamları yeniden kontrol et.";
 
 const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: string]> = [
   ["household membership and Google account", "Bu evde etkin bir üyeliğin ve bağlı bir Google hesabın olmalı."],
@@ -12,6 +13,7 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Too many active invites", "En çok 10 davet açık kalabilir. Aynı türden birini iptal et veya süresinin dolmasını bekle. Adla davette bütün evlerin ve reddedilenler birlikte sayılır."],
   ["Invite not found", "Bu davet artık geçerli değil. Sayfayı yenile."],
   ["Username is not valid", USERNAME_RULES],
+  ["IBAN is not valid", IBAN_RULES],
   ["Member not found", "Bu üye artık evde değil. Sayfayı yenile."],
   ["Name must have", "Ad 2 ile 80 karakter arasında olmalı."],
   ["Open expense not found", "Harcama bulunamadı veya dönem kapatıldığı için silinemez."],
@@ -26,6 +28,11 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Shopping list is full", "Listede en çok 100 ürün durabilir. Önce alınanları listeden çıkar."],
   ["already has a cleaning rota", "Bu alan için zaten bir temizlik sırası var."],
   ["rota needs a member", "Sıraya en az bir kişi ekle."],
+  ["Pending payment not found", "Bu ödeme artık onay beklemiyor. Sayfayı yenile."],
+  ["Only the recipient can answer", "Bu ödemeyi yalnızca parayı alan kişi onaylayabilir."],
+  ["Pending payments must be answered", "Onay bekleyen bir ödeme var. Önce onaylanmalı veya silinmeli."],
+  ["Pending payments already cover", "Onay bekleyen ödemelerle birlikte açık borcu aşıyor. Önce onların onaylanmasını bekle veya tutarı azalt."],
+  ["Member has a pending payment", "Onay bekleyen bir ödemesi olan kişi evden ayrılamaz veya çıkarılamaz. Önce ödeme onaylanmalı veya silinmeli."],
   ["Payment exceeds the open debt", "Tutar açık borçtan fazla olamaz. Güncel borcu kontrol et."],
   ["does not currently owe money", "Seçilen kişinin şu anda borcu yok."],
   ["is not currently owed money", "Seçilen kişinin şu anda alacağı yok."],

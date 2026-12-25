@@ -186,8 +186,9 @@ html[data-density] .settings-invite-form .settings-button--primary { min-height:
 .settings-invite-qr-code { display: grid; justify-items: center; margin: 14px 0 20px; text-align: center; }
 .settings-invite-qr-code strong { font-size: 1.125rem; font-weight: 700; letter-spacing: .035em; user-select: all; }
 .settings-invite-qr-code span { color: var(--text-muted); font-size: .8125rem; }
-.settings-username { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
-.settings-username strong { font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+:is(.settings-username, .settings-iban) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
+:is(.settings-username, .settings-iban) strong { font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.settings-iban-remove { margin-inline-end: auto; }
 .settings-block-action { margin-top: 14px; }
 .settings-inline-notice { min-height: 21px; margin: 10px 0 2px; color: var(--text-muted); font-size: .8125rem; }
 .settings-muted { max-width: 65ch; color: var(--text-muted); font-size: .9375rem; }

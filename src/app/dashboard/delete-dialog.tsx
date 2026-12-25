@@ -8,6 +8,7 @@ import { deleteRecord, type Household, type OpenData, type OpenRecord } from "./
 const copy = {
   expense: { title: "Harcamayı sil", settled: "Kapanmış dönemdeki harcamalar silinemez.", failed: "Harcama silinemedi." },
   payment: { title: "Ödemeyi sil", settled: "Kapanmış dönemdeki ödemeler silinemez.", failed: "Ödeme silinemedi." },
+  rejection: { title: "Kaydı kaldır", settled: "Bu ödeme artık onay beklemiyor.", failed: "Ödeme kaydı kaldırılamadı." },
 };
 
 export default function DeleteDialog({ household, data, target, memberNames, onClose, onDeleted }: {
@@ -21,6 +22,8 @@ export default function DeleteDialog({ household, data, target, memberNames, onC
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const text = copy[target.kind];
+  // The recipient can answer while this dialog is open.
+  const pending = target.kind !== "expense" && (data.debtPayments.find((payment) => payment.id === target.record.id) ?? target.record).pending;
 
   function close() {
     if (!deleting) onClose();
@@ -54,7 +57,7 @@ export default function DeleteDialog({ household, data, target, memberNames, onC
         {target.kind === "expense"
           ? <><strong>“{target.record.description}”</strong> kaydı</>
           : <><strong>{memberNames[target.record.fromMemberId] ?? "Bilinmeyen"} → {memberNames[target.record.toMemberId] ?? "Bilinmeyen"}, {formatCurrency(target.record.amountCents)}</strong> ödeme kaydı</>}
-        {" "}ev hesabından kaldırılacak. Bu kayda bağlı açık bakiyeler yeniden hesaplanır.
+        {" "}ev hesabından kaldırılacak. {pending ? "Onay beklediği için bakiyeler değişmez." : "Bu kayda bağlı açık bakiyeler yeniden hesaplanır."}
       </p>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="delete-modal-actions">

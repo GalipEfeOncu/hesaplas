@@ -8,6 +8,8 @@ export type LocalSession = {
   memberId: string;
   memberName: string;
   role: "owner" | "member";
+  /** The owner asks recipients to confirm payments entered by others. */
+  paymentConfirmation?: boolean;
 };
 
 function keyFor(householdId: string, resource: string) {

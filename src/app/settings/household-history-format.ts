@@ -29,6 +29,8 @@ const FIELDS: Record<string, string> = {
   cleaned_on: "Temizlik tarihi",
   recorded_by_member_id: "Kaydeden",
   recorded_by_name: "Kaydeden",
+  payment_confirmation: "Ödeme onayı",
+  status: "Onay",
   amount_cents: "Tutar",
   share_cents: "Pay",
   category: "Kategori",
@@ -58,10 +60,16 @@ const CALENDAR_FIELDS = new Set(["expense_date", "paid_at", "cleaned_on"]);
 
 export const formatTimestamp = (value: string) => TIMESTAMP.format(new Date(value));
 
+/** Most households never use payment confirmation, so its starting values stay out of their history. */
+function isDefault(entry: HouseholdAuditEntry, field: string, value: unknown) {
+  return entry.action !== "update"
+    && ((field === "payment_confirmation" && value === false) || (field === "status" && value === "confirmed"));
+}
+
 /** Fields without a label are internal, mostly raw IDs, and stay hidden. */
 export function auditFields(entry: HouseholdAuditEntry) {
   const values = { ...entry.before_values, ...entry.after_values };
-  return Object.keys(FIELDS).filter((field) => field in values
+  return Object.keys(FIELDS).filter((field) => field in values && !isDefault(entry, field, values[field])
     && (entry.action === "update" || (values[field] !== null && values[field] !== "")));
 }
 
@@ -79,6 +87,8 @@ export function displayText(field: string, value: unknown, entry: HouseholdAudit
   if (field === "join_code_changed") return "Yenilendi";
   if (field === "telegram_group_changed") return "Değişti";
   if (field === "telegram_group_selected") return value ? "Seçildi" : "Seçilmedi";
+  if (field === "payment_confirmation") return value ? "Açık" : "Kapalı";
+  if (field === "status") return value === "pending" ? "Bekliyor" : "Onaylandı";
   if (field === "active") return value ? "Aktif" : entry.entity === "members" ? "Sona erdi" : "Pasif";
   if (field === "member_id" || field.endsWith("_member_id")) return entry.member_names[String(value)] ?? "Bilinmeyen üye";
   return String(value);
@@ -90,6 +100,11 @@ export function entryTitle(entry: HouseholdAuditEntry) {
     if (after?.name !== undefined) return "Ev adı değiştirildi";
     if (after?.join_code_changed) return "Davet kodu yenilendi";
     if (after?.owner_user_id) return "Ev sahipliği devredildi";
+    if (after?.payment_confirmation !== undefined) return after.payment_confirmation ? "Ödeme onayı açıldı" : "Ödeme onayı kapatıldı";
+  }
+  if (entity === "debt_payments") {
+    if (action === "update" && after?.status === "confirmed") return "Ödeme onaylandı";
+    if (action === "delete" && before?.status === "pending") return "Onay bekleyen ödeme kaldırıldı";
   }
   if (entity === "members") {
     if (action === "insert") return "Eve yeni üye katıldı";

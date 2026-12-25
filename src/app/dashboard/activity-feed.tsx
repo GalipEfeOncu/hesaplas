@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Check, Edit2, History, ReceiptText, Search, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Check, Clock, Edit2, History, ReceiptText, Search, Trash2, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { matchesSearch } from "@/features/household/activity-search";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
@@ -289,12 +289,12 @@ export default function ActivityFeed({
               <article>
                 <div className="activity-item-main">
                   <span className="activity-kind"><ArrowRightLeft aria-hidden="true" size={15} /> Yapılan ödeme</span>
-                  {showStatus && (
+                  {item.payment.pending ? <span className="activity-status is-pending"><Clock aria-hidden="true" size={14} /> Onay bekliyor</span> : showStatus && (
                     <span className={`activity-status ${item.payment.settlementRunId ? "is-settled" : "is-open"}`}>
                       {item.payment.settlementRunId ? <><History aria-hidden="true" size={14} /> Geçmişte</> : <><Check aria-hidden="true" size={14} /> Açık</>}
                     </span>
                   )}
-                  <h3>{memberNames[item.payment.fromMemberId] ?? "Bilinmeyen"} ödedi <span>· {memberNames[item.payment.toMemberId] ?? "Bilinmeyen"} aldı</span></h3>
+                  <h3>{memberNames[item.payment.fromMemberId] ?? "Bilinmeyen"} ödedi <span>· {memberNames[item.payment.toMemberId] ?? "Bilinmeyen"} {item.payment.pending ? "henüz onaylamadı" : "aldı"}</span></h3>
                   <p className="activity-meta">{dateLabel(item.payment.paidAt)} · {paymentNote(item.payment)}</p>
                 </div>
                 <strong className="activity-amount">{formatCurrency(item.payment.amountCents)}</strong>

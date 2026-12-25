@@ -7,7 +7,7 @@ import type { Balance } from "@/features/household/types";
 import AmountInput from "./amount-input";
 import DashboardDialog from "./dashboard-dialog";
 import { savedEarlier, savePayment, type Household, type OpenData, type SaveAttempt } from "./household-writes";
-import { paymentChoices } from "./open-account";
+import { awaitsConfirmation, paymentChoices } from "./open-account";
 
 export type PaymentIntent = { from: string; to: string };
 
@@ -16,10 +16,11 @@ export default function PaymentForm({ open, household, data, balances, intent, o
   open: boolean;
   household: Household;
   data: OpenData;
+  /** Without the amounts that pending payments already cover. */
   balances: Balance[];
   intent: PaymentIntent | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
 }) {
   const [requested, setRequested] = useState(intent);
   const [fromId, setFromId] = useState(intent?.from ?? "");
@@ -38,6 +39,9 @@ export default function PaymentForm({ open, household, data, balances, intent, o
   const canRecord = debtors.length > 0 && creditors.length > 0;
   const alreadySaved = savedEarlier(attempt, data.debtPayments);
   const pairUnavailable = Boolean(requested && (requested.from !== choices.fromId || requested.to !== choices.toId));
+  const hasPending = data.debtPayments.some((payment) => payment.pending);
+  const recipientName = data.members.find((member) => member.id === choices.toId)?.name;
+  const confirmationNote = awaitsConfirmation(data.session, data.members, choices.toId) ? `${recipientName} onaylayınca bakiyeler değişir.` : "";
   const unavailable = alreadySaved || pairUnavailable || !canRecord;
 
   function clearErrors() {
@@ -94,7 +98,7 @@ export default function PaymentForm({ open, household, data, balances, intent, o
     if (result.saved) {
       clearDraft();
       setRequested(null);
-      onSaved();
+      onSaved(`Yapılan ödeme kaydedildi. ${confirmationNote}`.trim());
       return;
     }
     setAttempt(result.attempt);
@@ -126,7 +130,7 @@ export default function PaymentForm({ open, household, data, balances, intent, o
           </div>
         ) : unavailable ? (
           <div>
-            <p className="debt-payment-empty">{pairUnavailable ? "Bu kişilerin açık bakiyeleri değişti. Güncel hesap üzerinden ödeme kaydedebilirsin." : "Şu anda kaydedilecek açık bir ödeme eşleşmesi yok."}</p>
+            <p className="debt-payment-empty">{hasPending ? "Bu kişiler arasında kaydedilebilecek borç kalmadı. Onay bekleyen ödemeler de sayılır." : pairUnavailable ? "Bu kişilerin açık bakiyeleri değişti. Güncel hesap üzerinden ödeme kaydedebilirsin." : "Şu anda kaydedilecek açık bir ödeme eşleşmesi yok."}</p>
             {canRecord && <button className="secondary-action" onClick={() => { setRequested(null); clearErrors(); }} type="button">Güncel bakiyelerden seç</button>}
           </div>
         ) : (
@@ -168,7 +172,8 @@ export default function PaymentForm({ open, household, data, balances, intent, o
             <label className="field-label">Not <span>(isteğe bağlı)</span>
               <input maxLength={160} onChange={(event) => setNote(event.target.value)} placeholder="Örn. Borcun bir kısmını ödedi" value={note} />
             </label>
-            <p className="debt-payment-hint" id="payment-limit">Bu ödeme için en fazla {formatCurrency(maxCents)} kaydedebilirsin.</p>
+            <p className="debt-payment-hint" id="payment-limit">Bu ödeme için en fazla {formatCurrency(maxCents)} kaydedebilirsin.{hasPending && " Onay bekleyen ödemeler de sayılır."}</p>
+            {confirmationNote && <p className="debt-payment-hint">{confirmationNote}</p>}
             {error && !amountInvalid && <p className="form-error" role="alert">{error}</p>}
           </>
         )}

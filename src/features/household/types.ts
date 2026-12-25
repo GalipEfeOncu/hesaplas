@@ -7,6 +7,7 @@ export type Member = {
   role: MemberRole;
   active: boolean;
   joinedAt: string;
+  iban?: string;
 };
 
 export type Expense = {
@@ -37,6 +38,8 @@ export type DebtPayment = {
   amountCents: number;
   paidAt: string;
   note: string;
+  /** Waits for the recipient and changes no balance until then. */
+  pending?: boolean;
   createdAt: string;
   settlementRunId?: string;
 };
