@@ -2,6 +2,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { readAllByIds, readAllPages } from "@/lib/supabase/pagination";
 import { requireCompleteExpenseShares } from "./expense-shares";
 import type { LocalSession } from "./local-store";
+import type { MonthSummary } from "./month-summary";
 import type { DebtPayment, Expense, ExpenseShare, Member, SettlementRun, Transfer } from "./types";
 
 type HouseholdRpcResult = {
@@ -44,6 +45,15 @@ type RemoteExpenseParticipant = RemoteParticipant & { expense_id: string };
 type RemoteExpenseWithParticipants = RemoteExpense & {
   expense_participants: RemoteParticipant[];
   last_participant: Pick<RemoteParticipant, "member_id">[];
+};
+
+type RemoteMonthSummary = {
+  total_cents: number;
+  previous_total_cents: number;
+  expense_count: number;
+  categories: { category: string; total_cents: number }[];
+  members: { member_id: string; name: string; active: boolean; paid_cents: number; share_cents: number }[];
+  months: string[];
 };
 
 export class HouseholdMembershipNotFoundError extends Error {
@@ -303,6 +313,22 @@ export async function loadRemoteActivityHistory(session: LocalSession) {
     loadSettlementRuns(session, supabase, activity),
   ]);
   return { expenses, payments, runs };
+}
+
+/** `month` is YYYY-MM. */
+export async function loadRemoteMonthSummary(session: LocalSession, month: string): Promise<MonthSummary> {
+  const { data, error } = await createClient().rpc("household_month_summary", { p_household_id: session.householdId, p_month: `${month}-01` });
+  if (error) throw error;
+  const row = data as RemoteMonthSummary;
+  return {
+    totalCents: row.total_cents,
+    previousTotalCents: row.previous_total_cents,
+    expenseCount: row.expense_count,
+    categories: row.categories.map(({ category, total_cents }) => ({ category, totalCents: total_cents })),
+    members: row.members.map(({ member_id, name, active, paid_cents, share_cents }) =>
+      ({ memberId: member_id, name, active, paidCents: paid_cents, shareCents: share_cents })),
+    months: row.months,
+  };
 }
 
 export async function createRemoteDebtPayment(

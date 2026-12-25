@@ -26,6 +26,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 - "Kim kime ödeyecek?" previews the transfers. A period closes only when a member confirms it, never automatically or at month end.
 - Closing a period archives its open expenses and payments together. The next calculation uses only records added since.
 - A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
+- The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
+- Searching the activity list covers closed periods from the start. The person filter means the payer.
 - The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
 
 ## Capabilities and Constraints

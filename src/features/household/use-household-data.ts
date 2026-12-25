@@ -11,6 +11,7 @@ import {
   loadRemoteActivityHistory,
   loadRemoteHouseholdSession,
   loadRemoteMembers,
+  loadRemoteMonthSummary,
   loadRemoteOpenLedger,
   loadRemoteSettlementRuns,
 } from "./data-service";
@@ -22,6 +23,7 @@ import {
   getMyUsername, listHouseholdInvites, listMemberInvites, listReceivedInvites, type HouseholdInvite, type MemberInvite, type ReceivedInvite,
 } from "./invite-service";
 import { listRemoteHouseholds, type HouseholdSummary } from "./membership-service";
+import { summarizeMonth, type MonthSummary } from "./month-summary";
 import { RequestCache } from "./request-cache";
 import type { SettlementRun } from "./types";
 
@@ -45,6 +47,7 @@ const memberCache = new RequestCache<Members>();
 const ledgerCache = new RequestCache<Ledger>();
 const runCache = new RequestCache<Runs>();
 const historyCache = new RequestCache<History>();
+const monthSummaryCache = new RequestCache<MonthSummary>();
 const remote = isSupabaseConfigured();
 
 type BrowserAuth = { user: User | null; scope: string | null; pending: boolean; error?: unknown };
@@ -68,6 +71,7 @@ function clearCaches() {
   ledgerCache.clear();
   runCache.clear();
   historyCache.clear();
+  monthSummaryCache.clear();
 }
 
 function publishAuth(user: User | null, error?: unknown) {
@@ -278,10 +282,12 @@ export function useUsername() {
 
 type Options = {
   membership?: boolean; members?: boolean; ledger?: boolean; runs?: boolean | "local"; households?: boolean; invites?: boolean;
+  /** YYYY-MM */
+  summaryMonth?: string;
 };
 
 export function useHouseholdData(requestedId: string | null, {
-  membership = true, members = false, ledger = false, runs = false, households = false, invites = false,
+  membership = true, members = false, ledger = false, runs = false, households = false, invites = false, summaryMonth,
 }: Options = {}) {
   const browserAuth = useBrowserAuth();
   const { user, scope, pending } = browserAuth;
@@ -326,6 +332,14 @@ export function useHouseholdData(requestedId: string | null, {
   const memberQuery = useResource(memberCache, sessionKey, readMembers, Boolean(session) && members);
   const ledgerQuery = useResource(ledgerCache, sessionKey, readLedger, Boolean(session) && ledger);
   const runQuery = useResource(runCache, sessionKey, readRuns, Boolean(session) && (runs === true || (runs === "local" && !remote)));
+  const summaryKey = sessionKey && summaryMonth ? JSON.stringify([sessionKey, summaryMonth]) : null;
+  const readSummary = useCallback(async () => {
+    if (!session || !summaryMonth) throw new Error("Ev oturumu sona erdi.");
+    return remote
+      ? loadRemoteMonthSummary(session, summaryMonth)
+      : summarizeMonth(readLocalMembers(session), readLocalExpenses(session), summaryMonth);
+  }, [session, summaryMonth]);
+  const summaryQuery = useResource(monthSummaryCache, summaryKey, readSummary, Boolean(summaryKey));
   const householdListKey = cacheKey(remote ? scope : "local", null);
   const householdQuery = useResource(householdListCache, householdListKey, readHouseholds, households);
   const inviteHouseholdId = remote && session?.role === "owner" ? session.householdId : null;
@@ -336,7 +350,9 @@ export function useHouseholdData(requestedId: string | null, {
   const account = useMemo(() => remote ? user && toAccountSnapshot(user) : LOCAL_ACCOUNT, [user]);
   const authorized = () => !remote || (scope !== null && auth.scope === scope);
 
-  function expireHouseholdList() {
+  /** The household list and monthly summaries are totals of the records changed here. */
+  function expireTotals() {
+    monthSummaryCache.clear();
     if (householdListKey) householdListCache.expire(householdListKey);
   }
 
@@ -345,7 +361,7 @@ export function useHouseholdData(requestedId: string | null, {
     const { members, ...ledger } = value;
     memberCache.set(sessionKey, members, FRESH_FOR);
     ledgerCache.set(sessionKey, ledger, FRESH_FOR);
-    expireHouseholdList();
+    expireTotals();
     if (localRuns) runCache.set(sessionKey, localRuns, FRESH_FOR);
   }
 
@@ -354,14 +370,14 @@ export function useHouseholdData(requestedId: string | null, {
     const explicitKey = cacheKey(scope, next.householdId);
     if (explicitKey) membershipCache.set(explicitKey, next, FRESH_FOR);
     if (defaultKey && latest.value?.householdId === next.householdId) membershipCache.set(defaultKey, next, FRESH_FOR);
-    expireHouseholdList();
+    expireTotals();
   }
 
   function updateMembers(update: (members: Members) => Members) {
     if (!sessionKey || !authorized()) return;
     const current = memberCache.get(sessionKey).value;
     if (current) memberCache.set(sessionKey, update(current), FRESH_FOR);
-    expireHouseholdList();
+    expireTotals();
   }
 
   function updateInvites(update: (invites: HouseholdInvite[]) => HouseholdInvite[]) {
@@ -389,7 +405,7 @@ export function useHouseholdData(requestedId: string | null, {
     } else {
       ledgerCache.expire(sessionKey);
     }
-    expireHouseholdList();
+    expireTotals();
     void ledgerQuery.refresh(true);
     if (closed) {
       runCache.expire(sessionKey);
@@ -405,7 +421,7 @@ export function useHouseholdData(requestedId: string | null, {
 
   async function retry() {
     if (browserAuth.error) return refreshAuth();
-    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true), memberInviteQuery.refresh(true)]);
+    await Promise.all([selected.refresh(true), memberQuery.refresh(true), ledgerQuery.refresh(true), runQuery.refresh(true), householdQuery.refresh(true), inviteQuery.refresh(true), memberInviteQuery.refresh(true), summaryQuery.refresh(true)]);
   }
 
   return {
@@ -430,6 +446,9 @@ export function useHouseholdData(requestedId: string | null, {
     ledger: ledgerQuery.value,
     ledgerLoading: ledgerQuery.loading,
     ledgerError: ledgerQuery.error,
+    summary: summaryQuery.value,
+    summaryLoading: summaryQuery.loading,
+    summaryError: summaryQuery.error,
     runs: runQuery.value ?? EMPTY_RUNS,
     runsLoading: runQuery.loading,
     runsError: runQuery.error,
