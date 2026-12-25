@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { createClient } from "@/lib/supabase/client";
-import { deleteCleaningLog, loadCleaningHistory, loadCleaningRotas, recordCleaning, saveCleaningRota, skipCleaningTurn, type CleaningLog } from "./data-service";
+import { countCleanings, deleteCleaningLog, loadCleaningHistory, loadCleaningRotas, recordCleaning, saveCleaningRota, skipCleaningTurn, type CleaningLog } from "./data-service";
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/pagination", () => import("../../lib/supabase/pagination"));
@@ -117,5 +117,23 @@ describe("cleaning data service", () => {
       return new Response(null, { status: 204 });
     });
     await skipCleaningTurn("household", "rota", "a");
+  });
+});
+
+describe("countCleanings", () => {
+  it("counts the cleanings of one month without reading them", async () => {
+    const fetch = mockSupabase((url) => {
+      expect(url.pathname).toBe("/rest/v1/cleaning_logs");
+      expect(url.searchParams.get("household_id")).toBe("eq.household");
+      expect(url.searchParams.getAll("cleaned_on")).toEqual(["gte.2028-02-01", "lte.2028-02-29"]);
+      return new Response(null, { headers: { "content-range": "*/7" } });
+    });
+    await expect(countCleanings("household", "2028-02", new AbortController().signal)).resolves.toBe(7);
+    expect(fetch.mock.calls[0][1]?.method).toBe("HEAD");
+  });
+
+  it("reports a failed count instead of zero", async () => {
+    mockSupabase(() => new Response(null, { status: 403 }));
+    await expect(countCleanings("household", "2026-01", new AbortController().signal)).rejects.toBeDefined();
   });
 });

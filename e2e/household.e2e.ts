@@ -137,6 +137,51 @@ test("sums up a chosen month with what each person paid and their share", async 
   ]);
 });
 
+test("previews the month card and shares exactly that image", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-02-10T12:00:00+03:00"));
+  await page.addInitScript(() => {
+    const shared: string[] = [];
+    Object.assign(window, { shared });
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async (data: ShareData) => {
+        shared.push(Object.keys(data).join(), data.files![0].name, URL.createObjectURL(data.files![0]));
+        throw new DOMException("closed", "AbortError");
+      },
+    });
+  });
+  await openExampleHousehold(page, "/summary", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik"), expense("e2", mert.id, 1001, everyone, "Süt")] });
+  await expect(page.getByRole("region", { name: "Toplam harcama" })).toContainText("0 harcama");
+  const action = page.getByRole("button", { name: "Ay kartını paylaş" });
+  await expect(action).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Önceki kayıtlı ay" }).click();
+  await action.click();
+  const dialog = page.getByRole("dialog", { name: "Ocak 2026 kartı" });
+  const preview = dialog.getByRole("img");
+  const plain = "Ocak 2026. 2 harcama. En çok harcanan kategori: Market.";
+  await expect(preview).toHaveAccessibleName(plain);
+  await dialog.getByRole("switch", { name: "Toplam tutarı göster" }).click();
+  await expect(preview).toHaveAccessibleName(`${plain} Toplam harcama: ₺910,01.`);
+  await dialog.getByRole("switch", { name: "Ev adını ve kişileri göster" }).click();
+  await expect(preview).toHaveAccessibleName(`${plain} Toplam harcama: ₺910,01. Ev: Örnek Ev. Evdekiler: Ada, Mert ve Zeynep.`);
+
+  await dialog.getByRole("button", { name: "Görseli paylaş" }).click();
+  const sameImage = await preview.evaluate(async (image: HTMLImageElement) => {
+    const [fields, name, url] = (window as unknown as { shared: string[] }).shared;
+    const read = async (address: string) => new Uint8Array(await (await fetch(address)).arrayBuffer()).join();
+    return { fields, name, same: await read(url) === await read(image.src), size: [image.naturalWidth, image.naturalHeight] };
+  });
+  expect(sameImage).toEqual({ fields: "files", name: "hesaplas-2026-01.png", same: true, size: [1080, 1350] });
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Kartı kapat" }).click();
+  await expect(action).toBeFocused();
+  await action.click();
+  await expect(preview).toHaveAccessibleName(plain);
+  for (const option of await dialog.getByRole("switch").all()) await expect(option).not.toBeChecked();
+});
+
 test("searches closed records too and clears the filters", async ({ page }) => {
   await openExampleHousehold(page, "/dashboard", {
     expenses: [

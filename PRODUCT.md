@@ -28,6 +28,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - A member can delete an open payment or a cleaning record entered by mistake. Closed periods cannot be changed.
 - A recurring expense is a monthly reminder with a day, amount, payer, and shares. When its day comes, a member checks and confirms it or skips that month. Nothing is added without that.
 - The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
+- A month with expenses can be shared as an image: the month, number of expenses, top category, and number of cleanings. The total, and the household name with its active members, are separate switches that start off every time. Debt, balances, transfers, and who paid what never appear. The image is previewed first, made on the device, and never uploaded or stored.
 - Searching the activity list covers closed periods from the start. The person filter means the payer.
 - Each household has one shared shopping list. Members add, check off, and delete items. “Harcamaya çevir” opens the expense form with the checked items in the description and the category Market; the amount is typed by hand. The list holds no prices.
 - The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
