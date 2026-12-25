@@ -4,7 +4,7 @@ import Link from "next/link";
 import BrandLink from "../_components/brand-logo";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, History, Home, LayoutList, LogOut, Monitor, Palette, RefreshCw, RotateCcw, Search, SlidersHorizontal, Star, UserRound, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, BellRing, Check, ChevronRight, History, Home, LayoutList, LogOut, Monitor, Palette, RefreshCw, RotateCcw, Search, SlidersHorizontal, Star, UserRound, Users } from "lucide-react";
 import { THEMES, getTheme, FONT_OPTIONS, FONT_SIZES, DENSITIES } from "@/features/appearance/appearance-catalog";
 import { usePreferences } from "@/features/appearance/preferences-provider";
 import { beginGoogleSignIn } from "@/features/auth/client";
@@ -12,6 +12,7 @@ import { HouseholdMembershipNotFoundError } from "@/features/household/data-serv
 import { householdErrorMessage } from "@/features/household/errors";
 import { SESSION_KEY } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
+import { forgetPushDevice, pushConfigured, removePushFromAccount } from "@/features/push/device";
 import { createClient } from "@/lib/supabase/client";
 import { DeleteAccount } from "./delete-account";
 import { HouseholdHistory } from "./household-history";
@@ -19,18 +20,20 @@ import { HouseholdInvites } from "./household-invites";
 import { HouseholdManagement } from "./household-management";
 import { IbanSetting } from "./iban-setting";
 import { PaymentConfirmationSetting } from "./payment-confirmation-setting";
+import { PushSettings } from "./push-settings";
 import { TelegramSettings } from "./telegram-settings";
 import { UsernameSetting } from "./username-setting";
 import "./settings.css";
 
-const SECTIONS = [
+const SECTIONS = ([
   { id: "appearance", label: "Görünüm", description: "Tema, yazı tipi ve yazı boyutu", intro: "Bir palet seç. Ev hesabın senin renginde olsun.", icon: Palette },
   { id: "interface", label: "Arayüz", description: "Yoğunluk ve hareket tercihleri", intro: "Sana rahat gelen düzeni ve hareketi seç.", icon: SlidersHorizontal },
   { id: "household", label: "Ev ve üyeler", description: "Ev arkadaşların ve davetler", intro: "Aynı evi, aynı hesabı paylaştığın kişiler.", icon: Users },
   { id: "history", label: "İşlem geçmişi", description: "Kim neyi değiştirdi?", intro: "Evdeki değişiklikleri yapan kişiyi, zamanı ve değişen değerleri gör.", icon: History },
+  { id: "notifications", label: "Telefon bildirimleri", description: "Bu cihaz ve hangi haberlerin geleceği", intro: "Evdeki hareketlerden ve seni bekleyenlerden haberin olsun.", icon: BellRing },
   { id: "telegram", label: "Telegram bildirimleri", description: "Ev grubunu bağla veya gruba katıl", intro: "Ev hesabındaki hareketleri özel Telegram grubunda takip et.", icon: Bell },
   { id: "account", label: "Hesap", description: "Kullanıcı adın ve oturumun", intro: "Hesabın, bağlantın ve oturum bilgilerin.", icon: UserRound },
-] as const;
+] as const).filter(({ id }) => id !== "notifications" || pushConfigured);
 type SectionId = typeof SECTIONS[number]["id"];
 type ThemeFilter = "all" | "light" | "dark" | "favorites";
 const INITIAL_THEME_COUNT = 6;
@@ -59,7 +62,7 @@ function SettingsRoute() {
   const section = isSection(rawSection) ? rawSection : null;
   const requestedId = searchParams.get("household");
   const household = useHouseholdData(requestedId, {
-    membership: section === "household" || section === "history" || section === "telegram" || section === "account",
+    membership: section === "household" || section === "history" || section === "notifications" || section === "telegram" || section === "account",
     members: section === "household",
     invites: section === "household",
   });
@@ -142,8 +145,10 @@ function Settings({ section, requestedId, household }: {
     setAccountError("");
     try {
       if (remote) {
+        await removePushFromAccount();
         const result = await createClient().auth.signOut({ scope: "local" });
         if (result.error) throw result.error;
+        await forgetPushDevice();
       }
       window.localStorage.removeItem(SESSION_KEY);
       window.location.replace("/");
@@ -285,6 +290,10 @@ function Settings({ section, requestedId, household }: {
             {remote && homeStatus === "empty" && <div className="settings-empty"><DetailHeading>Henüz açık bir ev hesabın yok.</DetailHeading><Link className="settings-button" href="/start">Ev hesabına git</Link></div>}
             {remote && homeStatus === "ready" && session && <HouseholdHistory key={session.householdId + session.memberId} householdId={session.householdId} householdName={session.householdName} />}
           </>}
+
+          {activeSection === "notifications" && (accountStatus === "loading" ? <p className="settings-loading" role="status">Hesap bilgilerin yükleniyor…</p>
+            : account ? <PushSettings heading={DetailHeading} />
+            : <section className="settings-block settings-block--first"><p className="settings-muted">Bildirimler hesabına bağlıdır. Açmak için önce giriş yap.</p><button className="settings-button" type="button" onClick={() => navigateSection("account")}>Hesap bölümünü aç</button></section>)}
 
           {activeSection === "telegram" && <>
             {!remote ? <p>Telegram bildirimleri çevrimiçi ev hesaplarında kullanılabilir.</p>

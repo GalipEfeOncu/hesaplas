@@ -12,7 +12,9 @@ import { householdErrorMessage } from "@/features/household/errors";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import type { Balance, Member, SettlementRun, Transfer } from "@/features/household/types";
+import { pushConfigured } from "@/features/push/device";
 import { PaymentDetails } from "./payment-details";
+import { PaymentReminder } from "./payment-reminder";
 import "./settle.css";
 
 const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
@@ -21,12 +23,14 @@ function transferTotal(transfers: Transfer[]) {
   return transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
 }
 
-function TransferList({ transfers, memberById, paymentHref, viewerId, payable = [] }: {
+function TransferList({ transfers, memberById, paymentHref, viewerId, reminderHouseholdId, payable = [] }: {
   transfers: Transfer[];
   memberById: Map<string, Member>;
   paymentHref?: string;
   /** Set for open transfers. Payment details appear on the ones this member owes. */
   viewerId?: string;
+  /** Set when this member can remind the ones who owe them. */
+  reminderHouseholdId?: string;
   /** Balances without the amounts that pending payments already cover. */
   payable?: Balance[];
 }) {
@@ -49,6 +53,9 @@ function TransferList({ transfers, memberById, paymentHref, viewerId, payable = 
             {paymentHref && remainingCents > 0 && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
             {recipient?.active && transfer.fromMemberId === viewerId && remainingCents > 0 && (
               <PaymentDetails recipient={to} iban={recipient.iban} amountCents={remainingCents} reduced={remainingCents < transfer.amountCents} />
+            )}
+            {reminderHouseholdId && sender?.active && transfer.toMemberId === viewerId && remainingCents > 0 && (
+              <PaymentReminder householdId={reminderHouseholdId} memberId={sender.id} memberName={from} />
             )}
           </li>
         );
@@ -240,7 +247,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             )}
 
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} payable={payableBalances(balances, pendingPayments)} />
+              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} reminderHouseholdId={pushConfigured && remote && canWrite && isCurrent ? data.session.householdId : undefined} payable={payableBalances(balances, pendingPayments)} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />
