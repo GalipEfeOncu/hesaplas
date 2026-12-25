@@ -106,3 +106,18 @@ test("closes the period and keeps it in the history", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Dönem kapandı" })).toBeVisible();
   await expect(page.getByText("1 kapanış")).toBeVisible();
 });
+
+for (const { path, ready } of [
+  { path: "/dashboard", ready: "Ev arkadaşlarının net bakiyeleri" },
+  { path: "/settle", ready: "Kapatmayı gözden geçir" },
+  { path: "/settings?section=household", ready: "Örnek Ev" },
+]) {
+  test(`opens ${path} with a stored household without a hydration error`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    await openExampleHousehold(page, path, { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
+    await expect(page.getByLabel(ready).or(page.getByText(ready)).first()).toBeVisible();
+    expect(errors.filter((error) => /hydrat/i.test(error))).toEqual([]);
+  });
+}

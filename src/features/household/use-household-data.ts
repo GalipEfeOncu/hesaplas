@@ -48,9 +48,10 @@ const historyCache = new RequestCache<History>();
 const remote = isSupabaseConfigured();
 
 type BrowserAuth = { user: User | null; scope: string | null; pending: boolean; error?: unknown };
-const INITIAL_AUTH: BrowserAuth = { user: null, scope: null, pending: remote };
+// The server cannot see browser storage, so hydration starts as pending even with sample data.
+const INITIAL_AUTH: BrowserAuth = { user: null, scope: null, pending: true };
 const authListeners = new Set<() => void>();
-let auth = INITIAL_AUTH;
+let auth: BrowserAuth = remote ? INITIAL_AUTH : { ...INITIAL_AUTH, pending: false };
 let authStarted = false;
 let authEpoch = 0;
 let hiddenSince: number | null = null;
@@ -283,8 +284,8 @@ export function useHouseholdData(requestedId: string | null, {
   membership = true, members = false, ledger = false, runs = false, households = false, invites = false,
 }: Options = {}) {
   const browserAuth = useBrowserAuth();
-  const { user, scope } = browserAuth;
-  const stored = useMemo(() => remote && (requestedId || !scope) ? null : readLocalSession(), [requestedId, scope]);
+  const { user, scope, pending } = browserAuth;
+  const stored = useMemo(() => pending || (remote && (requestedId || !scope)) ? null : readLocalSession(), [pending, requestedId, scope]);
   const preferredId = preferredHouseholdId(requestedId, stored);
   const preferredKey = cacheKey(scope, preferredId);
 
