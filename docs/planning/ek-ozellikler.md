@@ -10,7 +10,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 | --- | --- | --- | --- |
 | 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
-| 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
 | 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
 | 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
 | 3 | [Ay sonu kartı](#ay-sonu-kartı) | Küçük | Aylık özetin RPC'sini kullanır |
@@ -68,15 +67,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **Riskler:** bakiye mantığı iki yerde değişir.
 - **Bağımlılık:** bildirim olmadan bekleyen onaylar panoda gösterilir.
 - **Bitti:** ayar kapalıyken davranış değişmiyor; bekleyen ödeme hiçbir bakiyeyi değiştirmiyor; TypeScript ve SQL aynı örneklerde aynı sonucu veriyor.
-
-### 6. Alışveriş listesi
-
-- **Neden:** alınacaklar sohbette kayboluyor. Alışverişi yapan sonra harcamayı ayrıca giriyor.
-- **İlk sürüm:** evin tek ortak listesi: ekle, işaretle, sil. "Harcamaya çevir", işaretli ürünleri açıklamaya yazıp kategorisi Market olan harcama formunu açar. Tutar fişten elle girilir; ürün fiyatı tutulmaz.
-- **Veri:** `shopping_items` (ev, ad, ekleyen, işaretleyen, zaman, `expense_id`; harcama silinince boşalır). Ekleme, işaretleme ve silme RPC'leri. Kaydedilen harcamaya ürünler ayrı bir RPC ile bağlanır.
-- **Riskler:** iki kişinin aynı ürünü alması (ilk sürümde ekran öne gelince yenilenir, canlı eşitleme yok); açıklamanın 160 karakter sınırı; markette çevrimdışı kalma.
-- **Bağımlılık:** yok.
-- **Bitti:** iki telefonda işaretleme çakışmıyor; vazgeçilen harcama ürünleri listede bırakıyor; başka evin listesi görünmüyor.
 
 ## Büyüme
 
