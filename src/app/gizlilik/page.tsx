@@ -112,7 +112,7 @@ export default function PrivacyPage() {
           <h2 id="privacy-browser">Tarayıcında tutulanlar</h2>
           <ul>
             <li><strong>Oturum çerezleri</strong> girişinin açık kalmasını sağlar. Çerezler silinirse oturumunu geri açabilmek için bir kopyası tarayıcının yerel depolamasında tutulur. Çıkış yaptığında ikisi de silinir.</li>
-            <li><strong>Yerel depolama</strong> son açtığın evin bilgisini ve görünüm tercihlerini hatırlar.</li>
+            <li><strong>Yerel depolama</strong> son açtığın evin bilgisini ve görünüm tercihlerini hatırlar. Örnek evi denersen oradaki değişikliklerin de yalnızca burada durur.</li>
             <li><strong>Çevrimdışı önbellek</strong> yalnızca logo, simgeler ve bağlantı yok sayfasını saklar.</li>
           </ul>
           <p>Reklam çerezi kullanılmaz. Bu verileri tarayıcı ayarlarından silebilirsin; silersen yeniden giriş yapman gerekir.</p>
