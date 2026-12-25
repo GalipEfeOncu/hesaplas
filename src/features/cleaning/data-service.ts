@@ -53,3 +53,75 @@ export async function deleteCleaningLog(householdId: string, logId: string) {
   });
   if (error) throw error;
 }
+
+/** Members are in order; the first one is on turn. */
+export type CleaningRota = {
+  id: string;
+  areaId: string;
+  areaName: string;
+  everyDays: number;
+  dueOn: string;
+  active: boolean;
+  members: { id: string; name: string }[];
+};
+
+type RotaRow = {
+  id: string; area_id: string; every_days: number; due_on: string; active: boolean;
+  area: { name: string };
+  turns: { member: { id: string; name: string } }[];
+};
+
+export async function loadCleaningRotas(householdId: string): Promise<CleaningRota[]> {
+  const { data, error } = await createClient().from("cleaning_rotas")
+    .select("id,area_id,every_days,due_on,active,area:cleaning_areas(name),turns:cleaning_rota_members(member:members(id,name))")
+    .eq("household_id", householdId)
+    .order("active", { ascending: false }).order("due_on").order("id")
+    .order("position", { referencedTable: "turns" })
+    .overrideTypes<RotaRow[], { merge: false }>();
+  if (error) throw error;
+  return data.map((row) => ({
+    id: row.id, areaId: row.area_id, areaName: row.area.name, everyDays: row.every_days, dueOn: row.due_on,
+    active: row.active, members: row.turns.map((turn) => turn.member),
+  }));
+}
+
+export type CleaningRotaInput = {
+  id: string;
+  householdId: string;
+  areaId: string;
+  everyDays: number;
+  dueOn: string;
+  active: boolean;
+  memberIds: string[];
+};
+
+export async function saveCleaningRota(input: CleaningRotaInput) {
+  const { error } = await createClient().rpc("save_cleaning_rota", {
+    p_id: input.id,
+    p_household_id: input.householdId,
+    p_area_id: input.areaId,
+    p_every_days: input.everyDays,
+    p_due_on: input.dueOn,
+    p_active: input.active,
+    p_member_ids: input.memberIds,
+  });
+  if (error) throw error;
+}
+
+/** Passes the turn only if this member is still on turn. */
+export async function skipCleaningTurn(householdId: string, rotaId: string, memberId: string) {
+  const { error } = await createClient().rpc("skip_cleaning_turn", {
+    p_household_id: householdId,
+    p_rota_id: rotaId,
+    p_member_id: memberId,
+  });
+  if (error) throw error;
+}
+
+export async function deleteCleaningRota(householdId: string, rotaId: string) {
+  const { error } = await createClient().rpc("delete_cleaning_rota", {
+    p_household_id: householdId,
+    p_rota_id: rotaId,
+  });
+  if (error) throw error;
+}
