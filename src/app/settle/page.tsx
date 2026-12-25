@@ -11,6 +11,7 @@ import { householdErrorMessage } from "@/features/household/errors";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import type { Member, SettlementRun, Transfer } from "@/features/household/types";
+import { PaymentDetails } from "./payment-details";
 import "./settle.css";
 
 const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
@@ -19,10 +20,12 @@ function transferTotal(transfers: Transfer[]) {
   return transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
 }
 
-function TransferList({ transfers, memberById, paymentHref }: {
+function TransferList({ transfers, memberById, paymentHref, viewerId }: {
   transfers: Transfer[];
   memberById: Map<string, Member>;
   paymentHref?: string;
+  /** Set for open transfers. Payment details appear on the ones this member owes. */
+  viewerId?: string;
 }) {
   return (
     <ul className="transfer-list">
@@ -39,6 +42,7 @@ function TransferList({ transfers, memberById, paymentHref }: {
             <div className="transfer-person"><strong>{to}</strong><small>Alacak{recipient?.active === false && " · ayrıldı"}</small></div>
             <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
             {paymentHref && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
+            {recipient?.active && transfer.fromMemberId === viewerId && <PaymentDetails recipient={to} iban={recipient.iban} amountCents={transfer.amountCents} />}
           </li>
         );
       })}
@@ -226,7 +230,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             )}
 
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} />
+              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={data.session.memberId} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />

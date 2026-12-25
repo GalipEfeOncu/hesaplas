@@ -41,6 +41,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - Former members stay on existing records and count in balances, but cannot be added to new expenses.
 - A person can belong to several households. Each browser reopens the household it showed last. “Evlerim” lists them all with the person's own balance.
 - A cleaning by the member on turn passes the turn. A cleaning by someone else moves only the due date. Skipping passes the turn and keeps the date. A record older than the area's latest one, or a deleted record, does not move the rota. A member who leaves drops out of every rota.
+- A member may add one Turkish IBAN per household. Active housemates can see it, and the person who owes copies it with the amount. It never enters the household history or Telegram and is deleted when the member leaves or is removed.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
 - An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.

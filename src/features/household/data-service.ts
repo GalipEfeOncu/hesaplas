@@ -20,6 +20,7 @@ type RemoteMember = {
   role: "owner" | "member";
   active: boolean;
   joined_at: string;
+  payment_details?: { iban: string } | null;
 };
 
 type RemoteMembership = RemoteMember & {
@@ -109,6 +110,7 @@ function toMember(member: RemoteMember): Member {
     role: member.role,
     active: member.active,
     joinedAt: member.joined_at,
+    iban: member.payment_details?.iban,
   };
 }
 
@@ -225,8 +227,8 @@ export async function createRemoteHousehold(householdName: string, memberName: s
 
 export async function loadRemoteMembers(session: LocalSession, supabase = createClient()) {
   const rows = await readAllPages<RemoteMember>((from, to) => supabase.from("members")
-    .select("id, household_id, user_id, name, role, active, joined_at", { count: "exact" }).eq("household_id", session.householdId)
-    .order("joined_at").order("id").range(from, to));
+    .select("id, household_id, user_id, name, role, active, joined_at, payment_details:member_payment_details(iban)", { count: "exact" }).eq("household_id", session.householdId)
+    .order("joined_at").order("id").range(from, to).returns<RemoteMember[]>());
   return rows.map(toMember);
 }
 

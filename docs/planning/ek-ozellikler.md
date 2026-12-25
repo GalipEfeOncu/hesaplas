@@ -8,7 +8,7 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 2 | [IBAN kopyalama, sonra ödeme onayı](#4-iban-ve-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
+| 2 | [Ödeme onayı](#4-ödeme-onayı) | Orta | Aynı ekranları değiştirir; bakiye kuralı dikkat ister |
 | 2 | [Tekrarlayan giderler](#2-tekrarlayan-giderler) | Orta | Her ay aynı kaydı girme işini kaldırır |
 | 2 | [Alışveriş listesi](#6-alışveriş-listesi) | Orta | Bağımsız |
 | 2 | [Deneme evi](#girişsiz-deneme-evi) | Orta | Öğrenci evleri duyurusundan önce gerekir |
@@ -47,17 +47,7 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - **Bağımlılık:** Cron ve pg_net kurulumu ([telegram.md](../telegram.md)).
 - **Bitti:** Android'de ve ana ekrana eklenmiş iPhone'da bildirim geliyor; başka evin üyesine gitmiyor; çıkış ve hesap silme aboneliği kaldırıyor; sıklık sınırı SQL testinden geçiyor.
 
-### 4. IBAN ve ödeme onayı
-
-İki ayrı iş olarak yapılır.
-
-**IBAN kopyalama (küçük)**
-
-- **Neden:** "Kim kime ödeyecek?" ekranından bankaya geçerken IBAN sohbette aranıyor.
-- **İlk sürüm:** üye isterse IBAN'ını ekler. Ona borcu olan kişi ödeme satırından IBAN'ı ve tutarı kopyalar. Uygulama para göndermez.
-- **Veri:** `member_payment_details` (üye, IBAN). `members` tablosuna sütun eklenmez, çünkü o tablo denetim kaydına yazılır. IBAN denetim kaydına ve Telegram'a girmez. Biçim ve kontrol basamağı doğrulanır.
-- **Riskler:** kişisel veri; yanlış IBAN; ayrılan üyenin bilgisinin kalması.
-- **Bitti:** yalnızca aynı evin etkin üyeleri görüyor; evden ayrılınca ve hesap silinince kayıt siliniyor.
+### 4. Ödeme onayı
 
 **"Ödedim / aldım" onayı (orta)**
 

@@ -7,6 +7,7 @@ export type Member = {
   role: MemberRole;
   active: boolean;
   joinedAt: string;
+  iban?: string;
 };
 
 export type Expense = {

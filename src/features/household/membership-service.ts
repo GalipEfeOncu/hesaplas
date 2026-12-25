@@ -45,6 +45,10 @@ export const renameRemoteHousehold = (householdId: string, name: string) =>
 export const renameRemoteMember = (householdId: string, name: string) =>
   callRpc<void>("rename_own_member", { p_household_id: householdId, p_name: name });
 
+/** Null removes it. */
+export const setMyIban = (householdId: string, iban: string | null) =>
+  callRpc<void>("set_my_iban", { p_household_id: householdId, p_iban: iban });
+
 export const leaveRemoteHousehold = (householdId: string) =>
   callRpc<void>("leave_household", { p_household_id: householdId });
 

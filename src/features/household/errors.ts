@@ -1,4 +1,5 @@
 export const USERNAME_RULES = "Kullanıcı adı 3 ile 20 karakter arasında olmalı; yalnız a-z harfleri, rakam ve alt çizgi içerebilir.";
+export const IBAN_RULES = "IBAN geçerli değil. TR ile başlamalı ve ardından 24 rakam gelmeli; rakamları yeniden kontrol et.";
 
 const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: string]> = [
   ["household membership and Google account", "Bu evde etkin bir üyeliğin ve bağlı bir Google hesabın olmalı."],
@@ -12,6 +13,7 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Too many active invites", "En çok 10 davet açık kalabilir. Aynı türden birini iptal et veya süresinin dolmasını bekle. Adla davette bütün evlerin ve reddedilenler birlikte sayılır."],
   ["Invite not found", "Bu davet artık geçerli değil. Sayfayı yenile."],
   ["Username is not valid", USERNAME_RULES],
+  ["IBAN is not valid", IBAN_RULES],
   ["Member not found", "Bu üye artık evde değil. Sayfayı yenile."],
   ["Name must have", "Ad 2 ile 80 karakter arasında olmalı."],
   ["Open expense not found", "Harcama bulunamadı veya dönem kapatıldığı için silinemez."],

@@ -16,11 +16,11 @@ export function payment(id: string, fromMemberId: string, toMemberId: string, am
   return { id, householdId, fromMemberId, toMemberId, amountCents, paidAt: "2026-01-06", note: "", createdAt };
 }
 
-type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[] };
+type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[]; ibans?: Record<string, string> };
 
-export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [] }: ExampleData = {}) {
+export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [], ibans = {} }: ExampleData = {}) {
   const members: Member[] = [ada, mert, zeynep].map((member, index) => ({
-    ...member, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt,
+    ...member, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt, iban: ibans[member.id],
   }));
   const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, role: "owner" };
   await page.goto("/gizlilik");
