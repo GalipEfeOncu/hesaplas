@@ -8,7 +8,7 @@ web
 
 ## Users
 
-People who share a home or dorm room and need to coordinate shared expenses and cleaning, mostly from a phone.
+People who share a home or dorm room and need to coordinate shared expenses, shopping, and cleaning, mostly from a phone.
 
 ## Product Purpose
 
@@ -29,6 +29,7 @@ A shared household record for expenses and cleaning. It calculates balances from
 - A recurring expense is a monthly reminder with a day, amount, payer, and shares. When its day comes, a member checks and confirms it or skips that month. Nothing is added without that.
 - The monthly summary shows the total, the difference from the previous month, categories, and what each person paid and their share. It follows the expense date, counts open and closed expenses, and leaves out direct payments. Former members appear in months where they have amounts.
 - Searching the activity list covers closed periods from the start. The person filter means the payer.
+- Each household has one shared shopping list. Members add, check off, and delete items. “Harcamaya çevir” opens the expense form with the checked items in the description and the category Market; the amount is typed by hand. The list holds no prices.
 - The cleaning history records the area, cleaner, date, and who entered it. Members choose a preset, write a one-off area, or save an area for the household.
 - An optional cleaning rota gives one listed area an order of members and a frequency in days. Any member can set it up, change, pause, or remove it. The screen states whose turn it is and when, without penalties, points, or blame.
 
@@ -44,6 +45,8 @@ A shared household record for expenses and cleaning. It calculates balances from
 - A cleaning by the member on turn passes the turn. A cleaning by someone else moves only the due date. Skipping passes the turn and keeps the date. A record older than the area's latest one, or a deleted record, does not move the rota. A member who leaves drops out of every rota.
 - Days follow Istanbul time; day 29 to 31 falls on the last day of shorter months. Months from before a recurring expense was added or while it was paused are never due, and only the last three can wait. A confirmed or skipped month does not come back, even if its expense is deleted.
 - When the payer or a participant of a recurring expense leaves, it stops until a member edits it.
+- Checked items leave the shopping list only when their expense is saved or a member removes them. An abandoned or later deleted expense leaves them on the list, still checked. The expense is kept even if its items could not be taken off.
+- Checking an item sets a state instead of toggling it, so two phones agree. The list refreshes when the screen returns to the front; changes are not saved offline. It holds up to 100 items and stays out of the activity history and Telegram.
 - Deleting an account keeps shared money records under the name “Ayrılan üye”.
 - Every Google account has a unique username, separate from the name used inside a household. It is assigned from the account name and can be changed. Usernames are never listed, searched, or suggested; an invite needs the full one.
 - An invite link or code lasts 7 days and can admit several people. The owner can keep several open and cancel each one. A member leaving or being removed cancels them all.
