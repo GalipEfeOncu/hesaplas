@@ -57,7 +57,9 @@ self.addEventListener("notificationclick", (event) => {
     const open = windows.find((client) => client.url === target) ?? windows[0];
     if (!open) return self.clients.openWindow(target);
     await open.focus().catch(() => undefined);
+    // The page is already there, perhaps with a form open, so it only reads its records again.
+    if (open.url === target) open.postMessage("household-changed");
     // A window this worker does not control cannot be moved to another page.
-    if (open.url !== target) await open.navigate(target).catch(() => self.clients.openWindow(target));
+    else await open.navigate(target).catch(() => self.clients.openWindow(target));
   })());
 });

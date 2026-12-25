@@ -236,7 +236,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
                       <h3>{template.description}</h3>
                       <p><strong>{formatCurrency(template.amountCents)}</strong> · Her ayın {template.dayOfMonth}. günü · {payerLabel(template)} · {template.participants.length} kişi</p>
                       {template.status === "member_left" || former.length > 0
-                        ? <p className="recurring-state">Duraklatıldı. {stoppedText(former)}</p>
+                        ? <p className="recurring-state">Duraklatıldı. {stoppedText(former, template.status === "paused")}</p>
                         : template.status === "paused" && <p className="recurring-state">Duraklatıldı</p>}
                       <div className="recurring-actions">
                         <button className="secondary-action" aria-label={`${template.description}: Düzenle`} disabled={busy} onClick={() => openForm(template)} type="button">Düzenle</button>
@@ -312,8 +312,9 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
   );
 }
 
-function stoppedText(former: string[]) {
+/** A template that someone paused by hand stays paused after it is edited. */
+function stoppedText(former: string[], pausedByHand = false) {
   return former.length > 0
-    ? `${nameList.format(former)} evden ayrıldı. Yerine geçecek kişiyi seçince devam eder.`
+    ? `${nameList.format(former)} evden ayrıldı. ${pausedByHand ? "Önce yerine geçecek kişiyi seç, sonra devam ettir." : "Yerine geçecek kişiyi seçince devam eder."}`
     : "Kişileri kontrol edip kaydedince devam eder.";
 }
