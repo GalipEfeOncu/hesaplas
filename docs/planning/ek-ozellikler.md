@@ -8,7 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Tanıtım için; deneme evi hazır |
 | 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
 Aynı sıradaki işler birlikte yürütülebilir.
@@ -22,20 +21,11 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 ## Büyüme
 
-### Öğrenci evleri
-
-- **Neden:** yeni evler en çok Eylül ve Şubat dönem başlarında kuruluyor. Bu bir varsayımdır; ölçümle sınanmalı.
-- **İlk sürüm:** öğrenci evi ve yurt odası için bir tanıtım sayfası, yurt panolarına uygun QR'lı bir afiş.
-- **Veri:** değişiklik yok.
-- **Riskler:** kanıtsız kullanıcı sayısı veya yorum kullanmak (yapılmaz); hazır olmayan ürüne ilgi çekmek.
-- **Büyüklük:** küçük. **Bağımlılık:** yok, `/deneme` hazır. Basılı afişteki QR kalıcı olacağı için afiş, alan adından sonra bastırılır.
-- **Bitti:** dönem başında açılan evlerin iki oranı önceki evlerle karşılaştırılabiliyor.
-
 ### Kendi alan adı
 
 - **Neden:** `ev-harcama-takip.vercel.app` ürün adıyla uyuşmuyor ve akılda kalmıyor.
 - **İlk sürüm:** alan adını al, Vercel'e bağla, eski adresleri yönlendir.
-- **Dokunulacak yerler:** Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url` ve `push_dispatch_url`, webhook kaydı, README.
+- **Dokunulacak yerler:** `src/lib/brand.ts` içindeki `SITE_URL` (`/ogrenci/afis` afişindeki QR da buradan gelir; afiş ancak bundan sonra bastırılır), Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url` ve `push_dispatch_url`, webhook kaydı, README.
 - **Riskler:** oturum ve cihaz tercihleri adrese bağlıdır; herkes yeniden giriş yapar, kurulu PWA eski adreste kalır. Yanlış sıra Google girişini bozar: Supabase, izin listesinde olmayan dönüş adresini Site URL'e yönlendirir ve oturum yeni adreste görünmez.
 - **Büyüklük:** orta. **Bağımlılık:** alan adı satın alma kararı.
 - **Bitti:** yeni adreste giriş ve Telegram çalışıyor; eski adres yönlendiriyor; mevcut kullanıcıya yeniden kurulum anlatılıyor.

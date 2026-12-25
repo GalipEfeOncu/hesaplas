@@ -37,6 +37,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // These public assets and client-rendered account pages do not read server-side sessions.
-  matcher: ["/((?!_next/static|_next/image|(?:homes|dashboard|cleaning|settings|settle|shopping|summary|deneme(?:/kapat|/ozet)?)/?$|(?:favicon\\.ico|manifest\\.webmanifest|offline\\.html|sw\\.js)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // These public assets, public pages and client-rendered account pages do not read server-side sessions.
+  matcher: ["/((?!_next/static|_next/image|(?:homes|dashboard|cleaning|settings|settle|shopping|summary|deneme(?:/kapat|/ozet)?|ogrenci(?:/afis)?)/?$|(?:favicon\\.ico|manifest\\.webmanifest|offline\\.html|sw\\.js)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

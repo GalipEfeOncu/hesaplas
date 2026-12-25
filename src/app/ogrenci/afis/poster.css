@@ -1,0 +1,42 @@
+.poster-page { width: min(100%, 210mm); margin: 0 auto; padding: 24px 0 48px; }
+.poster-tools { padding: 0 20px 24px; }
+.poster-tools h1 { margin-bottom: .75rem; font-size: 1.875rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+.poster-tools p { margin-bottom: .75rem; }
+.poster-tools [role="note"] { padding: 12px 14px; border-radius: var(--radius-control); background: var(--warning-surface); }
+
+/* The preview is the printed page at a smaller scale: --mm is one paper millimetre at the frame's width. */
+.poster-frame { container-type: inline-size; }
+.poster-sheet {
+  --mm: calc(100cqw / 210);
+  --accent: #000;
+  --on-accent: #fff;
+  height: calc(297 * var(--mm));
+  padding: calc(14 * var(--mm)) calc(15 * var(--mm));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: "Mada Variable", "Mada", sans-serif;
+  font-size: calc(9 * var(--mm));
+  line-height: 1.2;
+}
+.poster-sheet p { margin: 0; }
+.poster-sheet .brand-logo { width: calc(62 * var(--mm)); color: #000; }
+.poster-sheet h2 { margin: calc(10 * var(--mm)) 0 calc(6 * var(--mm)); font-size: calc(30 * var(--mm)); font-weight: 800; letter-spacing: -.04em; line-height: .98; }
+.poster-lead { font-weight: 550; text-wrap: pretty; }
+/* The code carries its own light margin; pulling it left lines its dark edge up with the text. */
+.poster-code { margin: auto 0 auto calc(-12.5 * var(--mm)); display: grid; grid-template-columns: calc(128 * var(--mm)) minmax(0, 1fr); align-items: center; }
+.poster-code svg { display: block; width: 100%; }
+.poster-code p { font-size: calc(10 * var(--mm)); font-weight: 750; line-height: 1.15; }
+.poster-code p + p { margin-top: calc(6 * var(--mm)); }
+.poster-address { font-size: calc(10 * var(--mm)); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.poster-sheet .poster-terms { margin-top: calc(3 * var(--mm)); font-size: calc(5.5 * var(--mm)); }
+
+@media print {
+  body:has(.poster-page) { min-height: 0; background: #fff; }
+  .poster-page { width: 210mm; padding: 0; }
+  .poster-tools { display: none; }
+  /* One millimetre short, so rounding cannot push an empty second page. */
+  .poster-sheet { height: 296mm; }
+}
