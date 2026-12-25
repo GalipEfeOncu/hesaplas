@@ -76,12 +76,12 @@ Aynı sıradaki işler birlikte yürütülebilir.
 **"Ödedim / aldım" onayı (orta)**
 
 - **Neden:** şu an herhangi bir üye ödeme kaydedebiliyor ve bakiye hemen değişiyor. Alan kişinin haberi olmayabiliyor.
-- **İlk sürüm:** ödeyen "Ödedim" der, alan "Aldım" ile onaylar veya reddeder. Bakiye yalnızca onayla değişir. Alan kişinin girdiği ödeme doğrudan onaylı sayılır.
+- **İlk sürüm:** ev sahibinin Ayarlar'dan açıp kapattığı bir ev ayarı; başlangıçta kapalıdır. Kapalıyken ödemeler bugünkü gibi hemen sayılır. Açıkken ödeyen "Ödedim" der, alan "Aldım" ile onaylar veya reddeder. Bakiye yalnızca onayla değişir. Alan kişinin girdiği ödeme doğrudan onaylı sayılır.
 - **Veri:** `debt_payments` tablosuna `status` ve `confirmed_at`; eski kayıtlar onaylı kabul edilir. Onay ve ret için iki RPC. `record_debt_payment_atomic`, `close_settlement_atomic` ve `calculations.ts` yalnızca onaylı ödemeyi sayar; bekleyenler tutar sınırına dahil edilir.
-- **Açık kararlar:** üçüncü bir üyenin girdiği ödeme onay ister mi? Bekleyen ödeme varken dönem kapanır mı? Öneri: evet, onay ister; hayır, önce sonuçlanmalı.
-- **Riskler:** onaylamayan üye dönemi kilitler (ev sahibine çözüm yolu gerekir); bakiye mantığı iki yerde değişir.
+- **Kararlar:** bekleyen ödeme varken dönem kapanmaz. Üçüncü bir üyenin girdiği ödeme de alan kişinin onayını bekler. Bekleyen ödeme varken ayar kapatılamaz. Cevap gelmezse bekleyen ödeme silinerek dönem açılır.
+- **Riskler:** bakiye mantığı iki yerde değişir.
 - **Bağımlılık:** bildirim olmadan bekleyen onaylar panoda gösterilir.
-- **Bitti:** bekleyen ödeme hiçbir bakiyeyi değiştirmiyor; TypeScript ve SQL aynı örneklerde aynı sonucu veriyor.
+- **Bitti:** ayar kapalıyken davranış değişmiyor; bekleyen ödeme hiçbir bakiyeyi değiştirmiyor; TypeScript ve SQL aynı örneklerde aynı sonucu veriyor.
 
 ### 5. Temizlik sırası
 
