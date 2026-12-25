@@ -8,7 +8,6 @@ Bu dosya tek plan dosyasıdır. Bir özellik tamamlanınca buradan silinir; kal�
 
 | Sıra | İş | Büyüklük | Neden bu sırada |
 | --- | --- | --- | --- |
-| 3 | [Bildirim ve hatırlatma](#3-telefon-bildirimi-ve-borç-hatırlatması) | Büyük | Önceki işlerin olaylarını da taşır |
 | 4 | [Öğrenci evleri](#öğrenci-evleri) | Küçük | Tanıtım için; deneme evi hazır |
 | 5 | [Kendi alan adı](#kendi-alan-adı) | Orta | En son yapılacak |
 
@@ -20,24 +19,6 @@ Aynı sıradaki işler birlikte yürütülebilir.
 - `require_google_identity_for_write` tetikleyicisi oturumsuz yazmayı reddeder. Zamanlanmış bir görev bu yüzden kendi başına harcama ekleyemez.
 - Denetim kaydı (`household_audit_log`) yalnızca listelenen tabloları izler. Yeni tablo için eklenip eklenmeyeceğine ayrıca karar verilir.
 - Yeni kişisel veri; `/gizlilik` metnini, hesap silmeyi ve evden ayrılma akışını da günceller.
-
-## Özellikler
-
-### 3. Telefon bildirimi ve borç hatırlatması
-
-- **Neden:** Telegram kullanmayan evler yeni kaydı görmüyor. Borç istemek de rahatsız edici.
-- **İlk sürüm:** kişi başı açılan Web Push: yeni harcama, bana yapılan ödeme, dönem kapanışı. Alacaklı, kendisine borcu olan kişiye tek dokunuşla nazik bir hatırlatma gönderir.
-- **Veri:** `push_subscriptions` (kullanıcı, uç nokta, anahtarlar) ve `payment_reminders` (gönderen, alan, zaman). `telegram_outbox` gruba bağlı olduğu için ayrı `push_outbox` gerekir; kilit ve tekrar deneme düzeni aynı kalır. `public/sw.js` dosyasına `push` ve `notificationclick`, sunucuya VAPID anahtarları ve bir gönderim kütüphanesi eklenir.
-- **Kurallar:** hatırlatma yalnızca açık borç varken gönderilir; sunucu aynı kişiye sıklığı sınırlar. Metin sabit ve yumuşaktır, kilit ekranında tutar göstermez. Alan kişi hatırlatmaları kapatabilir.
-- **Riskler:** iPhone'da yalnız ana ekrana eklenmiş uygulamada çalışır; izin reddedilirse yeniden sorulamaz (izin ilk açılışta değil, kullanıcı açınca istenir); geçersiz abonelikler temizlenmeli; Telegram ile çift bildirim olabilir.
-- **Bağımlılık:** Cron ve pg_net kurulumu ([telegram.md](../telegram.md)).
-- **Bitti:** Android'de ve ana ekrana eklenmiş iPhone'da bildirim geliyor; başka evin üyesine gitmiyor; çıkış ve hesap silme aboneliği kaldırıyor; sıklık sınırı SQL testinden geçiyor.
-
-
-
-
-
-
 
 ## Büyüme
 
@@ -54,7 +35,7 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 - **Neden:** `ev-harcama-takip.vercel.app` ürün adıyla uyuşmuyor ve akılda kalmıyor.
 - **İlk sürüm:** alan adını al, Vercel'e bağla, eski adresleri yönlendir.
-- **Dokunulacak yerler:** Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url`, webhook kaydı, README.
+- **Dokunulacak yerler:** Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url` ve `push_dispatch_url`, webhook kaydı, README.
 - **Riskler:** oturum ve cihaz tercihleri adrese bağlıdır; herkes yeniden giriş yapar, kurulu PWA eski adreste kalır. Yanlış sıra Google girişini bozar: Supabase, izin listesinde olmayan dönüş adresini Site URL'e yönlendirir ve oturum yeni adreste görünmez.
 - **Büyüklük:** orta. **Bağımlılık:** alan adı satın alma kararı.
 - **Bitti:** yeni adreste giriş ve Telegram çalışıyor; eski adres yönlendiriyor; mevcut kullanıcıya yeniden kurulum anlatılıyor.

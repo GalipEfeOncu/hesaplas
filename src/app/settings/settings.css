@@ -119,6 +119,9 @@ html[data-density] .settings-page .settings-nav-item { min-height: max(44px, var
 .settings-density-preview li b { flex-shrink: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .settings-density-preview > a { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; margin-top: calc(var(--appearance-row-padding, 17px) * .5); color: var(--accent-text); font-size: .8125rem; font-weight: 650; }
 .settings-control-row { display: flex; justify-content: space-between; align-items: center; gap: var(--appearance-gap, 24px); padding-top: calc(var(--appearance-row-padding, 17px) + 9px); border-top: 1px solid var(--border-subtle); }
+.push-choice { padding-block: var(--appearance-row-padding, 17px); }
+.push-choice:first-of-type { margin-top: 12px; }
+.push-choice strong { font-size: .9375rem; font-weight: 650; }
 .settings-footnote { margin: 13px 0 0; color: var(--text-muted); font-size: .8125rem; }
 .settings-reset-row { margin-top: var(--appearance-section-gap, 32px); padding-top: var(--appearance-gap, 24px); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--border-subtle); }
 .settings-reset-row strong { font-size: .875rem; font-weight: 600; }

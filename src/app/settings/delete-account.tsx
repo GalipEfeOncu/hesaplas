@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import DashboardDialog from "../dashboard/dashboard-dialog";
 import { householdErrorMessage } from "@/features/household/errors";
 import { SESSION_KEY } from "@/features/household/local-store";
+import { forgetPushDevice } from "@/features/push/device";
 import { createClient } from "@/lib/supabase/client";
 
 const CONFIRMATION = "SİL";
@@ -23,6 +24,7 @@ async function deleteAccount() {
   }
   // The account is gone, so a failed sign-out request must not look like a failed deletion.
   await createClient().auth.signOut({ scope: "local" }).catch(() => undefined);
+  await forgetPushDevice();
   window.localStorage.removeItem(SESSION_KEY);
   window.location.replace("/");
 }
@@ -84,7 +86,7 @@ export function DeleteAccount({ heading: DetailHeading, householdName, hasGoogle
         <form onSubmit={(event) => void submit(event)}>
           <h2 id="delete-account-title">Hesabın kalıcı olarak silinsin mi?</h2>
           <div id="delete-account-description">
-            <p><strong>Silinir:</strong> Hesaplaş hesabın, kullanıcı adın, e-posta adresin, bekleyen davetlerin, görünüm tercihlerin ve varsa hesabına bağlı Telegram kurulumu.</p>
+            <p><strong>Silinir:</strong> Hesaplaş hesabın, kullanıcı adın, e-posta adresin, bekleyen davetlerin, görünüm ve bildirim tercihlerin, bildirim açtığın cihazların kaydı ve varsa hesabına bağlı Telegram kurulumu.</p>
             <p><strong>“Ayrılan üye” olur:</strong> Eski evlerindeki üyelik adın, işlem geçmişindeki adın ve hesabına bağlı temizlik kayıtlarındaki adın.</p>
             <p><strong>Evde kalır:</strong> Tutarlar, tarihler, paylar, eski temizlik kayıtlarındaki adın, açıklama ve notlara yazılmış adlar ve gönderilmiş Telegram mesajları.</p>
             <p>Bu işlem geri alınamaz.</p>

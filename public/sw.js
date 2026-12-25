@@ -34,3 +34,30 @@ self.addEventListener("fetch", (event) => {
     ));
   }
 });
+
+self.addEventListener("push", (event) => {
+  let message = {};
+  try { message = event.data?.json() ?? {}; } catch { /* Browsers require a notification for every push. */ }
+  event.waitUntil(self.registration.showNotification(message.title || "Hesaplaş", {
+    body: message.body || "Ev hesabında bir gelişme var.",
+    icon: "/icon-192.png",
+    lang: "tr",
+    data: { url: message.url },
+    // A newer message of the same kind replaces the older one.
+    ...(message.tag && { tag: message.tag, renotify: true }),
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/dashboard", self.location.origin);
+  const target = url.origin === self.location.origin ? url.href : new URL("/dashboard", self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const open = windows.find((client) => client.url === target) ?? windows[0];
+    if (!open) return self.clients.openWindow(target);
+    await open.focus().catch(() => undefined);
+    // A window this worker does not control cannot be moved to another page.
+    if (open.url !== target) await open.navigate(target).catch(() => self.clients.openWindow(target));
+  })());
+});

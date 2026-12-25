@@ -8,6 +8,7 @@ import PageAnalytics from "./_components/page-analytics";
 import PwaRegistration from "./_components/pwa-registration";
 import { PreferencesProvider } from "@/features/appearance/preferences-provider";
 import { getPreferencesBootstrapScript } from "@/features/appearance/preferences";
+import { PushRenewal } from "@/features/push/push-renewal";
 
 const brandTitle = `${BRAND_NAME} — ${BRAND_TAGLINE}`;
 const shareImage = { url: "/hesaplas-paylasim.png", width: 1200, height: 630, alt: brandTitle };
@@ -42,7 +43,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: getPreferencesBootstrapScript() }} />
       </head>
       <body>
-        <PreferencesProvider><PwaRegistration />{children}</PreferencesProvider>
+        <PreferencesProvider><PwaRegistration /><PushRenewal />{children}</PreferencesProvider>
         <PageAnalytics />
       </body>
     </html>

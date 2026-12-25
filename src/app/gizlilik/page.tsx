@@ -81,6 +81,10 @@ export default function PrivacyPage() {
               <dd>Seçtiğin tema, yazı tipi, yazı boyutu, yoğunluk, hareket ayarı ve favori temaların.</dd>
             </div>
             <div>
+              <dt>Telefon bildirimi</dt>
+              <dd>Yalnızca bir cihazda açarsan tutulur: cihazının bildirim adresi ve şifreleme anahtarları, son yenilenme zamanı, hangi bildirimleri istediğin, gönderilmeyi bekleyen bildirimler ve sana en son ne zaman ödeme hatırlatması gönderildiği. Hatırlatmayı kimin gönderdiği bildirimle birlikte silinir.</dd>
+            </div>
+            <div>
               <dt>Telegram</dt>
               <dd>Ev sahibi bir grup bağlarsa grubun kimliği, adı ve gönderilmeyi bekleyen bildirimler.</dd>
             </div>
@@ -96,7 +100,7 @@ export default function PrivacyPage() {
           <h2 id="privacy-purpose">Neden ve nasıl işlenir?</h2>
           <p>Bilgiler; sen ve ev arkadaşların uygulamayı kullandıkça, Google ile girişte ve sayfa ziyaretlerinde elektronik ortamda toplanır.</p>
           <ul>
-            <li><strong>Hizmeti sunmak için:</strong> hesabını açmak, evdeki kayıtları göstermek, bakiyeleri hesaplamak, tercihlerini uygulamak ve istenirse Telegram bildirimi göndermek. Hukuki sebep, seninle kurulan kullanım ilişkisinin yürütülmesidir (KVKK md. 5/2-c).</li>
+            <li><strong>Hizmeti sunmak için:</strong> hesabını açmak, evdeki kayıtları göstermek, bakiyeleri hesaplamak, tercihlerini uygulamak ve istenirse telefon veya Telegram bildirimi göndermek. Hukuki sebep, seninle kurulan kullanım ilişkisinin yürütülmesidir (KVKK md. 5/2-c).</li>
             <li><strong>Güven ve iyileştirme için:</strong> ortak kayıtlardaki değişiklikleri izlenebilir tutmak, hizmeti korumak ve hangi sayfaların kullanıldığını ölçmek. Hukuki sebep, temel haklarına zarar vermeyen meşru menfaattir (KVKK md. 5/2-f).</li>
           </ul>
         </section>
@@ -111,6 +115,7 @@ export default function PrivacyPage() {
             <li><strong>Supabase</strong> oturum açma ve veritabanı hizmetini sağlar. Hesap ve ev kayıtları burada tutulur.</li>
             <li><strong>Vercel</strong> uygulamayı yayınlar ve ziyaret ölçümünü yapar.</li>
             <li><strong>Google</strong> hesabınla giriş yapmanı sağlar.</li>
+            <li><strong>Google, Apple, Mozilla veya Microsoft</strong> telefon bildirimini açarsan, tarayıcına göre bildirimi cihazına ulaştırır. İçerik şifreli gider; yalnızca cihazın okuyabilir. Bildirimde evin adı ve işlemi yapan kişinin evdeki adı bulunabilir; tutar, açıklama ve not bulunmaz.</li>
             <li><strong>Telegram</strong> yalnızca ev sahibi bir grup bağlarsa kullanılır. Eklenen, düzenlenen ve silinen harcamalarda işlemi yapan ve ödeyen kişi, tutar, açıklama, kategori ve paylar gruba gönderilir. Silinen ödemelerde taraflar, tutar ve not yer alır. Yeni ödeme ve dönem kapanışında kısa bir bildirim gider. Bot gruptaki diğer sohbet mesajlarını kaydetmez.</li>
           </ul>
           <p>Bu hizmetler, bağlantı sırasında IP adresi gibi teknik kayıtları da işleyebilir. Harcama ve temizlik kayıtların reklam amacıyla kullanılmaz.</p>
@@ -120,7 +125,7 @@ export default function PrivacyPage() {
           <h2 id="privacy-browser">Tarayıcında tutulanlar</h2>
           <ul>
             <li><strong>Oturum çerezleri</strong> girişinin açık kalmasını sağlar. Çerezler silinirse oturumunu geri açabilmek için bir kopyası tarayıcının yerel depolamasında tutulur. Çıkış yaptığında ikisi de silinir.</li>
-            <li><strong>Yerel depolama</strong> son açtığın evin bilgisini ve görünüm tercihlerini hatırlar. Örnek evi denersen oradaki değişikliklerin de yalnızca burada durur.</li>
+            <li><strong>Yerel depolama</strong> son açtığın evin bilgisini, görünüm tercihlerini ve bu cihazda bildirimleri açtığını hatırlar. Örnek evi denersen oradaki değişikliklerin de yalnızca burada durur.</li>
             <li><strong>Çevrimdışı önbellek</strong> yalnızca logo, simgeler ve bağlantı yok sayfasını saklar.</li>
           </ul>
           <p>Reklam çerezi kullanılmaz. Bu verileri tarayıcı ayarlarından silebilirsin; silersen yeniden giriş yapman gerekir.</p>
@@ -129,6 +134,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-deletion">
           <h2 id="privacy-deletion">Saklama ve hesap silme</h2>
           <p>Hesap ve ev kayıtları, sen veya evdeki yetkili kişiler silene kadar saklanır. Silinen bir harcamanın izi evin işlem geçmişinde kalır. Gönderilen Telegram mesajları grupta kalır. IBAN’ını istediğin zaman kaldırabilirsin; evden ayrılınca veya çıkarılınca o evdeki kaydı silinir.</p>
+          <p>Bildirimi kapatınca veya çıkış yapınca o cihazın kaydı silinir. Gönderilen bildirim kuyruktan hemen, gönderilemeyen yaklaşık bir gün sonra silinir. Hesabın silinince cihaz kayıtların ve bildirim tercihlerin de silinir.</p>
           <p>Bir davet en çok 7 gün geçerlidir; süresi dolan davetler sonraki davet işlemlerinde silinir. Yanlış deneme kayıtları 1 saat sonra geçersiz olur ve sonraki denemede silinir. Hesabın silinince kullanıcı adın, sana gelen ve kullanıcı adıyla gönderdiğin davetler de silinir.</p>
           <ol>
             <li>Açık borç ve alacağını kapat. Ev sahibiysen ve evde başka üye varsa ev sahipliğini devret.</li>
