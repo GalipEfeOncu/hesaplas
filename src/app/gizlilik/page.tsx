@@ -6,7 +6,7 @@ import BrandLink from "../_components/brand-logo";
 import "./privacy.css";
 
 // While the contact is empty, the page says it will be added.
-const DATA_CONTROLLER = { name: "Galip Efe Öncü", contact: "" };
+const DATA_CONTROLLER = { name: "Galip Efe Öncü", contact: "g.efeoncu@gmail.com" };
 const UPDATED_ON = { value: "2026-12-25", label: "25 Aralık 2026" };
 
 export const metadata: Metadata = {
