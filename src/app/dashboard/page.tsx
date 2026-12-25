@@ -15,10 +15,12 @@ import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client"
 import { balanceState, formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { useHouseholdData } from "@/features/household/use-household-data";
+import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
 import type { SettlementRun } from "@/features/household/types";
 import { draftFromExpense, newExpenseDraft, type ExpenseDraft } from "./expense-draft";
 import { savedEarlier, type OpenData, type OpenRecord } from "./household-writes";
 import { openAccount } from "./open-account";
+import ShoppingExpenseLink, { shoppingExpenseDraft } from "./shopping-expense-link";
 import "./dashboard.css";
 
 type Household = ReturnType<typeof useHouseholdData>;
@@ -87,7 +89,10 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   const dataError = household.membershipError ?? household.membersError ?? household.ledgerError;
   const [loadError, setLoadError] = useState("");
   const [actionStatus, setActionStatus] = useState("");
-  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft } | null>(null);
+  const [shopping] = useState(() => pendingShoppingExpense(session.householdId));
+  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft } | null>(() =>
+    shopping && { id: null, draft: shoppingExpenseDraft(shopping, data.members, session.memberId) });
+  const [savedExpenseId, setSavedExpenseId] = useState<string | null>(null);
   const [paymentFormOpen, setPaymentFormOpen] = useState(Boolean(paymentIntent));
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
@@ -212,6 +217,9 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
       {loadError && <p className="inline-error" role="alert">{loadError}</p>}
       {dataError != null && <p className="inline-error" role="alert">Ev verileri güncellenemedi. <button type="button" className="secondary-action" onClick={household.retry}>Tekrar dene</button></p>}
 
+      {shopping && <ShoppingExpenseLink shopping={shopping}
+        saved={savedExpenseId === shopping.expenseId || data.expenses.some((expense) => expense.id === shopping.expenseId)} />}
+
       <div className="dashboard-action-status" role="status" aria-atomic="true">{actionStatus}</div>
 
       <div className="dashboard-main" id="main-content" tabIndex={-1}>
@@ -295,7 +303,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
           memberNames={memberNames}
           onClose={closeExpenseForm}
           onDiscard={() => closeExpenseForm(null)}
-          onSaved={() => { setActionStatus(expenseForm.id ? "Harcama güncellendi." : "Harcama eklendi."); closeExpenseForm(null); }}
+          onSaved={() => { setSavedExpenseId(expenseForm.id ?? expenseForm.draft.attempt?.id ?? null); setActionStatus(expenseForm.id ? "Harcama güncellendi." : "Harcama eklendi."); closeExpenseForm(null); }}
         />
       )}
     </main>

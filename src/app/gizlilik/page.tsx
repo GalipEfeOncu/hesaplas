@@ -65,6 +65,10 @@ export default function PrivacyPage() {
               <dd>Temizlenen alan, temizleyen kişi, tarih, kaydı giren kişi ve eve özel eklenen alan adları. Temizlik sırası kurulursa sıradaki kişiler, sıklık ve sıradaki tarih. Evden ayrılan kişi sıradan çıkar.</dd>
             </div>
             <div>
+              <dt>Alışveriş listesi</dt>
+              <dd>Ürün adları, ürünü ekleyen ve işaretleyen üye, bunların zamanı ve ürünün hangi harcamaya bağlandığı.</dd>
+            </div>
+            <div>
               <dt>İşlem geçmişi</dt>
               <dd>Ev, üye, harcama, ödeme ve Telegram bağlantısı kayıtlarında kimin neyi ne zaman eklediği, değiştirdiği veya sildiği; değişen bilgilerin önceki ve sonraki hâli.</dd>
             </div>
@@ -96,7 +100,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-sharing">
           <h2 id="privacy-sharing">Kimler görür, kimlere aktarılır?</h2>
           <ul>
-            <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
+            <li><strong>Ev üyeleri</strong> evdeki adları, harcamaları, ödemeleri, alışveriş listesini, temizlik kayıtlarını ve işlem geçmişini görür. Başka evlerin üyeleri göremez.</li>
             <li><strong>Davet ettiğin kişi</strong> evin adını, evdeki adını, kullanıcı adını, evdeki kişi sayısını ve davetin son tarihini görür. Evin kayıtlarını ancak katılınca görür.</li>
             <li><strong>Seni davet eden evin sahibi</strong> yazdığı kullanıcı adının var olduğunu ve daveti reddedip reddetmediğini görür. Katılırsan ev üyeleri evde kullandığın adı görür. Kullanıcı adları hiçbir yerde listelenmez ve aranamaz; seni davet etmek isteyen, adını tam yazmalıdır.</li>
             <li><strong>Uygulama yöneticisi</strong> hizmeti yönetmek için hesapların adını, e-postasını, son giriş zamanını ve ev üyeliklerini görebilir.</li>

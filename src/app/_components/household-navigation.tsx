@@ -1,4 +1,4 @@
-import { ArrowLeft, ChartNoAxesColumn, ChevronsUpDown, House, Mail, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, ChartNoAxesColumn, ChevronsUpDown, House, Mail, Settings, ShoppingBasket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useReceivedInvites } from "@/features/household/use-household-data";
 import BrandLink from "./brand-logo";
@@ -34,7 +34,7 @@ export function HouseholdHeader({ householdId, householdName, memberCount, backH
   );
 }
 
-export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: HouseholdHeaderProps & { current: "account" | "cleaning" | "summary" }) {
+export default function HouseholdNavigation({ householdId, householdName, memberCount, current }: HouseholdHeaderProps & { current: "account" | "shopping" | "cleaning" | "summary" }) {
   const query = `?household=${encodeURIComponent(householdId)}`;
   return (
     <>
@@ -42,6 +42,9 @@ export default function HouseholdNavigation({ householdId, householdName, member
       <nav className="household-navigation" aria-label="Ev bölümleri">
         <Link href={`/dashboard${query}`} aria-current={current === "account" ? "page" : undefined}>
           <House size={17} aria-hidden="true" /> Ev hesabı
+        </Link>
+        <Link href={`/shopping${query}`} aria-current={current === "shopping" ? "page" : undefined}>
+          <ShoppingBasket size={17} aria-hidden="true" /> Alışveriş
         </Link>
         <Link href={`/cleaning${query}`} aria-current={current === "cleaning" ? "page" : undefined}>
           <Sparkles size={17} aria-hidden="true" /> Temizlik
