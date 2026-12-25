@@ -54,5 +54,6 @@ Bunları ayrı bir test ortamında, gerçek kullanıcı verisi olmadan dene:
 - Davet linkini WhatsApp içi tarayıcıda açınca Google girişi; davet QR kodunu başka bir telefonun kamerasıyla açma.
 - PWA kurulumu ve çevrimdışı sayfası.
 - Görünüm tercihlerinin gerçek hesapla cihazlar arasında eşitlenmesi.
+- Telefon bildiriminin Android'e ve ana ekrana eklenmiş iPhone'a ulaşması ([kabul kontrolü](./bildirimler.md#kabul-kontrolü)). Şifreleme, service worker ve kuyruk otomatik testlerde denenir; gerçek bildirim servisine istek gitmez.
 - Telegram gönderimi ([kabul kontrolü](./telegram.md#kabul-kontrolü)).
 - Canlı veritabanında hangi migration'ların uygulandığı.

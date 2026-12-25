@@ -19,7 +19,7 @@ A mobile-first progressive web app for housemates to record shared expenses and 
 - Reduces open balances to a short list of who pays whom, and archives expenses and repayments together when a period is closed.
 - Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
 - Lets members leave, and owners rename the household, remove members or transfer ownership.
-- Supports Google sign-in, installable PWA behavior, optional household Telegram notifications and per-account appearance preferences.
+- Supports Google sign-in, installable PWA behavior, optional phone and household Telegram notifications and per-account appearance preferences.
 
 ## Getting started
 
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-The admin panel and Telegram notifications are optional. Their server-only variables are listed in `.env.example` and explained in the [admin](./docs/admin-panel.md) and [Telegram](./docs/telegram.md) guides.
+The admin panel, phone notifications and Telegram notifications are optional. Their variables are listed in `.env.example` and explained in the [admin](./docs/admin-panel.md), [phone notification](./docs/bildirimler.md) and [Telegram](./docs/telegram.md) guides.
 
 ### Authentication setup
 
@@ -44,7 +44,7 @@ Without Supabase configuration, Google sign-in and new households are unavailabl
 ## Project structure
 
 - [`src/app/`](./src/app/): pages, API routes, and page-specific components.
-- [`src/features/`](./src/features/): household, cleaning, authentication, appearance, admin, and Telegram logic, with unit tests beside the modules.
+- [`src/features/`](./src/features/): household, cleaning, authentication, appearance, admin, push notification, and Telegram logic, with unit tests beside the modules.
 - [`src/lib/supabase/`](./src/lib/supabase/): browser, server, and admin clients.
 - [`public/`](./public/): PWA icons, service worker, and offline page.
 - [`supabase/`](./supabase/): migrations and SQL tests.
@@ -68,6 +68,7 @@ Row-level security limits household data to its members. The [privacy page](http
 
 - [Product](./PRODUCT.md) and [design system](./DESIGN.md)
 - [Testing](./docs/testing.md)
+- [Phone notifications](./docs/bildirimler.md) (Turkish)
 - [Telegram setup](./docs/telegram.md)
 - [Admin panel](./docs/admin-panel.md)
 - [Planned features](./docs/planning/ek-ozellikler.md) (Turkish, not implemented)

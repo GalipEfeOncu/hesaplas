@@ -293,7 +293,7 @@ function Settings({ section, requestedId, household }: {
 
           {activeSection === "notifications" && (accountStatus === "loading" ? <p className="settings-loading" role="status">Hesap bilgilerin yükleniyor…</p>
             : account ? <PushSettings heading={DetailHeading} />
-            : <section className="settings-block settings-block--first"><p className="settings-muted">Bildirimler hesabına bağlıdır. Açmak için önce giriş yap.</p><button className="settings-button" type="button" onClick={() => navigateSection("account")}>Hesap bölümünü aç</button></section>)}
+            : <section className="settings-block settings-block--first"><p className="settings-muted">Bildirimler hesabına bağlıdır. Açmak için önce giriş yap.</p><button className="settings-button settings-block-action" type="button" onClick={() => navigateSection("account")}>Hesap bölümünü aç</button></section>)}
 
           {activeSection === "telegram" && <>
             {!remote ? <p>Telegram bildirimleri çevrimiçi ev hesaplarında kullanılabilir.</p>

@@ -94,8 +94,8 @@ export function PushSettings({ heading: DetailHeading }: { heading: "h2" | "h3" 
           ? "Bildirimler bu cihazda açık. Oturumu kapatınca kendiliğinden kapanır."
           : "Bildirimler bu cihazda kapalı. Açmak istersen tarayıcın izin soracak."} Bildirimde tutar, açıklama veya not görünmez.</p>
         {status === "on"
-          ? <button className="settings-button" type="button" aria-disabled={busy} onClick={() => void turnOff()}><BellOff size={17} aria-hidden="true" />Bu cihazda kapat</button>
-          : <button className="settings-button settings-button--primary" type="button" aria-disabled={busy} onClick={() => void turnOn()}><Bell size={17} aria-hidden="true" />{busy ? "Açılıyor…" : "Bildirimleri aç"}</button>}
+          ? <button className="settings-button settings-block-action" type="button" aria-disabled={busy} onClick={() => void turnOff()}><BellOff size={17} aria-hidden="true" />Bu cihazda kapat</button>
+          : <button className="settings-button settings-button--primary settings-block-action" type="button" aria-disabled={busy} onClick={() => void turnOn()}><Bell size={17} aria-hidden="true" />{busy ? "Açılıyor…" : "Bildirimleri aç"}</button>}
       </>}
       {error && <div className="settings-error" role="alert">{error}</div>}
       <p className="settings-inline-notice" role="status">{notice}</p>
