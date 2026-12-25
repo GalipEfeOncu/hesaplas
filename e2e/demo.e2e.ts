@@ -66,7 +66,7 @@ test("offers only the first demo page to search engines", async ({ request }) =>
 test("downloads the month card of the sample household without sending it anywhere", async ({ page }) => {
   await page.addInitScript(() => Object.assign(navigator, { canShare: undefined }));
   const sent: string[] = [];
-  page.on("request", (request) => { if (request.method() !== "GET" || /supabase/.test(request.url())) sent.push(request.url()); });
+  page.on("request", (request) => { if (request.method() !== "GET" || /\/(rest|auth)\/v1\//.test(request.url())) sent.push(request.url()); });
   await page.goto("/deneme/ozet");
   await page.getByRole("button", { name: "Ay kartını paylaş" }).click();
   const dialog = page.getByRole("dialog");
