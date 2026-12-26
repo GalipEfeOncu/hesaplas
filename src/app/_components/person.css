@@ -1,0 +1,27 @@
+.person-1 { --person: var(--person-1); --on-person: var(--on-person-1); }
+.person-2 { --person: var(--person-2); --on-person: var(--on-person-2); }
+.person-3 { --person: var(--person-3); --on-person: var(--on-person-3); }
+.person-4 { --person: var(--person-4); --on-person: var(--on-person-4); }
+.person-5 { --person: var(--person-5); --on-person: var(--on-person-5); }
+
+.person-tile { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-tile); background: var(--person); color: var(--on-person); font-size: 1.0625rem; font-weight: 600; line-height: 1; }
+.person-tile--small { width: 28px; height: 28px; font-size: .8125rem; }
+.person-tile > .person-tile { position: absolute; right: -9px; bottom: -7px; width: 22px; height: 22px; box-shadow: 0 0 0 2.5px var(--bg); font-size: .6875rem; }
+
+/* What each person owes or shares, as wide as the amount. Each part needs room for its own text. */
+.share-band { min-height: 56px; margin: 0; padding: 0; display: flex; gap: 3px; border-radius: var(--radius-control); overflow: hidden; list-style: none; }
+.share-band > * { min-width: max-content; padding: 6px 12px; flex: var(--share, 1) 1 0; display: flex; flex-direction: column; justify-content: center; border-radius: var(--radius-inner); background: var(--person); color: var(--on-person); font-size: .875rem; line-height: 1.3; transition: flex-grow 220ms cubic-bezier(.2, .8, .2, 1); }
+.share-band strong { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.share-band > :only-child { padding-inline: 16px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; font-size: 1rem; }
+/* Still measured while the rows stand in for it, so it can come back when there is room. */
+.share-band.is-too-narrow { min-height: 0; height: 0; visibility: hidden; }
+
+.share-rows { margin: 0; padding: 0; list-style: none; }
+.share-rows > li { min-height: 40px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.share-rows > li > span:nth-child(2) { overflow-wrap: anywhere; }
+.share-rows strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.transfer-people { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.transfer-people > svg { margin-inline: 4px; color: var(--text-muted); }
+.transfer-people__name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.transfer-people small { color: var(--text-muted); font-size: .8125rem; }

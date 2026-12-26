@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
 import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TITLE, SHARE_IMAGE, SITE_URL } from "@/lib/brand";
-import "@fontsource-variable/mada";
+import "@fontsource-variable/host-grotesk";
 import "./globals.css";
+import "./_components/person.css";
 import "@/features/appearance/appearance.css";
 import PageAnalytics from "./_components/page-analytics";
 import PwaRegistration from "./_components/pwa-registration";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F5F2",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

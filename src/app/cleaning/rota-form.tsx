@@ -8,6 +8,7 @@ import { moveMember } from "@/features/cleaning/rota";
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { Member } from "@/features/household/types";
+import DateField from "../_components/date-field";
 import DashboardDialog from "../dashboard/dashboard-dialog";
 import AreaOptions from "./area-options";
 
@@ -95,7 +96,7 @@ export default function RotaForm({ householdId, rota, members, memberId, areas, 
             <input type="number" inputMode="numeric" required min={1} max={365} step={1} value={everyDays} onChange={(event) => setEveryDays(event.target.value)} />
           </label>
           <label className="field-label">Sıradaki temizlik
-            <input type="date" required min={rota && rota.dueOn < today ? rota.dueOn : today} max="9999-12-31" value={dueOn} onChange={(event) => setDueOn(event.target.value)} />
+            <DateField required min={rota && rota.dueOn < today ? rota.dueOn : today} max="9999-12-31" value={dueOn} onChange={(event) => setDueOn(event.target.value)} />
           </label>
         </div>
         <fieldset className="participants-field" aria-describedby="rota-order-hint">

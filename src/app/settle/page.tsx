@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import HouseholdNavigation from "../_components/household-navigation";
+import TransferPeople from "../_components/transfer-people";
 import DemoNavigation from "../deneme/demo-navigation";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, CheckCircle2, ChevronDown, Clock, Home } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBalances, formatCurrency, payableBalances, simplifyDebts } from "@/features/household/calculations";
 import { closeRemoteSettlement } from "@/features/household/data-service";
@@ -15,6 +16,7 @@ import type { Balance, Member, SettlementRun, Transfer } from "@/features/househ
 import { pushConfigured } from "@/features/push/device";
 import { PaymentDetails } from "./payment-details";
 import { PaymentReminder } from "./payment-reminder";
+import "../dashboard/dashboard.css";
 import "./settle.css";
 
 const settlementDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
@@ -23,9 +25,9 @@ function transferTotal(transfers: Transfer[]) {
   return transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
 }
 
-function TransferList({ transfers, memberById, paymentHref, viewerId, reminderHouseholdId, payable = [] }: {
+function TransferList({ transfers, members, paymentHref, viewerId, reminderHouseholdId, payable = [] }: {
   transfers: Transfer[];
-  memberById: Map<string, Member>;
+  members: Member[];
   paymentHref?: string;
   /** Set for open transfers. Payment details appear on the ones this member owes. */
   viewerId?: string;
@@ -38,19 +40,17 @@ function TransferList({ transfers, memberById, paymentHref, viewerId, reminderHo
   return (
     <ul className="transfer-list">
       {transfers.map((transfer) => {
-        const sender = memberById.get(transfer.fromMemberId);
-        const recipient = memberById.get(transfer.toMemberId);
+        const sender = members.find((member) => member.id === transfer.fromMemberId);
+        const recipient = members.find((member) => member.id === transfer.toMemberId);
         const from = sender?.name ?? "Eski üye";
         const to = recipient?.name ?? "Eski üye";
         const remainingCents = Math.min(transfer.amountCents, payableCents(transfer.fromMemberId), payableCents(transfer.toMemberId));
         const paymentParams = new URLSearchParams({ payFrom: transfer.fromMemberId, payTo: transfer.toMemberId });
         return (
           <li className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
-            <div className="transfer-person"><strong>{from}</strong><small>Ödeyecek{sender?.active === false && " · ayrıldı"}</small></div>
-            <span className="transfer-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
-            <div className="transfer-person"><strong>{to}</strong><small>Alacak{recipient?.active === false && " · ayrıldı"}</small></div>
+            <TransferPeople members={members} transfer={transfer} />
             <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
-            {paymentHref && remainingCents > 0 && <Link className="text-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet <ArrowRight aria-hidden="true" size={15} /></Link>}
+            {paymentHref && remainingCents > 0 && <Link className="secondary-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet</Link>}
             {recipient?.active && transfer.fromMemberId === viewerId && remainingCents > 0 && (
               <PaymentDetails recipient={to} iban={recipient.iban} amountCents={remainingCents} reduced={remainingCents < transfer.amountCents} />
             )}
@@ -114,6 +114,10 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   const paymentIds = openPayments.map((payment) => payment.id);
   const expenseTotal = openExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
   const paymentTotal = openPayments.reduce((sum, payment) => sum + payment.amountCents, 0);
+  const openRecords = [
+    openExpenses.length > 0 && `${openExpenses.length} harcama (${formatCurrency(expenseTotal)})`,
+    openPayments.length > 0 && `${openPayments.length} ödeme`,
+  ].filter(Boolean).join(" ve ");
   const suggestedTotal = transferTotal(transfers);
   const ledgerVersion = JSON.stringify([expenseIds.slice().sort(), paymentIds.slice().sort(), pendingPayments.map((payment) => payment.id).sort(), expenseTotal, paymentTotal, transfers]);
   const confirmationChanged = reviewedLedger !== null && reviewedLedger !== ledgerVersion;
@@ -190,11 +194,12 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   }
 
   const dashboardHref = `${household.demo ? "/deneme" : "/dashboard"}?household=${encodeURIComponent(data.session.householdId)}`;
+  const back = { href: dashboardHref, label: "Ev hesabına dön" };
 
   return (
     <main className="settle-shell dashboard-shell">
-      {household.demo ? <DemoNavigation current="account" householdName={data.session.householdName} memberCount={data.members.length} />
-        : <HouseholdNavigation current="account" householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} />}
+      {household.demo ? <DemoNavigation back={back} current="account" householdName={data.session.householdName} memberCount={data.members.length} />
+        : <HouseholdNavigation back={back} current="account" householdId={data.session.householdId} householdName={data.session.householdName} memberCount={data.members.filter((member) => member.active).length} />}
 
       {remote && !data.account.hasGoogleIdentity && (
         <aside className="account-upgrade">
@@ -206,7 +211,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
       <section className="settle-main" aria-labelledby="settle-title">
         <div className="settle-heading">
           <h1 id="settle-title">Kim kime ödeyecek?</h1>
-          <p>Öneriler açık harcamalar ve kayıtlı ödemeler üzerinden hesaplanır.</p>
+          {transfers.length > 0 && <p>{transfers.length} ödemeyle herkes ödeşir.</p>}
         </div>
 
         {(dataError != null || retryingLedger) && (
@@ -233,29 +238,21 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
 
         {(!closedRunId || hasOpenItems) && (
           <section className="transfer-card" aria-label="Önerilen ödemeler">
-            {hasOpenItems && (
-              <dl className="settle-totals">
-                <div><dt>{openExpenses.length} açık harcama</dt><dd>{formatCurrency(expenseTotal)}</dd></div>
-                <div><dt>{openPayments.length} kayıtlı ödeme</dt><dd>{formatCurrency(paymentTotal)}</dd></div>
-                <div><dt>Kalan transfer toplamı</dt><dd>{formatCurrency(suggestedTotal)}</dd></div>
-              </dl>
-            )}
-
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} memberById={memberById} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} reminderHouseholdId={pushConfigured && remote && canWrite && isCurrent ? data.session.householdId : undefined} payable={payableBalances(balances, pendingPayments)} />
+              <TransferList transfers={transfers} members={data.members} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} reminderHouseholdId={pushConfigured && remote && canWrite && isCurrent ? data.session.householdId : undefined} payable={payableBalances(balances, pendingPayments)} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />
                 <div>
-                  <h2>{hasOpenItems ? "Bakiye dengede" : "Açık hesap yok"}</h2>
-                  <p>{hasOpenItems ? "Açık kayıtlara göre ödeme önerisi yok." : "Yeni harcamalar ve ödemeler açık hesaba eklenir."}</p>
+                  <h2>{hasOpenItems ? "Evde herkes ödeşti" : "Açık hesap yok"}</h2>
+                  <p>{hasOpenItems ? "Kimsenin kimseye borcu yok." : "Yeni harcamalar ve ödemeler açık hesaba eklenir."}</p>
                 </div>
               </div>
             )}
 
             {pendingPayments.length > 0 && (
               <section className="settle-pending" aria-labelledby="settle-pending-title">
-                <h2 id="settle-pending-title"><Clock aria-hidden="true" size={17} /> Dönem şimdi kapatılamaz</h2>
+                <h2 id="settle-pending-title">Dönem şimdi kapatılamaz</h2>
                 <p>Şu ödemeler onay bekliyor. Parayı alan kişi ev hesabında onaylayınca veya ödeme silinince dönemi kapatabilirsin.</p>
                 <ul>
                   {pendingPayments.map((payment) => (
@@ -270,10 +267,11 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             )}
 
             {hasOpenItems && pendingPayments.length === 0 && (
-              <div className="settle-card-foot">
-                <p>Dönemi kapatınca açık kayıtlar geçmişe taşınır ve bu kayıtlardan doğan bakiyeler açık hesaptan düşer.</p>
-                {canWrite && <button className="secondary-action" aria-disabled={!isCurrent || closing} onClick={openConfirmation} type="button">Kapatmayı gözden geçir <ArrowRight aria-hidden="true" size={17} /></button>}
-              </div>
+              <section className="settle-close" aria-labelledby="settle-close-title">
+                <h2 id="settle-close-title">Dönemi kapat</h2>
+                <p>{openRecords} geçmişe taşınır, bakiyeler açık hesaptan düşer.</p>
+                {canWrite && <button className="secondary-action outline-action" aria-disabled={!isCurrent || closing} onClick={openConfirmation} type="button">Dönemi kapat</button>}
+              </section>
             )}
           </section>
         )}
@@ -298,7 +296,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
             <details className="settlement-history-row" key={run.id}>
               <summary>
                 <time dateTime={run.createdAt}>{settlementDate.format(new Date(run.createdAt))}</time>
-                <span className="history-records">{run.expenseIds.length} harcama · {run.paymentIds?.length ?? 0} kayıtlı ödeme</span>
+                <span className="history-records">{run.expenseIds.length} harcama, {run.paymentIds?.length ?? 0} ödeme</span>
                 <span className="history-total">{formatCurrency(transferTotal(run.transfers))}<small>Önerilen transfer toplamı</small></span>
                 <ChevronDown className="history-chevron" aria-hidden="true" size={18} />
               </summary>
@@ -307,7 +305,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
                   <>
                     <h3>Kapanışta önerilen transferler</h3>
                     <p>Bu öneriler kapanış anındaki bakiyeyi gösterir. Gerçekleşen ödemeler ayrı kaydedilir.</p>
-                    <TransferList transfers={run.transfers} memberById={memberById} />
+                    <TransferList transfers={run.transfers} members={data.members} />
                   </>
                 ) : <p>Kapanışta ödeme önerisi yoktu.</p>}
               </div>
@@ -335,7 +333,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
           {closing && <p className="settle-update" role="status">Dönem kapatılıyor…</p>}
           <div className="settle-dialog-actions">
             <button className="secondary-action" aria-disabled={closing} onClick={() => { if (!closingRef.current) dialog.current?.close(); }} ref={cancelButton} type="button">Vazgeç</button>
-            <button className="secondary-action settle-danger-action" aria-disabled={closing || !isCurrent || confirmationChanged || !hasOpenItems || !canWrite} onClick={() => void closeCurrentPeriod()} type="button">Dönemi kapat</button>
+            <button className="delete-confirm-action" aria-disabled={closing || !isCurrent || confirmationChanged || !hasOpenItems || !canWrite} onClick={() => void closeCurrentPeriod()} type="button">Dönemi kapat</button>
           </div>
         </dialog>
       </section>

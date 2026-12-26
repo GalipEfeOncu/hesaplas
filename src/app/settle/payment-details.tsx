@@ -25,7 +25,7 @@ export function PaymentDetails({ recipient, iban, amountCents, reduced }: {
   if (!iban) return <p className="transfer-details">{recipient} IBAN eklememiş. Ayarlar → Ev ve üyeler bölümünden ekleyebilir.</p>;
   return (
     <div className="transfer-details">
-      <p><span>{recipient} · IBAN</span><strong translate="no">{formatIban(iban)}</strong></p>
+      <p><span>{recipient} IBAN</span><strong translate="no">{formatIban(iban)}</strong></p>
       <div>
         <button className="text-action" type="button" onClick={() => void copy(iban, "IBAN kopyalandı.")}><Copy aria-hidden="true" size={15} /> IBAN’ı kopyala</button>
         {/* Bank apps expect a decimal comma, and some reject a thousands separator. */}

@@ -297,8 +297,8 @@ describe("first-paint bootstrap", () => {
   it("resolves system dark using the actual default catalog id", () => {
     const result = runBootstrap(memoryStorage(), true);
     expect(result.dataset).toMatchObject({ theme: "dark", themeChoice: "system", fontId: "mada" });
-    expect(result.tokens["--bg"]).toBe("#121412");
-    expect(result.meta.content).toBe("#121412");
+    expect(result.tokens["--bg"]).toBe("#181412");
+    expect(result.meta.content).toBe("#181412");
   });
   it("still applies system appearance before paint when browser storage is blocked", () => {
     const storage = memoryStorage();

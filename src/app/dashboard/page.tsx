@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Home, Plus, UserPlus } from "lucide-react";
+import { ChevronRight, Home, UserPlus } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
+import TransferPeople from "../_components/transfer-people";
+import { AddExpenseIcon } from "../_components/section-icons";
+import ShareBand from "../_components/share-band";
 import DemoNavigation from "../deneme/demo-navigation";
 import ActivityFeed from "./activity-feed";
 import DeleteDialog from "./delete-dialog";
@@ -15,7 +18,7 @@ import PaymentForm, { type PaymentIntent } from "./payment-form";
 import PendingPayments from "./pending-payments";
 import RecurringExpenses from "./recurring-expenses";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
-import { balanceState, formatCurrency, formatSignedCurrency } from "@/features/household/calculations";
+import { formatCurrency, formatSignedCurrency, simplifyDebts } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
@@ -49,6 +52,7 @@ function DashboardView({ household }: { household: Household }) {
   const from = searchParams.get("payFrom");
   const to = searchParams.get("payTo");
   const paymentIntent = from && to && from !== to ? { from, to } : null;
+  const addsExpense = searchParams.get("add") === "expense";
   const { account, ledger, members, runs, session } = household;
   const withoutHome = household.remote && Boolean(account)
     && !household.membershipLoading && !household.membershipError && !session;
@@ -65,6 +69,7 @@ function DashboardView({ household }: { household: Household }) {
       household={household}
       data={{ account, session, members, ...ledger, runs }}
       paymentIntent={paymentIntent}
+      addsExpense={addsExpense}
     />;
   }
   if (household.membershipLoading || household.membersLoading || household.ledgerLoading) return <DashboardLoading />;
@@ -87,15 +92,25 @@ function DashboardUnavailable({ error, onRetry }: { error: unknown; onRetry: () 
   );
 }
 
-function Dashboard({ household, data, paymentIntent }: { household: Household; data: DashboardData; paymentIntent: PaymentIntent | null }) {
+function Dashboard({ household, data, paymentIntent, addsExpense }: {
+  household: Household;
+  data: DashboardData;
+  paymentIntent: PaymentIntent | null;
+  /** Someone tapped "Harcama ekle" on another page. */
+  addsExpense: boolean;
+}) {
   const { ledger, members, remote } = household;
   const { account, session } = data;
   const dataError = household.membershipError ?? household.membersError ?? household.ledgerError ?? household.recurringError;
   const [loadError, setLoadError] = useState("");
   const [actionStatus, setActionStatus] = useState("");
   const [shopping] = useState(() => pendingShoppingExpense(session.householdId));
-  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft; fresh: ExpenseDraft; kept: boolean } | null>(() =>
-    shopping && { id: null, draft: shoppingExpenseDraft(shopping, data.members, session.memberId), fresh: newExpenseDraft(data.members, session.memberId), kept: false });
+  const canWrite = !remote || account.hasGoogleIdentity;
+  const [expenseForm, setExpenseForm] = useState<{ id: string | null; draft: ExpenseDraft; fresh: ExpenseDraft; kept: boolean } | null>(() => {
+    if (!shopping && !(addsExpense && canWrite)) return null;
+    const fresh = newExpenseDraft(data.members, session.memberId);
+    return { id: null, draft: shopping ? shoppingExpenseDraft(shopping, data.members, session.memberId) : fresh, fresh, kept: false };
+  });
   const [savedExpenseId, setSavedExpenseId] = useState<string | null>(null);
   const [paymentFormOpen, setPaymentFormOpen] = useState(Boolean(paymentIntent));
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
@@ -104,19 +119,24 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   const expenseDrafts = useRef(new Map<string | null, ExpenseDraft>());
 
   useEffect(() => {
-    if (!paymentIntent) return;
+    if (!paymentIntent && !addsExpense) return;
     const url = new URL(window.location.href);
-    if (!url.searchParams.has("payFrom") && !url.searchParams.has("payTo")) return;
-    url.searchParams.delete("payFrom");
-    url.searchParams.delete("payTo");
+    const intents = ["payFrom", "payTo", "add"].filter((name) => url.searchParams.has(name));
+    if (intents.length === 0) return;
+    for (const name of intents) url.searchParams.delete(name);
     window.history.replaceState(window.history.state, "", url);
-  }, [paymentIntent]);
+  }, [addsExpense, paymentIntent]);
 
   const open = useMemo(() => openAccount(members ?? [], ledger ?? { expenses: [], debtPayments: [] }), [members, ledger]);
   const memberNames = Object.fromEntries(data.members.map((member) => [member.id, member.name]));
   const activeMemberCount = data.members.filter((member) => member.active).length;
   const currentBalance = open.balances.find((balance) => balance.memberId === session.memberId)?.amountCents ?? 0;
-  const canWrite = !remote || account.hasGoogleIdentity;
+  const transfers = simplifyDebts(open.balances);
+  const ownShares = transfers.flatMap(({ fromMemberId, toMemberId, amountCents }) =>
+    toMemberId === session.memberId ? [{ memberId: fromMemberId, amountCents }]
+      : fromMemberId === session.memberId ? [{ memberId: toMemberId, amountCents }] : []);
+  const hasOpenRecords = open.expenses.length > 0 || open.payments.length > 0;
+  const settleHref = household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`;
   const canRecordPayment = canWrite && open.payable.some((balance) => balance.amountCents < 0);
 
   function captureDialogTrigger() {
@@ -192,10 +212,11 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
   }
 
   return (
-    <main className="dashboard-shell dashboard-shell--with-actionbar">
+    <main className="dashboard-shell">
       <a className="skip-link" href="#main-content">İçeriğe geç</a>
-      {household.demo ? <DemoNavigation current="account" householdName={session.householdName} memberCount={activeMemberCount} /> : <HouseholdNavigation
+      {household.demo ? <DemoNavigation current="account" householdName={session.householdName} memberCount={activeMemberCount} onAddExpense={addExpense} /> : <HouseholdNavigation
         current="account"
+        onAddExpense={canWrite ? addExpense : null}
         householdId={session.householdId}
         householdName={session.householdName}
         memberCount={activeMemberCount}
@@ -227,32 +248,50 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
 
       <div className="dashboard-action-status" role="status" aria-atomic="true">{actionStatus}</div>
 
-      <div className="dashboard-main" id="main-content" tabIndex={-1}>
-        <div className="dashboard-sidebar">
-          <section className="account-overview" aria-labelledby="account-title">
+      <div className="home" id="main-content" tabIndex={-1}>
+        <div className="home-account">
+          <section className="home-balance" aria-labelledby="account-title">
             <h1 className="visually-hidden" id="account-title" tabIndex={-1}>Ev hesabı</h1>
-            <div className="account-net">
-              <span>Senin bakiyen · {balanceState(currentBalance)}</span>
-              <strong className={currentBalance > 0 ? "balance-positive" : currentBalance < 0 ? "balance-negative" : "balance-even"}>{formatSignedCurrency(currentBalance)}</strong>
-            </div>
-            <MemberBalances members={open.members} balances={open.balances} currentMemberId={session.memberId} />
-            <div className="account-total">
-              <span>{open.expenses.length} açık harcama</span>
-              <strong>{formatCurrency(open.totalCents)}</strong>
-            </div>
-            <div className="account-actions">
-              <Link className="secondary-action" href={household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`}>Kim kime ödeyecek?</Link>
+            <strong className="home-balance__amount">{formatSignedCurrency(currentBalance)}</strong>
+            <p>
+              {currentBalance !== 0 ? <>{currentBalance > 0 ? "Alacaklısın" : "Borçlusun"}<span className="phone-only">. {currentBalance > 0 ? "Sana ödeyecekler:" : "Ödeyeceklerin:"}</span></>
+                : !hasOpenRecords ? "Açık harcama yok." : transfers.length === 0 ? "Evde herkes ödeşti." : "Ödeştin. Borcun da alacağın da yok."}
+            </p>
+            {ownShares.length > 0 && <div className="phone-only">
+              <ShareBand label={currentBalance > 0 ? "Sana ödeyecekler" : "Ödeyeceklerin"} members={data.members} shares={ownShares} />
+            </div>}
+            <div className="home-actions phone-only">
+              <Link className={`secondary-action${hasOpenRecords && transfers.length === 0 ? " outline-action" : ""}`} href={settleHref}>
+                {transfers.length > 0 ? "Kim kime ödeyecek?" : hasOpenRecords ? "Dönemi kapat" : "Hesap geçmişi"}
+              </Link>
               {canRecordPayment && <button className="secondary-action" onClick={openPaymentForm} type="button">Ödeme kaydet</button>}
             </div>
+            {canWrite ? <button className="primary-action wide-only" onClick={addExpense} type="button"><AddExpenseIcon /> Harcama ekle</button>
+              : <Link className="primary-action wide-only" href="/start?mode=create">Google hesabını bağla</Link>}
           </section>
 
-          <div className="desktop-dashboard-actions">
-            {canWrite ? <button className="primary-action" onClick={addExpense} type="button"><Plus aria-hidden="true" size={18} /> Harcama ekle</button>
-              : <Link className="primary-action" href="/start?mode=create">Google hesabını bağla</Link>}
-          </div>
+          <MemberBalances members={open.members} balances={open.balances} currentMemberId={session.memberId} />
+
+          <section className="home-transfers wide-only" aria-labelledby="transfers-title">
+            {transfers.length > 0 && <>
+              <h2 id="transfers-title"><Link href={settleHref}>Kim kime ödeyecek?<ChevronRight aria-hidden="true" size={18} /></Link></h2>
+              <ul>
+                {transfers.map((transfer) => (
+                  <li key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
+                    <TransferPeople members={data.members} transfer={transfer} />
+                    <strong>{formatCurrency(transfer.amountCents)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>}
+            <div className="home-actions">
+              {canRecordPayment && <button className="secondary-action" onClick={openPaymentForm} type="button">Ödeme kaydet</button>}
+              <Link className="secondary-action outline-action" href={settleHref}>{hasOpenRecords ? "Dönemi kapat" : "Hesap geçmişi"}</Link>
+            </div>
+          </section>
         </div>
 
-        <div className="dashboard-content">
+        <div className="home-records">
           <PendingPayments
             canAnswer={canWrite}
             household={household}
@@ -272,7 +311,7 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
                 canEdit={canWrite}
                 expenses={data.expenses}
                 loadHistory={remote ? household.loadHistory : undefined}
-                memberNames={memberNames}
+                members={data.members}
                 onDelete={requestDelete}
                 onEditExpense={(expense) => openExpenseForm(expense.id, draftFromExpense(expense))}
                 payments={data.debtPayments}
@@ -281,10 +320,6 @@ function Dashboard({ household, data, paymentIntent }: { household: Household; d
             )}
           </RecurringExpenses>
         </div>
-      </div>
-
-      <div className="mobile-actionbar" aria-label="Ana işlemler">
-        {canWrite ? <button className="primary-action" onClick={addExpense} type="button"><Plus aria-hidden="true" size={18} /> Harcama ekle</button> : <Link className="primary-action" href="/start?mode=create">Google hesabını bağla</Link>}
       </div>
 
       {pendingDelete && (

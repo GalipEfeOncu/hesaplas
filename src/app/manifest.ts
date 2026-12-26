@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: BRAND_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#F6F5F2",
-    theme_color: "#F6F5F2",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     lang: "tr",
     icons: [
       { src: "/icon-192.png?v=hesaplas", sizes: "192x192", type: "image/png", purpose: "any" },

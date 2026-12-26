@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowRightLeft, Check, ChevronDown, Clock, Edit2, History, ReceiptText, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, History, Pencil, Search, Trash2, X } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { matchesSearch } from "@/features/household/activity-search";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
-import type { DebtPayment, Expense, SettlementRun } from "@/features/household/types";
+import type { DebtPayment, Expense, Member, SettlementRun } from "@/features/household/types";
+import { PersonTile } from "../_components/person";
+import ShareBand from "../_components/share-band";
 import type { OpenRecord } from "./household-writes";
 
 type ActivityHistory = { expenses: Expense[]; payments: DebtPayment[]; runs: SettlementRun[] };
@@ -37,10 +39,23 @@ function includeArchived<T extends { id: string }>(current: T[], archived: T[]) 
   return [...current.filter((item) => !archivedIds.has(item.id)), ...archived];
 }
 
-function PeriodStatus({ closed }: { closed: boolean }) {
-  return closed
-    ? <span className="activity-status is-settled"><History aria-hidden="true" size={14} /> Geçmişte</span>
-    : <span className="activity-status is-open"><Check aria-hidden="true" size={14} /> Açık</span>;
+/** A quiet list in the heading. The text on top keeps it as narrow as the chosen entry. */
+function PeriodSelect({ label, text, value, onSelect, options, className }: {
+  label: string;
+  text: string;
+  value: string;
+  onSelect: (value: string) => void;
+  options: { value: string; label: string; disabled?: boolean }[];
+  className: string;
+}) {
+  return (
+    <span className={`period-select ${className}`}>
+      <span aria-hidden="true">{text}<ChevronDown size={16} /></span>
+      <select aria-label={label} onChange={(event) => onSelect(event.target.value)} value={value}>
+        {options.map((option) => <option disabled={option.disabled} key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </span>
+  );
 }
 
 export default function ActivityFeed({
@@ -48,7 +63,7 @@ export default function ActivityFeed({
   payments,
   runs,
   loadHistory,
-  memberNames,
+  members,
   canEdit,
   tools,
   onEditExpense,
@@ -58,13 +73,14 @@ export default function ActivityFeed({
   payments: DebtPayment[];
   runs: SettlementRun[];
   loadHistory?: () => Promise<ActivityHistory>;
-  memberNames: Record<string, string>;
+  members: Member[];
   canEdit: boolean;
   /** Shown next to the search button. */
   tools?: ReactNode;
   onEditExpense: (expense: Expense) => void;
   onDelete: (target: OpenRecord) => void;
 }) {
+  const nameOf = (memberId: string) => members.find((member) => member.id === memberId)?.name ?? "Bilinmeyen";
   const [filter, setFilter] = useState("open");
   const [historyState, setHistoryState] = useState<HistoryState>("idle");
   const [visibleCount, setVisibleCount] = useState(activityPageSize);
@@ -124,6 +140,19 @@ export default function ActivityFeed({
     ...history?.expenses.map((expense) => expense.expenseDate.slice(0, 4)) ?? [],
     ...history?.payments.map((payment) => payment.paidAt.slice(0, 4)) ?? [],
   ])].sort((a, b) => b.localeCompare(a)), [expenses, payments, runs, history]);
+  const periods = [
+    { value: "open", label: "Açık" },
+    { value: "month", label: "Bu ay" },
+    { value: "all", label: "Tümü" },
+  ];
+  const years = [
+    ...availableYears.map((year) => ({ value: year, label: year })),
+    ...(loadHistory && !history ? [{ value: "years", label: "Geçmiş yılları yükle", disabled: historyState === "loading" }] : []),
+  ];
+  function selectPeriod(value: string) {
+    if (value === "years") void requestHistory();
+    else selectFilter(value || "month");
+  }
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
@@ -167,46 +196,21 @@ export default function ActivityFeed({
     <section className="activity-section" aria-labelledby="activity-title">
       <header className="activity-heading">
         <h2 id="activity-title" tabIndex={-1}>Hareketler</h2>
-        <div className="activity-heading-tools">
-          <span className="activity-count" aria-live="polite">{!awaitingHistory && `${items.length} hareket`}</span>
-          {tools}
-          <button className="text-action activity-search-toggle" aria-expanded={searchOpen} aria-label={searchOpen ? "Aramayı kapat" : undefined} onClick={toggleSearch} type="button">
-            {searchOpen ? <><X aria-hidden="true" size={17} /> Kapat</> : <><Search aria-hidden="true" size={17} /> Ara</>}
-          </button>
+        <span className="visually-hidden" aria-live="polite">{!awaitingHistory && `${items.length} hareket`}</span>
+        <PeriodSelect className="phone-only" label="Dönem" onSelect={selectPeriod} options={[...periods, ...years]}
+          text={[...periods, ...years].find((period) => period.value === filter)?.label ?? filter} value={filter} />
+        <div className="choice-row wide-only" role="group" aria-label="Hareketleri filtrele">
+          {periods.map(({ value, label }) => (
+            <button aria-pressed={filter === value} key={value} onClick={() => selectFilter(value)} type="button">{label}</button>
+          ))}
+          {years.length > 0 && <PeriodSelect className={availableYears.includes(filter) ? "is-chosen" : ""} label="Yıla göre filtrele" onSelect={selectPeriod}
+            options={[{ value: "", label: "Yıl seç" }, ...years]} text={availableYears.includes(filter) ? filter : "Yıl"} value={availableYears.includes(filter) ? filter : ""} />}
         </div>
+        {tools}
+        <button className="icon-button" aria-expanded={searchOpen} aria-label={searchOpen ? "Aramayı kapat" : "Hareketlerde ara"} onClick={toggleSearch} type="button">
+          {searchOpen ? <X aria-hidden="true" size={22} /> : <Search aria-hidden="true" size={22} />}
+        </button>
       </header>
-
-      <div className="activity-filters" role="group" aria-label="Hareketleri filtrele">
-        {([
-          ["open", "Açık"],
-          ["month", "Bu ay"],
-          ["all", "Tümü"],
-        ] as const).map(([value, label]) => (
-          <button
-            aria-pressed={filter === value}
-            key={value}
-            onClick={() => selectFilter(value)}
-            type="button"
-          >
-            {filter === value && <Check className="segment-check" size={14} aria-hidden="true" />}
-            {label}
-          </button>
-        ))}
-        {(availableYears.length > 0 || (loadHistory && !history)) && (
-          <label className="activity-year-filter">
-            <span className="visually-hidden">Yıla göre filtrele</span>
-            <select aria-label="Yıla göre filtrele" onChange={(event) => {
-              const value = event.target.value;
-              if (value === "years") void requestHistory();
-              else selectFilter(value || "month");
-            }} value={availableYears.includes(filter) ? filter : ""}>
-              <option value="">Yıl seç</option>
-              {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
-              {loadHistory && !history && <option value="years" disabled={historyState === "loading"}>Geçmiş yılları yükle</option>}
-            </select>
-          </label>
-        )}
-      </div>
 
       {searchOpen && (
         <form className="activity-search" role="search" aria-label="Hareketlerde ara" onSubmit={(event) => event.preventDefault()}>
@@ -217,7 +221,7 @@ export default function ActivityFeed({
             <label className="field-label">Ödeyen
               <select onChange={(event) => updateSearch({ payer: event.target.value })} value={search.payer}>
                 <option value="">Herkes</option>
-                {Object.entries(memberNames).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                {members.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
             </label>
             <label className="field-label">Kategori
@@ -240,7 +244,6 @@ export default function ActivityFeed({
       )}
       {items.length === 0 ? (!awaitingHistory && (
         <div className="activity-empty">
-          <ReceiptText aria-hidden="true" size={21} />
           <p>{emptyText}</p>
           {searching && <button className="secondary-action" onClick={clearSearch} type="button">Filtreleri temizle</button>}
           {searching && filter !== "all" && <button className="text-action" onClick={() => selectFilter("all")} type="button">Tüm kayıtlarda ara</button>}
@@ -257,70 +260,62 @@ export default function ActivityFeed({
             };
             if (item.kind === "settlement") {
               return (
-                <li className="activity-item activity-item--settlement" key={`settlement-${item.run.id}`} {...focusProps}>
-                  <h3><History aria-hidden="true" size={16} /> Dönem kapatıldı</h3>
-                  <p className="activity-meta">{dateTimeLabel(item.run.createdAt)} · {item.run.expenseIds.length} harcama · {item.run.paymentIds?.length ?? 0} yapılan ödeme</p>
+                <li className="record record--settlement" key={`settlement-${item.run.id}`} {...focusProps}>
+                  <span className="person-tile" aria-hidden="true"><History size={20} /></span>
+                  <h3>Dönem kapatıldı</h3>
+                  <span className="record-note">{item.run.expenseIds.length} harcama, {item.run.paymentIds?.length ?? 0} ödeme</span>
+                  <time dateTime={item.run.createdAt}>{dateTimeLabel(item.run.createdAt)}</time>
                 </li>
               );
             }
             if (item.kind === "payment") {
               const { payment } = item;
-              const from = memberNames[payment.fromMemberId] ?? "Bilinmeyen";
-              const to = memberNames[payment.toMemberId] ?? "Bilinmeyen";
+              const from = nameOf(payment.fromMemberId);
+              const to = nameOf(payment.toMemberId);
               return (
-                <li className="activity-item" key={`payment-${payment.id}`} {...focusProps}>
-                  <details className="activity-row">
-                    <summary>
-                      <h3><ArrowRightLeft aria-hidden="true" size={16} /> {from} ödedi <span>· {to} {payment.pending ? "henüz onaylamadı" : "aldı"}</span></h3>
-                      <span className="activity-meta">
-                        <time dateTime={payment.paidAt}>{dateLabel(payment.paidAt)}</time>
-                        <span className="activity-who">Yapılan ödeme</span>
-                        {payment.pending ? <span className="activity-status is-pending"><Clock aria-hidden="true" size={14} /> Onay bekliyor</span> : showStatus && <PeriodStatus closed={Boolean(payment.settlementRunId)} />}
-                      </span>
-                      <strong className="activity-amount">{formatCurrency(payment.amountCents)}</strong>
-                      <ChevronDown aria-hidden="true" className="activity-chevron" size={18} />
+                <li key={`payment-${payment.id}`} {...focusProps}>
+                  <details>
+                    <summary className="record">
+                      <PersonTile members={members} memberId={payment.fromMemberId} receiverId={payment.toMemberId} />
+                      <h3>{from} ödedi, {to} {payment.pending ? "henüz onaylamadı" : "aldı"}</h3>
+                      <span className="record-note">{payment.pending ? "Onay bekliyor" : "Ödeme"}{showStatus && payment.settlementRunId && ", geçmişte"}</span>
+                      <time dateTime={payment.paidAt}>{dateLabel(payment.paidAt)}</time>
+                      <strong>{formatCurrency(payment.amountCents)}</strong>
                     </summary>
-                    <dl className="activity-detail">
-                      <div><dt>Gönderen</dt><dd>{from}</dd></div>
-                      <div><dt>Alan</dt><dd>{to}</dd></div>
-                      {payment.note && <div><dt>Not</dt><dd>{payment.note}</dd></div>}
-                    </dl>
-                  </details>
-                  {canEdit && !payment.settlementRunId && (
-                    <div className="activity-actions">
-                      <button className="activity-action-delete" aria-label={`${from} → ${to} ödemesini sil`} onClick={() => onDelete({ kind: "payment", record: payment })} title="Sil" type="button"><Trash2 aria-hidden="true" size={17} /><span>Sil</span></button>
+                    <div className="record-detail">
+                      <div className="record-actions">
+                        <span>{payment.note || "Not eklenmemiş"}</span>
+                        {canEdit && !payment.settlementRunId && (
+                          <button aria-label={`${from} → ${to} ödemesini sil`} onClick={() => onDelete({ kind: "payment", record: payment })} type="button"><Trash2 aria-hidden="true" size={18} />Sil</button>
+                        )}
+                      </div>
                     </div>
-                  )}
+                  </details>
                 </li>
               );
             }
             const { expense } = item;
             return (
-              <li className="activity-item" key={`expense-${expense.id}`} {...focusProps}>
-                <details className="activity-row">
-                  <summary>
+              <li key={`expense-${expense.id}`} {...focusProps}>
+                <details>
+                  <summary className="record">
+                    <PersonTile members={members} memberId={expense.payerId} />
                     <h3>{expense.description}</h3>
-                    <span className="activity-meta">
-                      <time dateTime={expense.expenseDate}>{dateLabel(expense.expenseDate)}</time>
-                      <span className="activity-who">{memberNames[expense.payerId] ?? "Bilinmeyen"} ödedi · {expense.participantIds.length} kişi</span>
-                      {showStatus && <PeriodStatus closed={Boolean(expense.settlementRunId)} />}
-                    </span>
-                    <strong className="activity-amount">{formatCurrency(expense.amountCents)}</strong>
-                    <ChevronDown aria-hidden="true" className="activity-chevron" size={18} />
+                    <span className="record-note">{nameOf(expense.payerId)} ödedi, {expense.participantIds.length} kişi{showStatus && expense.settlementRunId && ", geçmişte"}</span>
+                    <time dateTime={expense.expenseDate}>{dateLabel(expense.expenseDate)}</time>
+                    <strong>{formatCurrency(expense.amountCents)}</strong>
                   </summary>
-                  <dl className="activity-detail">
-                    <div><dt>Kategori</dt><dd>{expenseCategory(expense)}</dd></div>
-                    {sharesForExpense(expense).map((share) => (
-                      <div key={share.memberId}><dt>{memberNames[share.memberId] ?? "Bilinmeyen"}</dt><dd>{formatCurrency(share.amountCents)}</dd></div>
-                    ))}
-                  </dl>
-                </details>
-                {canEdit && !expense.settlementRunId && (
-                  <div className="activity-actions">
-                    <button className="activity-action-edit" aria-label={`${expense.description} harcamasını düzenle`} onClick={() => onEditExpense(expense)} title="Düzenle" type="button"><Edit2 aria-hidden="true" size={17} /><span>Düzenle</span></button>
-                    <button className="activity-action-delete" aria-label={`${expense.description} harcamasını sil`} onClick={() => onDelete({ kind: "expense", record: expense })} title="Sil" type="button"><Trash2 aria-hidden="true" size={17} /><span>Sil</span></button>
+                  <div className="record-detail">
+                    <ShareBand label="Paylar" members={members} shares={sharesForExpense(expense)} />
+                    <div className="record-actions">
+                      <span>{expenseCategory(expense)}</span>
+                      {canEdit && !expense.settlementRunId && <>
+                        <button aria-label={`${expense.description} harcamasını düzenle`} onClick={() => onEditExpense(expense)} type="button"><Pencil aria-hidden="true" size={18} />Düzenle</button>
+                        <button aria-label={`${expense.description} harcamasını sil`} onClick={() => onDelete({ kind: "expense", record: expense })} type="button"><Trash2 aria-hidden="true" size={18} />Sil</button>
+                      </>}
+                    </div>
                   </div>
-                )}
+                </details>
               </li>
             );
           })}

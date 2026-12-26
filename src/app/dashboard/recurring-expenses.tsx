@@ -182,7 +182,7 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
             {days.map((day) => <option key={day} value={day}>{day}</option>)}
           </select>
         </label>
-        <p className="share-amount-hint">
+        <p className="form-hint">
           {form.day > 28 && "Kısa aylarda ayın son günü sayılır. "}Günü gelince burada hatırlatılır. Sen veya bir ev arkadaşın onaylamadan harcama eklenmez.
         </p>
       </>
@@ -234,8 +234,8 @@ export default function RecurringExpenses({ household, data, memberNames, recurr
       )}
 
       {children(templates.length > 0 && (
-        <button className="text-action" onClick={() => show({ kind: "list" })} type="button">
-          <Repeat aria-hidden="true" size={17} /> Tekrarlayanlar
+        <button className="icon-button" aria-label="Tekrarlayan giderler" onClick={() => show({ kind: "list" })} title="Tekrarlayan giderler" type="button">
+          <Repeat aria-hidden="true" size={20} />
         </button>
       ))}
 

@@ -324,7 +324,7 @@ export function applyPreferences(preferences: AppearancePreferences, systemDark:
     link.href = font.url;
     document.head.appendChild(link);
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.tokens["--background"] ?? theme.tokens["--bg"] ?? (theme.mode === "dark" ? "#121412" : "#F6F5F2"));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.tokens["--background"] ?? theme.tokens["--bg"] ?? (theme.mode === "dark" ? "#181412" : "#ffffff"));
 }
 
 /** Read only the current session's identity; never a remembered last account. */

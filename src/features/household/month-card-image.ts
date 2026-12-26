@@ -2,7 +2,7 @@ import { getTheme } from "@/features/appearance/appearance-catalog";
 import { BRAND_NAME, SITE_URL } from "@/lib/brand";
 import { CARD_HEIGHT, CARD_WIDTH, layoutMonthCard, type MonthCard } from "./month-card";
 
-const FONT = '"Mada Variable"';
+const FONT = '"Host Grotesk Variable"';
 const font = (size: number, weight: number) => `${weight} ${size}px ${FONT}, sans-serif`;
 
 /** Draws the card on this device. The colors are the default light palette, because the image is read in a chat. */
@@ -27,7 +27,7 @@ export async function drawMonthCard(card: MonthCard) {
   const colors = {
     text: tokens["--text"], muted: tokens["--text-muted"], accent: tokens["--accent-text"],
     onAccent: tokens["--on-accent"],
-    surface: tokens["--surface"], border: tokens["--border-subtle"], accentFill: tokens["--accent"],
+    surface: tokens["--surface-soft"], border: tokens["--border-subtle"], accentFill: tokens["--accent"],
   };
 
   context.fillStyle = tokens["--bg"];

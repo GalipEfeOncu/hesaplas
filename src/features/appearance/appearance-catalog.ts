@@ -58,7 +58,7 @@ function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
       "--ledger-surface": soft,
       "--ledger-text": text,
       "--ledger-muted": muted,
-      "--scrim": dark ? "rgb(5 7 5 / 76%)" : "rgb(20 24 21 / 62%)",
+      "--scrim": dark ? "rgb(0 0 0 / 55%)" : "rgb(29 23 21 / 28%)",
       "--shadow-selection": dark ? "0 1px 3px rgb(0 0 0 / 28%)" : "0 1px 3px rgb(20 24 21 / 10%)",
       "--shadow-sheet": dark ? "0 20px 64px rgb(0 0 0 / 50%)" : "0 20px 64px rgb(20 24 21 / 18%)",
     },
@@ -66,7 +66,7 @@ function preset(mode: ThemePreset["mode"], palette: Palette): ThemePreset {
 }
 
 const light: Palette[] = [
-  { id: "ev-hesap-light", label: `${BRAND_NAME} · Açık`, description: "Tanıdık mercan, sıcak beyaz ve sakin yeşil.", colors: ["#f6f5f2", "#ffffff", "#f0efeb", "#1a1d1b", "#626a64", "#e96f4c", "#b54627", "#d85f3e"] },
+  { id: "ev-hesap-light", label: `${BRAND_NAME} · Açık`, description: "Beyaz zemin, sıcak gri dolgular ve mercan.", colors: ["#ffffff", "#ffffff", "#f5f2f0", "#251a18", "#635855", "#f07551", "#b43a18", "#f4845f"] },
   { id: "rose-dawn", label: "Gül Şafağı", description: "Gül kurusu, krem ve soluk çam tonları.", colors: ["#faf4ed", "#fffaf5", "#f2e9e1", "#403b4e", "#6c6173", "#e6a5a8", "#914763", "#d9989d"] },
   { id: "nord-day", label: "Kuzey Günü", description: "Buz mavisi yüzeyler, dingin çelik mavisi.", colors: ["#eceff4", "#f8fafc", "#e3e8f0", "#2e3440", "#526074", "#8fbcce", "#365b78", "#81aebf"] },
   { id: "gruvbox-day", label: "Sıcak Plak", description: "Parşömen üzerinde bal ve toprak renkleri.", colors: ["#fbf1c7", "#fff8de", "#f2e5bc", "#3c3836", "#665a49", "#dba84e", "#7c481c", "#cc9740"] },
@@ -81,7 +81,7 @@ const light: Palette[] = [
 ];
 
 const dark: Palette[] = [
-  { id: "ev-hesap-dark", label: `${BRAND_NAME} · Koyu`, description: "Kömür yeşili yüzeyler ve sıcak mercan.", colors: ["#121412", "#191b19", "#252825", "#f1f3f0", "#a8aea8", "#e97a5a", "#f19a82", "#d96648"] },
+  { id: "ev-hesap-dark", label: `${BRAND_NAME} · Koyu`, description: "Sıcak siyah zemin, koyu dolgular ve mercan.", colors: ["#181412", "#1f1a19", "#292422", "#f5eeec", "#b6a7a4", "#ef7c5a", "#ff9670", "#f28d6e"] },
   { id: "rose-night", label: "Gül Gecesi", description: "Gece moru, toz pembe ve soluk altın.", colors: ["#191724", "#1f1d2e", "#26233a", "#e0def4", "#aba6c1", "#ebbcba", "#ebbcba", "#dbabaa"] },
   { id: "nord-night", label: "Kuzey Gecesi", description: "Derin kutup mavisi ve buzlu mavi vurgular.", colors: ["#242b36", "#2e3440", "#353e4c", "#eceff4", "#b8c3d3", "#88c0d0", "#a2d2df", "#79afbf"] },
   { id: "gruvbox-night", label: "Gece Plağı", description: "Koyu toprak yüzeylerde yumuşak kehribar.", colors: ["#211f1d", "#282623", "#32302c", "#f2e5bc", "#c2b393", "#e2b75c", "#e2b75c", "#d2a84e"] },
@@ -101,18 +101,16 @@ export const THEMES: ThemePreset[] = [
   ...dark.map((palette) => preset("dark", palette)),
 ];
 
-// Preserve the established brand colors, with only the light supporting text
-// darkened slightly to remain readable on the ledger's off-white surface.
+// The approved values of the two default themes, where they differ from the derived ones.
 Object.assign(THEMES[0].tokens, {
-  "--on-accent": "#1a1d1b",
-  "--positive": "#24734b", "--negative": "#b42318", "--warning": "#8a5c00",
-  "--focus": "#1e7a4e", "--border-subtle": "#e3e2dd", "--border-strong": "#b5b4ad",
+  "--on-accent": "#2e110a", "--control-border": "#8d8481",
+  "--positive": "#24734b", "--negative": "#b42318", "--warning": "#805500",
+  "--focus": "#b43a18", "--border-subtle": "#e4e0de", "--border-strong": "#bfb7b4",
 });
 Object.assign(THEMES[12].tokens, {
-  "--surface-raised": "#202320", "--ledger-surface": "#202320",
-  "--positive": "#65b98a", "--negative": "#f07d73", "--warning": "#d9a441",
-  "--on-accent": "#26130e", "--focus": "#80cba0",
-  "--border-subtle": "#2c302c", "--border-strong": "#464c47",
+  "--positive": "#74c197", "--negative": "#f58b81", "--warning": "#d9a441",
+  "--on-accent": "#2e110a", "--focus": "#ff9670",
+  "--border-subtle": "#322c2b", "--border-strong": "#544a48",
 });
 
 export function getTheme(id: string, systemDark = false): ThemePreset {
@@ -121,7 +119,8 @@ export function getTheme(id: string, systemDark = false): ThemePreset {
 }
 
 export const FONT_OPTIONS: { id: string; label: string; family: string; url?: string }[] = [
-  { id: "mada", label: "Mada · Varsayılan", family: 'var(--font-app), "Mada", sans-serif' },
+  // The id is stored in people's preferences, so it stays although the font is another one now.
+  { id: "mada", label: "Host Grotesk · Varsayılan", family: "var(--font-app), sans-serif" },
   { id: "system", label: "Sistem", family: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
   { id: "humanist", label: "Hümanist", family: '"Trebuchet MS", "Segoe UI", sans-serif' },
   { id: "serif", label: "Kitap", family: 'Georgia, "Times New Roman", serif' },

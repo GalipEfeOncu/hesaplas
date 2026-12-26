@@ -48,8 +48,8 @@ describe("custom shares", () => {
   });
 
   it("explains shares that do not add up", () => {
-    expect(customExpenseShares(10000, ["a", "b"], { a: "120" }).error).toContain("aşıyor");
-    expect(customExpenseShares(10000, ["a"], { a: "60" }).error).toContain("altında");
+    expect(customExpenseShares(10000, ["a", "b"], { a: "120" }).error).toBe("Paylar toplam tutarı ₺20,00 aşıyor.");
+    expect(customExpenseShares(10000, ["a"], { a: "60" }).error).toBe("₺40,00 daha dağıtılmalı.");
     expect(customExpenseShares(null, ["a"], {})).toMatchObject({ shares: null, error: "" });
   });
 });

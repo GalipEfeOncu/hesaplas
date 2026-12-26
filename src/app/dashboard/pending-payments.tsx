@@ -1,4 +1,4 @@
-import { Check, Clock } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { formatCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
@@ -60,7 +60,7 @@ export default function PendingPayments({ canAnswer, household, data, payments, 
                   <button className="primary-action" aria-label={`Aldım: ${summary}`} disabled={confirming !== null} onClick={() => void confirm(payment)} type="button"><Check aria-hidden="true" size={17} /> {confirming === payment.id ? "Onaylanıyor…" : "Aldım"}</button>
                   <button className="secondary-action" aria-label={`Almadım: ${summary}`} disabled={confirming !== null} onClick={() => onReject(payment)} type="button">Almadım</button>
                 </div>
-              ) : <span className="activity-status is-pending"><Clock aria-hidden="true" size={14} /> Onay bekliyor</span>}
+              ) : <span className="pending-payments__waiting">Onay bekliyor</span>}
             </li>
           );
         })}

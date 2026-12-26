@@ -147,7 +147,7 @@ export function formatSignedCurrency(amountCents: number) {
 }
 
 export function balanceState(amountCents: number) {
-  return amountCents > 0 ? "alacaklı" : amountCents < 0 ? "borçlu" : "dengede";
+  return amountCents > 0 ? "alacaklı" : amountCents < 0 ? "borçlu" : "ödeşti";
 }
 
 export function formatAmountInput(amountCents: number) {

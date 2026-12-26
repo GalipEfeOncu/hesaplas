@@ -1,4 +1,4 @@
-import { formatAmountInput, splitAmount } from "@/features/household/calculations";
+import { formatAmountInput, formatCurrency, parseAmountToCents, splitAmount } from "@/features/household/calculations";
 import { allocateExpenseShares } from "@/features/household/expense-shares";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { Expense, Member } from "@/features/household/types";
@@ -18,11 +18,11 @@ export type ExpenseDraft = {
   attempt: SaveAttempt | null;
 };
 
-const shareErrors = {
-  "invalid-share": "Geçerli bir kişi payı gir. Payı olmayan kişiye 0 yazabilirsin.",
-  "over-total": "Sabit paylar toplam tutarı aşıyor. Bir veya daha fazla payı azalt.",
-  unallocated: "Tüm paylar sabit ve toplam tutarın altında. Kalan tutarı sabit paylara ekle.",
-};
+function shareError(status: "invalid-share" | "over-total" | "unallocated", amountCents: number, manualShares: string[]) {
+  if (status === "invalid-share") return "Geçerli bir kişi payı gir. Payı olmayan kişiye 0 yazabilirsin.";
+  const missing = amountCents - manualShares.reduce((sum, share) => sum + (parseAmountToCents(share, true) ?? 0), 0);
+  return missing > 0 ? `${formatCurrency(missing)} daha dağıtılmalı.` : `Paylar toplam tutarı ${formatCurrency(-missing)} aşıyor.`;
+}
 
 export function newExpenseDraft(members: Member[], payer: string): ExpenseDraft {
   return {
@@ -69,7 +69,7 @@ export function customExpenseShares(
 
   const allocation = allocateExpenseShares(amountCents, participantIds, manualShares);
   if (allocation.status !== "ready") {
-    return { shares: null, saved: false, error: shareErrors[allocation.status], automaticCents: null };
+    return { shares: null, saved: false, error: shareError(allocation.status, amountCents, participantIds.filter((id) => Object.hasOwn(manualShares, id)).map((id) => manualShares[id])), automaticCents: null };
   }
   const automaticCents = participantIds.reduce((sum, id) =>
     sum + (Object.hasOwn(manualShares, id) ? 0 : allocation.shares.get(id) ?? 0), 0);

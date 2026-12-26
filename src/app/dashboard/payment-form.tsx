@@ -4,6 +4,7 @@ import { formatCurrency, parseAmountToCents } from "@/features/household/calcula
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { Balance } from "@/features/household/types";
+import DateField from "../_components/date-field";
 import AmountInput from "./amount-input";
 import DashboardDialog from "./dashboard-dialog";
 import { savedEarlier, savePayment, type Household, type OpenData, type SaveAttempt } from "./household-writes";
@@ -109,9 +110,9 @@ export default function PaymentForm({ open, household, data, balances, intent, o
     setError(householdErrorMessage(result.error, "Ödeme kaydedilemedi."));
   }
 
-  function personOption(balance: Balance, state: string) {
+  function personOption(balance: Balance) {
     const member = data.members.find((item) => item.id === balance.memberId);
-    return <option key={balance.memberId} value={balance.memberId}>{member?.name}{member?.active === false ? " · ayrıldı" : ""} · {state}</option>;
+    return <option key={balance.memberId} value={balance.memberId}>{member?.name}{member?.active === false ? " (ayrıldı)" : ""}</option>;
   }
 
   if (!open) return null;
@@ -119,18 +120,18 @@ export default function PaymentForm({ open, household, data, balances, intent, o
   return (
     <DashboardDialog className="payment-modal" labelledBy="payment-modal-title" onDismiss={close}>
       <header className="modal-header">
-        <div><h2 id="payment-modal-title">Yapılan ödeme kaydet</h2><p>Kısmi ödemeyi açık bakiyeden düş.</p></div>
+        <h2 id="payment-modal-title">Ödeme kaydet</h2>
         <button className="icon-button" aria-label="Formu kapat" onClick={close} disabled={saving} data-dialog-focus={unavailable || undefined} type="button"><X aria-hidden="true" size={20} /></button>
       </header>
       <form className="payment-modal__body" id="payment-form" onSubmit={submit}>
         {alreadySaved ? (
           <div>
-            <p className="debt-payment-empty" role="status">Bu ödeme önceki denemende kaydedilmiş. Değiştirmek istersen Hareketler listesinden silip yeniden kaydedebilirsin.</p>
+            <p className="form-hint" role="status">Bu ödeme önceki denemende kaydedilmiş. Değiştirmek istersen Hareketler listesinden silip yeniden kaydedebilirsin.</p>
             {canRecord && <button className="secondary-action" onClick={() => { clearDraft(); setRequested(null); clearErrors(); }} type="button">Yeni ödeme gir</button>}
           </div>
         ) : unavailable ? (
           <div>
-            <p className="debt-payment-empty">{hasPending ? "Bu kişiler arasında kaydedilebilecek borç kalmadı. Onay bekleyen ödemeler de sayılır." : pairUnavailable ? "Bu kişilerin açık bakiyeleri değişti. Güncel hesap üzerinden ödeme kaydedebilirsin." : "Şu anda kaydedilecek açık bir ödeme eşleşmesi yok."}</p>
+            <p className="form-hint">{hasPending ? "Bu kişiler arasında kaydedilebilecek borç kalmadı. Onay bekleyen ödemeler de sayılır." : pairUnavailable ? "Bu kişilerin açık bakiyeleri değişti. Güncel hesap üzerinden ödeme kaydedebilirsin." : "Şu anda kaydedilecek açık bir ödeme eşleşmesi yok."}</p>
             {canRecord && <button className="secondary-action" onClick={() => { setRequested(null); clearErrors(); }} type="button">Güncel bakiyelerden seç</button>}
           </div>
         ) : (
@@ -138,12 +139,12 @@ export default function PaymentForm({ open, household, data, balances, intent, o
             <div className="form-two-col">
               <label className="field-label">Kim ödedi?
                 <select data-dialog-focus={!requested || undefined} onChange={(event) => { setRequested(null); setFromId(event.target.value); setToId(""); clearErrors(); }} value={choices.fromId}>
-                  {debtors.map((balance) => personOption(balance, "borçlu"))}
+                  {debtors.map((balance) => personOption(balance))}
                 </select>
               </label>
               <label className="field-label">Kime ödedi?
                 <select onChange={(event) => { setRequested(null); setToId(event.target.value); clearErrors(); }} value={choices.toId}>
-                  {creditors.map((balance) => personOption(balance, "alacaklı"))}
+                  {creditors.map((balance) => personOption(balance))}
                 </select>
               </label>
             </div>
@@ -164,16 +165,16 @@ export default function PaymentForm({ open, household, data, balances, intent, o
                 {amountInvalid && <span className="form-error" id="payment-form-error" role="alert">{error}</span>}
               </div>
               <label className="field-label">Tarih
-                <input name="payment-date" onChange={(event) => setDate(event.target.value)} required max="9999-12-31" type="date" value={date ?? localDateInputValue()} />
+                <DateField name="payment-date" onChange={(event) => setDate(event.target.value)} required max="9999-12-31" value={date ?? localDateInputValue()} />
               </label>
             </div>
             <button className="text-action amount-formula-toggle" type="button" aria-pressed={formula} aria-controls="payment-amount" onClick={() => setFormula(!formula)}><Calculator size={16} aria-hidden="true" /> {formula ? "Tutar gir" : "Tutarı hesapla"}</button>
-            {formula && <p className="debt-payment-hint">Örneğin 50+25 yaz. Alanı bıraktığında sonuç görünür.</p>}
-            <label className="field-label">Not <span>(isteğe bağlı)</span>
+            {formula && <p className="form-hint">Örneğin 50+25 yaz. Alanı bıraktığında sonuç görünür.</p>}
+            <label className="field-label">Not (isteğe bağlı)
               <input maxLength={160} onChange={(event) => setNote(event.target.value)} placeholder="Örn. Borcun bir kısmını ödedi" value={note} />
             </label>
-            <p className="debt-payment-hint" id="payment-limit">Bu ödeme için en fazla {formatCurrency(maxCents)} kaydedebilirsin.{hasPending && " Onay bekleyen ödemeler de sayılır."}</p>
-            {confirmationNote && <p className="debt-payment-hint">{confirmationNote}</p>}
+            <p className="form-hint" id="payment-limit">Bu ödeme için en fazla {formatCurrency(maxCents)} kaydedebilirsin.{hasPending && " Onay bekleyen ödemeler de sayılır."}</p>
+            {confirmationNote && <p className="form-hint">{confirmationNote}</p>}
             {error && !amountInvalid && <p className="form-error" role="alert">{error}</p>}
           </>
         )}

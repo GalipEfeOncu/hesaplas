@@ -1,6 +1,6 @@
 .cleaning-shell { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
 .cleaning-heading { margin-block: 0 1.5rem; }
-.cleaning-heading h1 { margin: 0; font-size: 1.875rem; font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
+.cleaning-heading h1 { margin: 0; font-size: 1.875rem; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 .cleaning-heading p { margin: .375rem 0 0; color: var(--text-muted); }
 
 .cleaning-layout {
@@ -13,7 +13,7 @@
 .cleaning-panel {
   min-width: 0;
   padding: var(--appearance-panel-padding, 1.375rem);
-  border-radius: var(--radius-surface);
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -23,13 +23,13 @@
   gap: .625rem;
   margin: 0 0 1.125rem;
   font-size: 1.125rem;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -.02em;
 }
 
 .cleaning-panel h2 svg { color: var(--text-muted); }
 .cleaning-fields { display: grid; gap: .875rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.cleaning-field { display: grid; gap: .25rem; min-width: 0; font-weight: 650; }
+.cleaning-field { display: grid; gap: .25rem; min-width: 0; font-weight: 600; }
 .cleaning-field select, .cleaning-field input {
   width: 100%;
   min-width: 0;
@@ -37,14 +37,14 @@
   padding: .5rem .75rem;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
-  background: var(--control-fill);
+  background: var(--surface-soft);
   font-weight: 500;
   color-scheme: inherit;
 }
 
 .cleaning-field select { appearance: auto; }
-.cleaning-field :is(select, input[type="date"]) { border-color: var(--control-edge); }
-.cleaning-field :is(select, input):enabled:hover { background: var(--control-hover); }
+.cleaning-field :is(select, input[type="date"]) { border-color: var(--border-subtle); }
+.cleaning-field :is(select, input):enabled:hover { background: var(--fill-strong); }
 .cleaning-field input[type="date"] { display: block; }
 .cleaning-field :is(input, select):disabled { opacity: .65; }
 .cleaning-date-control { position: relative; }
@@ -69,7 +69,7 @@
 .cleaning-checkbox { display: flex; align-items: center; gap: .625rem; min-height: 44px; cursor: pointer; }
 .cleaning-checkbox input { width: 1.125rem; height: 1.125rem; flex: none; }
 .cleaning-fields .primary-action.cleaning-submit { min-height: 48px; margin-top: .25rem; }
-.cleaning-status { margin: 0; color: var(--positive); font-weight: 650; }
+.cleaning-status { margin: 0; color: var(--positive); font-weight: 600; }
 .cleaning-status:not(:empty) { display: flex; align-items: center; gap: .5rem; margin-top: .75rem; }
 .cleaning-form-message, .cleaning-form-message p { color: var(--text-muted); }
 .cleaning-form-message { margin: 0; }
@@ -79,7 +79,7 @@
 .cleaning-empty { display: flex; align-items: flex-start; gap: .85rem; padding: 1rem; border-radius: var(--radius-control); background: var(--surface-soft); }
 .cleaning-empty svg { margin-top: .125rem; color: var(--text-muted); }
 .cleaning-empty h3, .cleaning-empty p { margin: 0; }
-.cleaning-empty h3 { font-size: 1rem; font-weight: 750; }
+.cleaning-empty h3 { font-size: 1rem; font-weight: 600; }
 .cleaning-empty p { color: var(--text-muted); }
 
 .cleaning-day + .cleaning-day { margin-top: 1.125rem; }
@@ -93,7 +93,7 @@
   background: var(--surface-soft);
   color: var(--text-muted);
   font-size: .875rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .cleaning-day li + li { border-top: 1px solid var(--border-subtle); }
-.cleaning-day li strong { font-weight: 700; }
+.cleaning-day li strong { font-weight: 600; }
 .cleaning-people { color: var(--text-muted); text-align: right; }
 .cleaning-people small { display: block; font-size: .8125rem; }
 /* The target stays 44px without raising the compact row height. */
@@ -132,7 +132,7 @@
 .cleaning-rotas li + li { border-top: 1px solid var(--border-subtle); }
 .cleaning-rota-text { flex: 1 1 14rem; min-width: 0; }
 .cleaning-rota-text h3, .cleaning-rota-text p { margin: 0; }
-.cleaning-rota-text h3 { font-size: 1rem; font-weight: 700; }
+.cleaning-rota-text h3 { font-size: 1rem; font-weight: 600; }
 .cleaning-rota-text p { color: var(--text-muted); font-size: .875rem; }
 .cleaning-rota-text .cleaning-rota-turn { color: var(--text); font-size: 1rem; }
 .cleaning-rota-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
