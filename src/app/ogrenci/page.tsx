@@ -100,7 +100,7 @@ export default function StudentPage() {
             ))}
           </ul>
           <h3>Kim kime ödeyecek?</h3>
-          <ul className="student-transfers">
+          <ul className="student-transfers transfer-columns">
             {sampleTransfers.map((transfer) => (
               <li key={transfer.from}>
                 <span className="transfer-people">

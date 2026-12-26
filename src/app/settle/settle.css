@@ -3,9 +3,9 @@
 .settle-heading p { margin: 0; color: var(--text-muted); }
 .settle-main h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
 
-.transfer-list { margin: 14px 0 0; padding: 0; list-style: none; }
-.transfer-row { min-width: 0; padding: 22px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; border-bottom: 1px solid var(--border-subtle); }
-.transfer-row > .transfer-people { grid-column: 1 / -1; }
+.transfer-list { margin: 14px 0 0; }
+.transfer-row { padding: 22px 0; row-gap: 10px; border-bottom: 1px solid var(--border-subtle); }
+.transfer-money { min-width: 0; display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .transfer-amount { min-height: 44px; display: flex; align-items: center; overflow-wrap: anywhere; font-size: clamp(1.5rem, 7.2vw, 1.75rem); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .transfer-payment { min-height: 44px; padding-inline: 14px; }
 
@@ -52,7 +52,7 @@
 .history-detail h3 { margin: 0; font-size: 1rem; font-weight: 500; }
 .history-detail .transfer-list { margin-top: 6px; }
 .history-detail .transfer-row { padding: 6px 0; border: 0; }
-.history-detail .transfer-row > .transfer-people { grid-column: 1; }
+.history-detail .transfer-money { grid-column: 4; justify-content: flex-end; }
 .history-detail .transfer-amount { min-height: 0; font-size: 1rem; letter-spacing: normal; }
 
 .settle-dialog { width: min(calc(100% - 32px), 440px); max-height: calc(100% - 32px); margin: auto; padding: 24px; border: 0; border-radius: var(--radius-control); background: var(--bg); color: var(--text); }
@@ -71,4 +71,11 @@
 @media (min-width: 1024px) {
   .settle-heading h1 { margin-top: 0; font-size: 2rem; }
   .settle-close > button { width: auto; }
+}
+/* What is open stays on the left, what is closed on the right. */
+@media (min-width: 1200px) {
+  .settle-main { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--page-column-gap); }
+  .settle-main > * { grid-column: 1; }
+  .settle-main > .settle-heading { grid-column: 1 / -1; }
+  .settlement-history { margin-top: 24px; grid-area: 2 / 2 / span 6; }
 }

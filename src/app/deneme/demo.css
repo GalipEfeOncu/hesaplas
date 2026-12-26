@@ -24,7 +24,7 @@ body:has(.demo-bar) :is(.expense-modal, .payment-modal)::before { content: "Örn
 }
 /* Lines up with the page, which starts beside the rail of sections. */
 @media (min-width: 1024px) {
-  .demo-bar > div { width: 100%; padding-inline: 30px clamp(32px, 5vw, 72px); }
-  .demo-intro { width: 100%; max-width: calc(248px + 1240px); margin: 0; padding: 32px clamp(32px, 5vw, 72px) 0 calc(248px + clamp(32px, 5vw, 72px)); }
+  .demo-bar > div { width: 100%; padding-inline: 30px var(--page-side); }
+  .demo-intro { width: 100%; max-width: var(--page-width); margin: 0; padding: 32px var(--page-side) 0 calc(248px + var(--page-side)); }
   .demo-intro + .dashboard-shell { padding-top: 32px; }
 }

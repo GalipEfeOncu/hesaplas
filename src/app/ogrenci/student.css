@@ -3,9 +3,8 @@
 .student-page h2 { font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
 
 .student-page .sample-panel h3 { margin: 24px 0 4px; font-size: 1.125rem; }
-.student-transfers { margin: 0; padding: 0; list-style: none; }
-.student-transfers li { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.student-transfers strong { font-weight: 500; white-space: nowrap; }
+.student-transfers li { min-height: 52px; }
+.student-transfers strong { padding-left: 12px; text-align: right; white-space: nowrap; }
 .student-sample-note { margin: 14px 0 0; color: var(--text-muted); font-size: .875rem; }
 
 .student-section { padding: 0 clamp(20px, 7vw, 88px) clamp(48px, 7vw, 84px); }

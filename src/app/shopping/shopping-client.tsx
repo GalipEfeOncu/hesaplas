@@ -123,54 +123,59 @@ function ShoppingWorkspace({ session, members, canWrite }: { session: LocalSessi
       <div id="shopping-main" className="shopping-main" tabIndex={-1}>
         <h1 className="page-title" ref={heading} tabIndex={-1}>Alışveriş listesi</h1>
 
-        {canWrite ? (
-          <form className="shopping-add" onSubmit={(event) => void add(event)}>
-            <label htmlFor="shopping-name">Alınacak ürün</label>
-            <input ref={nameInput} id="shopping-name" type="text" autoComplete="off" maxLength={80} placeholder="Örn. süt" value={name} onChange={(event) => setName(event.target.value)} />
-            <button className="secondary-action" type="submit">Ekle</button>
-          </form>
-        ) : (
-          <p className="shopping-note">Listeyi değiştirmek için Google hesabını bağla. <Link href={`/dashboard?household=${encodeURIComponent(householdId)}`}>Ev hesabına dön</Link></p>
-        )}
+        <div>
+          {canWrite ? (
+            <form className="shopping-add" onSubmit={(event) => void add(event)}>
+              <label htmlFor="shopping-name">Alınacak ürün</label>
+              <input ref={nameInput} id="shopping-name" type="text" autoComplete="off" maxLength={80} placeholder="Örn. süt" value={name} onChange={(event) => setName(event.target.value)} />
+              <button className="secondary-action" type="submit">Ekle</button>
+            </form>
+          ) : (
+            <p className="shopping-note">Listeyi değiştirmek için Google hesabını bağla. <Link href={`/dashboard?household=${encodeURIComponent(householdId)}`}>Ev hesabına dön</Link></p>
+          )}
 
-        {!online && <p className="shopping-offline" role="status"><WifiOff size={18} aria-hidden="true" /> Bağlantı yok. Şimdi yapacağın değişiklikler kaydedilmez.</p>}
-        {list.writeError && <p className="inline-error" role="alert">{list.writeError}</p>}
-        {list.loadError && online && <div className="inline-error shopping-load-error">
-          <span role="alert">{items ? "Liste güncellenemedi, eski hâlini görüyorsun." : list.loadError}</span>
-          <button className="secondary-action" type="button" onClick={list.refresh}>Tekrar dene</button>
-        </div>}
-        <p className="visually-hidden" role="status">{status}</p>
+          {!online && <p className="shopping-offline" role="status"><WifiOff size={18} aria-hidden="true" /> Bağlantı yok. Şimdi yapacağın değişiklikler kaydedilmez.</p>}
+          {list.writeError && <p className="inline-error" role="alert">{list.writeError}</p>}
+          {list.loadError && online && <div className="inline-error shopping-load-error">
+            <span role="alert">{items ? "Liste güncellenemedi, eski hâlini görüyorsun." : list.loadError}</span>
+            <button className="secondary-action" type="button" onClick={list.refresh}>Tekrar dene</button>
+          </div>}
+        </div>
 
-        {!items && !list.loadError && <p className="shopping-note" role="status">Liste yükleniyor…</p>}
-        {items?.length === 0 && <div className="shopping-empty">
-          <ShoppingIcon />
-          <p>Liste boş. Eksik olanı yazınca evdeki herkes görür.</p>
-        </div>}
+        <div>
+          <p className="visually-hidden" role="status">{status}</p>
 
-        {items && items.length > 0 && <ul className="shopping-list" aria-label="Alınacaklar">
-          {items.map((item) => {
-            const person = memberNames.get((item.checked ? item.checkedBy : item.addedBy) ?? "");
-            const busy = list.isAdding(item);
-            return (
-              <li key={item.id} className={item.checked ? "is-checked" : undefined}>
-                <label>
-                  <input type="checkbox" checked={item.checked} disabled={!canWrite || busy} onChange={(event) => { setStatus(""); void list.setChecked(item, event.target.checked); }} />
-                  <span>
-                    <span className="shopping-name">{item.name}</span>
-                    <small>{busy ? "Ekleniyor…" : person && `${person} ${item.checked ? "aldı" : "ekledi"}`}</small>
-                  </span>
-                </label>
-                {canWrite && <button className="icon-button" type="button" disabled={busy} aria-label={`${item.name} ürününü sil`} onClick={() => remove(item)}><Trash2 size={18} aria-hidden="true" /></button>}
-              </li>
-            );
-          })}
-        </ul>}
+          {!items && !list.loadError && <p className="shopping-note" role="status">Liste yükleniyor…</p>}
+          {items?.length === 0 && <div className="shopping-empty">
+            <ShoppingIcon />
+            <p>Liste boş. Eksik olanı yazınca evdeki herkes görür.</p>
+          </div>}
 
-        {canWrite && checkedItems.length > 0 && <div className="shopping-actions" role="group" aria-label="İşaretli ürünler">
-          <p>{checkedItems.length} ürün işaretli</p>
-          <button className="secondary-action" type="button" aria-label="İşaretlileri listeden çıkar" onClick={() => { captureTrigger(); setRemoving(checkedItems); }}>Çıkar</button>
-          <button className="primary-action" type="button" onClick={convert}><ReceiptText size={18} aria-hidden="true" /> Harcamaya çevir</button>
-        </div>}
+          {items && items.length > 0 && <ul className="shopping-list" aria-label="Alınacaklar">
+            {items.map((item) => {
+              const person = memberNames.get((item.checked ? item.checkedBy : item.addedBy) ?? "");
+              const busy = list.isAdding(item);
+              return (
+                <li key={item.id} className={item.checked ? "is-checked" : undefined}>
+                  <label>
+                    <input type="checkbox" checked={item.checked} disabled={!canWrite || busy} onChange={(event) => { setStatus(""); void list.setChecked(item, event.target.checked); }} />
+                    <span>
+                      <span className="shopping-name">{item.name}</span>
+                      <small>{busy ? "Ekleniyor…" : person && `${person} ${item.checked ? "aldı" : "ekledi"}`}</small>
+                    </span>
+                  </label>
+                  {canWrite && <button className="icon-button" type="button" disabled={busy} aria-label={`${item.name} ürününü sil`} onClick={() => remove(item)}><Trash2 size={18} aria-hidden="true" /></button>}
+                </li>
+              );
+            })}
+          </ul>}
+
+          {canWrite && checkedItems.length > 0 && <div className="shopping-actions" role="group" aria-label="İşaretli ürünler">
+            <p>{checkedItems.length} ürün işaretli</p>
+            <button className="secondary-action" type="button" aria-label="İşaretlileri listeden çıkar" onClick={() => { captureTrigger(); setRemoving(checkedItems); }}>Çıkar</button>
+            <button className="primary-action" type="button" onClick={convert}><ReceiptText size={18} aria-hidden="true" /> Harcamaya çevir</button>
+          </div>}
+        </div>
       </div>
 
       {removing && <RemoveCheckedDialog

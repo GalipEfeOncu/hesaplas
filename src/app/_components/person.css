@@ -21,8 +21,13 @@
 .share-rows > li > span:nth-child(2) { overflow-wrap: anywhere; }
 .share-rows strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.transfer-people { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* Every row shares the columns of the list, so the arrows, the names and the amounts stand under each other. */
+.transfer-columns { margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, max-content) 42px minmax(0, max-content) auto; list-style: none; }
+.transfer-columns > li { min-width: 0; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.transfer-columns > li > strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.transfer-people { min-width: 0; display: grid; grid-column: 1 / 4; grid-template-columns: subgrid; align-items: center; }
 .transfer-people > span { min-width: 0; display: flex; align-items: center; gap: 8px; }
-.transfer-people > svg { margin-inline: 4px; color: var(--text-muted); }
+.transfer-people > svg { justify-self: center; color: var(--text-muted); }
 .transfer-people__name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+@media (max-width: 350px) { .transfer-columns { grid-template-columns: minmax(0, max-content) 30px minmax(0, max-content) auto; } }
 .transfer-people small { color: var(--text-muted); font-size: .8125rem; }

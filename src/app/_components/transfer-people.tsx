@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Member, Transfer } from "@/features/household/types";
 import { PersonTile } from "./person";
 
-/** Who pays whom. Goes on to a second line rather than breaking a name. */
+/** Who pays whom. Takes the first three columns of a `transfer-columns` list. */
 export default function TransferPeople({ members, transfer }: { members: Member[]; transfer: Transfer }) {
   const person = (memberId: string) => {
     const member = members.find((item) => item.id === memberId);

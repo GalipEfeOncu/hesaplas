@@ -43,5 +43,7 @@
   .app-nav__sections > [aria-current="page"] { background: var(--fill-strong); }
   .app-nav__sections > .app-nav__rail-settings { margin-top: auto; display: flex; }
 
-  .dashboard-shell:has(> .app-nav) { width: 100%; max-width: calc(248px + 1240px); margin: 0; padding: 56px clamp(32px, 5vw, 72px) 64px calc(248px + clamp(32px, 5vw, 72px)); }
+  /* The page takes the whole width beside the rail. The first column grows with it, up to a length that still reads well. */
+  :root { --page-side: clamp(32px, 5vw, 96px); --page-width: 2200px; --page-columns: clamp(280px, 27.5vw, 560px) minmax(0, 1fr); --page-column-gap: clamp(40px, 5.5vw, 112px); }
+  .dashboard-shell:has(> .app-nav) { width: 100%; max-width: var(--page-width); margin: 0; padding: 56px var(--page-side) 64px calc(248px + var(--page-side)); }
 }

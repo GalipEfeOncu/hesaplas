@@ -38,7 +38,7 @@ function TransferList({ transfers, members, paymentHref, viewerId, reminderHouse
 }) {
   const payableCents = (memberId: string) => Math.abs(payable.find((balance) => balance.memberId === memberId)?.amountCents ?? 0);
   return (
-    <ul className="transfer-list">
+    <ul className="transfer-list transfer-columns">
       {transfers.map((transfer) => {
         const sender = members.find((member) => member.id === transfer.fromMemberId);
         const recipient = members.find((member) => member.id === transfer.toMemberId);
@@ -49,8 +49,10 @@ function TransferList({ transfers, members, paymentHref, viewerId, reminderHouse
         return (
           <li className="transfer-row" key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
             <TransferPeople members={members} transfer={transfer} />
-            <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
-            {paymentHref && remainingCents > 0 && <Link className="secondary-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet</Link>}
+            <div className="transfer-money">
+              <strong className="transfer-amount">{formatCurrency(transfer.amountCents)}</strong>
+              {paymentHref && remainingCents > 0 && <Link className="secondary-action transfer-payment" href={`${paymentHref}&${paymentParams}`} aria-label={`${from} → ${to} için ödeme kaydet`}>Ödeme kaydet</Link>}
+            </div>
             {recipient?.active && transfer.fromMemberId === viewerId && remainingCents > 0 && (
               <PaymentDetails recipient={to} iban={recipient.iban} amountCents={remainingCents} reduced={remainingCents < transfer.amountCents} />
             )}

@@ -56,7 +56,7 @@
 }
 @media (min-width: 1024px) {
   .cleaning-entry-toggle { display: none; }
-  .cleaning-layout { grid-template-columns: minmax(280px, 352px) minmax(0, 1fr); align-items: start; gap: clamp(40px, 6.6vw, 96px); }
+  .cleaning-layout { grid-template-columns: var(--page-columns); align-items: start; gap: var(--page-column-gap); }
   .cleaning-rotas section li { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; }
   .cleaning-rota-actions { grid-column: 3; }
   /* The button in it is taller than the heading of the form on the left. */

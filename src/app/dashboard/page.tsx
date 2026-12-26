@@ -275,7 +275,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
           <section className="home-transfers wide-only" aria-labelledby="transfers-title">
             {transfers.length > 0 && <>
               <h2 id="transfers-title"><Link href={settleHref}>Kim kime ödeyecek?<ChevronRight aria-hidden="true" size={18} /></Link></h2>
-              <ul>
+              <ul className="transfer-columns">
                 {transfers.map((transfer) => (
                   <li key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
                     <TransferPeople members={data.members} transfer={transfer} />
