@@ -4,6 +4,9 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 /** Set while this browser should receive notifications, so a lost subscription can be renewed. */
 const ENABLED_KEY = "hesaplas-push-enabled";
+/** The time from which the app may ask again, or "never" once someone turned notifications off here. */
+const ASK_AFTER_KEY = "hesaplas-push-ask-after";
+const ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Without the server keys nothing about notifications is shown. */
 export const pushConfigured = Boolean(PUBLIC_KEY) && isSupabaseConfigured();
@@ -32,6 +35,27 @@ function writeEnabled(enabled: boolean) {
     else window.localStorage.removeItem(ENABLED_KEY);
   } catch { /* Browser storage can be unavailable. */ }
 }
+
+/** What the app can suggest when it opens: turning notifications on, or first adding the app to the home screen. */
+export type PushQuestion = "enable" | "ios-browser";
+
+export function pushQuestion(): PushQuestion | null {
+  if (!pushConfigured) return null;
+  const obstacle = pushObstacle();
+  if (obstacle === "blocked" || obstacle === "unsupported") return null;
+  if (!obstacle && Notification.permission === "granted" && readEnabled()) return null;
+  try {
+    const askAfter = window.localStorage.getItem(ASK_AFTER_KEY);
+    if (askAfter === "never" || Number(askAfter) > Date.now()) return null;
+  } catch { return null; /* The answer could not be remembered, so it would come back on every visit. */ }
+  return obstacle ?? "enable";
+}
+
+function writeAskAfter(value: string) {
+  try { window.localStorage.setItem(ASK_AFTER_KEY, value); } catch { /* Browser storage can be unavailable. */ }
+}
+
+export const postponePushQuestion = () => writeAskAfter(String(Date.now() + ASK_AGAIN_MS));
 
 async function currentSubscription() {
   if (!("serviceWorker" in navigator)) return null;
@@ -97,6 +121,7 @@ export async function forgetPushDevice() {
 }
 
 export async function disablePush() {
+  writeAskAfter("never");
   await removePushFromAccount();
   await forgetPushDevice();
 }

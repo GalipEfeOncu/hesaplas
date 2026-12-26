@@ -16,10 +16,12 @@ import ExpenseForm from "./expense-form";
 import MemberBalances from "./member-balances";
 import PaymentForm, { type PaymentIntent } from "./payment-form";
 import PendingPayments from "./pending-payments";
+import PushQuestionDialog from "./push-question";
 import RecurringExpenses from "./recurring-expenses";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
 import { formatCurrency, formatSignedCurrency, simplifyDebts } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
+import { pushQuestion } from "@/features/push/device";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
 import type { SettlementRun } from "@/features/household/types";
@@ -113,6 +115,8 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
   });
   const [savedExpenseId, setSavedExpenseId] = useState<string | null>(null);
   const [paymentFormOpen, setPaymentFormOpen] = useState(Boolean(paymentIntent));
+  // Someone who came to record something is not interrupted.
+  const [pushAsk, setPushAsk] = useState(() => remote && !expenseForm && !paymentIntent ? pushQuestion() : null);
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const dialogReturnFocusRef = useRef<HTMLElement | null>(null);
@@ -321,6 +325,8 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
           </RecurringExpenses>
         </div>
       </div>
+
+      {pushAsk && <PushQuestionDialog question={pushAsk} onClose={(message) => { setPushAsk(null); setActionStatus(message); restoreDialogFocus(); }} />}
 
       {pendingDelete && (
         <DeleteDialog

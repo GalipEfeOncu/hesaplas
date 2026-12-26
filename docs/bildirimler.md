@@ -18,6 +18,8 @@ Her kişi bildirimleri kendi cihazında açar. Haberler Web Push ile gelir; ayr�
 | Seni bekleyenler | Onayını bekleyen ödeme, sana yapılan ödeme, ödemenin onaylanması, günü gelen tekrarlayan gider, bugünkü temizlik sıran |
 | Ödeme hatırlatmaları | Alacaklı bir ev arkadaşının **Kim kime ödeyecek?** listesinden gönderdiği hatırlatma |
 
+Ev hesabı açıldığında bildirimler bu cihazda kapalıysa uygulama bir pencereyle açmayı önerir; tarayıcının izin sorusu **Bildirimleri aç**’a dokununca gelir. **Şimdi değil** denirse yedi gün sonra yeniden sorar. Tarayıcıda engellenmişse veya kişi bu cihazda ayarlardan kapattıysa sormaz.
+
 Bir cihaz açılınca üçü de açık başlar. Seçimler hesabın bütün evleri ve cihazları için geçerlidir. İşlemi yapan kişiye kendi işlemi bildirilmez. Bildirimde tutar, açıklama ve not yer almaz.
 
 ## Hizmeti ilk kez açma

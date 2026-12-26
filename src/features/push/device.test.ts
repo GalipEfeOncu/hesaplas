@@ -41,7 +41,7 @@ function useBrowser({ permission = "default", userAgent = "Android", push = true
 }
 
 vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", PUBLIC_KEY);
-const { disablePush, enablePush, forgetPushDevice, renewPush } = await import("./device");
+const { disablePush, enablePush, forgetPushDevice, postponePushQuestion, pushQuestion, renewPush } = await import("./device");
 const saved = (name: string) => ["save_push_subscription", { p_endpoint: `https://fcm.googleapis.com/${name}`, p_p256dh: "p", p_auth: "a" }];
 
 beforeEach(() => {
@@ -117,6 +117,35 @@ describe("push on this device", () => {
     expect(callRpc.mock.calls).toEqual([["delete_push_subscription", { p_endpoint: "https://fcm.googleapis.com/old" }]]);
     expect(subscription).toBeNull();
     expect(storage.has(FLAG)).toBe(false);
+  });
+
+  it("suggests notifications only where they are off and can be turned on", () => {
+    expect(pushQuestion()).toBe("enable");
+    useBrowser({ permission: "denied" });
+    expect(pushQuestion()).toBeNull();
+    useBrowser({ push: false });
+    expect(pushQuestion()).toBeNull();
+    useBrowser({ push: false, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" });
+    expect(pushQuestion()).toBe("ios-browser");
+    useBrowser({ permission: "granted" });
+    expect(pushQuestion()).toBe("enable");
+    storage.set(FLAG, "1");
+    expect(pushQuestion()).toBeNull();
+  });
+
+  it("waits a week after \"not now\" and stays quiet once turned off here", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-26T10:00:00Z") });
+    try {
+      postponePushQuestion();
+      expect(pushQuestion()).toBeNull();
+      vi.setSystemTime(new Date("2027-01-02T10:00:01Z"));
+      expect(pushQuestion()).toBe("enable");
+      await disablePush();
+      vi.setSystemTime(new Date("2028-01-01T10:00:00Z"));
+      expect(pushQuestion()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ends the subscription even when the server cannot be reached", async () => {
