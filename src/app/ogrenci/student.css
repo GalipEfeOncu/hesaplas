@@ -2,13 +2,10 @@
 .student-page .landing-copy h1 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .student-page h2 { font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
 
-.student-sample-expenses { margin-top: 12px; }
-.student-transfers { margin-top: 12px; padding: 14px; border-radius: var(--radius-control); background: var(--ledger-surface); color: var(--ledger-text); }
-.student-transfers h3 { margin: 0 0 4px; color: var(--ledger-muted); font-size: .875rem; }
-.student-transfers ul { margin: 0; padding: 0; list-style: none; }
-.student-transfers li { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.student-transfers li > span { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
-.student-transfers strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.student-page .sample-panel h3 { margin: 24px 0 4px; font-size: 1.125rem; }
+.student-transfers { margin: 0; padding: 0; list-style: none; }
+.student-transfers li { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.student-transfers strong { font-weight: 500; white-space: nowrap; }
 .student-sample-note { margin: 14px 0 0; color: var(--text-muted); font-size: .875rem; }
 
 .student-section { padding: 0 clamp(20px, 7vw, 88px) clamp(48px, 7vw, 84px); }
@@ -20,11 +17,10 @@
 .student-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 2.75rem clamp(28px, 6vw, 80px); }
 .student-pair section > p { margin-bottom: .75rem; }
 .student-pair .process-list { margin-bottom: .75rem; }
-.student-pair .process-list li { min-height: 56px; grid-template-columns: 32px minmax(0, 1fr); }
 .student-pair .process-list p { color: var(--text); font-size: 1rem; }
 .student-end h2 { max-width: 22ch; }
 
 @media (max-width: 760px) {
-  .student-page .landing-hero { padding: 26px 22px 48px; }
-  .student-section { padding-inline: 22px; }
+  .student-page .landing-hero { padding: 26px var(--page-edge) 48px; }
+  .student-section { padding-inline: var(--page-edge); }
 }

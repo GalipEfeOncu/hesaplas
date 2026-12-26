@@ -1,22 +1,25 @@
 "use client";
 
-import { Plus, Repeat, Trash2 } from "lucide-react";
+import { Repeat, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteCleaningRota, loadCleaningRotas, skipCleaningTurn, type CleaningArea, type CleaningRota } from "@/features/cleaning/data-service";
 import { rotaDueLabel, rotaFrequencyLabel } from "@/features/cleaning/rota";
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { Member } from "@/features/household/types";
+import { PersonTile } from "../_components/person";
 import DashboardDialog, { useReturnFocus } from "../dashboard/dashboard-dialog";
 import RotaForm from "./rota-form";
 
 type OpenDialog = { kind: "create" } | { kind: "edit" | "remove"; rota: CleaningRota };
 
 /** Without a rota this is only a quiet button that sets one up. */
-export default function CleaningRotas({ householdId, memberId, members, areas, areaError, onRetryAreas, revision, canWrite }: {
+export default function CleaningRotas({ householdId, memberId, members, everyone, areas, areaError, onRetryAreas, revision, canWrite }: {
   householdId: string;
   memberId: string;
   members: Member[];
+  /** For the colours, see `person.tsx`. */
+  everyone: Member[];
   areas: CleaningArea[] | undefined;
   areaError: string;
   onRetryAreas: () => void;
@@ -105,22 +108,21 @@ export default function CleaningRotas({ householdId, memberId, members, areas, a
 
       {rotas && rotas.length > 0 && <section className="cleaning-panel" aria-labelledby="cleaning-rotas-title">
         <div className="cleaning-rotas-heading">
-          <h2 id="cleaning-rotas-title"><Repeat size={20} aria-hidden="true" /> Temizlik sırası</h2>
-          {canWrite && <button className="secondary-action" type="button" onClick={() => openDialog({ kind: "create" })}>
-            <Plus size={17} aria-hidden="true" /> Sıra ekle
-          </button>}
+          <h2 id="cleaning-rotas-title">Temizlik sırası</h2>
+          {canWrite && <button className="secondary-action" type="button" onClick={() => openDialog({ kind: "create" })}>Sıra ekle</button>}
         </div>
         {actionError && !dialog && <p className="inline-error" role="alert">{actionError}</p>}
         <ul>
           {rotas.map((rota) => {
             const [turn, ...others] = rota.members;
             return <li key={rota.id}>
+              <PersonTile members={everyone} memberId={turn.id} />
               <div className="cleaning-rota-text">
                 <h3>{rota.areaName}</h3>
                 {rota.active
                   ? <p className="cleaning-rota-turn">Sırada: <strong>{turn.name}</strong>{turn.id === memberId && " (Sen)"}</p>
                   : <p className="cleaning-rota-turn">Duraklatıldı</p>}
-                <p>{rota.active && <><time dateTime={rota.dueOn}>{rotaDueLabel(rota.dueOn, today)}</time> · </>}{rotaFrequencyLabel(rota.everyDays)}</p>
+                <p>{rota.active && <><time dateTime={rota.dueOn}>{rotaDueLabel(rota.dueOn, today)}</time>, </>}{rotaFrequencyLabel(rota.everyDays)}</p>
                 {rota.active && others.length > 0 && <p>Ardından: {others.map((member) => member.name).join(", ")}</p>}
               </div>
               {canWrite && <div className="cleaning-rota-actions">

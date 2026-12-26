@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, ReceiptText, ShoppingBasket, Trash2, WifiOff } from "lucide-react";
+import { ReceiptText, Trash2, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -12,6 +12,7 @@ import type { ShoppingItem } from "@/features/shopping/data-service";
 import { clearShoppingExpense, startShoppingExpense } from "@/features/shopping/shopping-expense";
 import { useShoppingList } from "@/features/shopping/use-shopping-list";
 import HouseholdNavigation from "../_components/household-navigation";
+import { ShoppingIcon } from "../_components/section-icons";
 import DashboardDialog, { useReturnFocus } from "../dashboard/dashboard-dialog";
 
 export default function ShoppingClient() {
@@ -39,7 +40,7 @@ export default function ShoppingClient() {
     return (
       <main className="dashboard-shell">
         <div className="empty-dashboard">
-          <span className="empty-dashboard-icon"><ShoppingBasket size={24} aria-hidden="true" /></span>
+          <span className="empty-dashboard-icon"><ShoppingIcon /></span>
           <h1>Alışveriş listesi</h1>
           {household.remote ? (
             <>
@@ -120,13 +121,13 @@ function ShoppingWorkspace({ session, members, canWrite }: { session: LocalSessi
       <HouseholdNavigation current="shopping" householdId={householdId} householdName={householdName} memberCount={members.filter((member) => member.active).length} />
 
       <div id="shopping-main" className="shopping-main" tabIndex={-1}>
-        <h1 ref={heading} tabIndex={-1}>Alışveriş listesi</h1>
+        <h1 className="page-title" ref={heading} tabIndex={-1}>Alışveriş listesi</h1>
 
         {canWrite ? (
           <form className="shopping-add" onSubmit={(event) => void add(event)}>
             <label htmlFor="shopping-name">Alınacak ürün</label>
             <input ref={nameInput} id="shopping-name" type="text" autoComplete="off" maxLength={80} placeholder="Örn. süt" value={name} onChange={(event) => setName(event.target.value)} />
-            <button className="primary-action" type="submit"><Plus size={18} aria-hidden="true" /> Ekle</button>
+            <button className="secondary-action" type="submit">Ekle</button>
           </form>
         ) : (
           <p className="shopping-note">Listeyi değiştirmek için Google hesabını bağla. <Link href={`/dashboard?household=${encodeURIComponent(householdId)}`}>Ev hesabına dön</Link></p>
@@ -142,7 +143,7 @@ function ShoppingWorkspace({ session, members, canWrite }: { session: LocalSessi
 
         {!items && !list.loadError && <p className="shopping-note" role="status">Liste yükleniyor…</p>}
         {items?.length === 0 && <div className="shopping-empty">
-          <ShoppingBasket size={22} aria-hidden="true" />
+          <ShoppingIcon />
           <p>Liste boş. Eksik olanı yazınca evdeki herkes görür.</p>
         </div>}
 

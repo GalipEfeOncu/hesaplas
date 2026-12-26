@@ -220,7 +220,7 @@ function Settings({ section, requestedId, household }: {
               <div className="settings-preview-heading"><span>Canlı önizleme</span><span>{selectedTheme.label} · Örnek veriler</span></div>
               <div className="settings-preview-body">
                 <div className="settings-preview-balance"><span>Açık hesap</span><strong>₺1.250,00</strong><span>Toplam ortak gider</span></div>
-                <div className="settings-preview-ledger"><div><span className="settings-preview-avatar">E</span><div><strong>Ece</strong><small>Alacaklı</small></div><b>+₺625,00</b></div><div><span className="settings-preview-avatar">D</span><div><strong>Deniz</strong><small>Borçlu</small></div><b className="is-negative">−₺625,00</b></div><div className="settings-preview-expense"><div><strong>Haftalık alışveriş</strong><small>Ece ödedi · 2 kişi</small></div><strong>₺1.250,00</strong></div></div>
+                <div className="settings-preview-ledger"><div><span className="person-tile person-1" aria-hidden="true">E</span><div><strong>Ece</strong><small>Alacaklı</small></div><b>+₺625,00</b></div><div><span className="person-tile person-3" aria-hidden="true">D</span><div><strong>Deniz</strong><small>Borçlu</small></div><b>−₺625,00</b></div><div className="settings-preview-expense"><div><strong>Haftalık alışveriş</strong><small>Ece ödedi, 2 kişi</small></div><strong>₺1.250,00</strong></div></div>
               </div>
             </section>
 
@@ -254,9 +254,9 @@ function Settings({ section, requestedId, household }: {
               <div className="settings-density-preview" aria-label="Yoğunluğun canlı önizlemesi">
                 <div className="settings-density-preview-heading"><span><LayoutList size={18} aria-hidden="true" /><strong>Canlı önizleme</strong></span><span>{DENSITIES.find((density) => density.id === preferences.density)?.label} · Örnek veriler</span></div>
                 <ul>
-                  <li><div><strong>Market alışverişi</strong><span>Ece ödedi · 3 kişi</span></div><b>₺420,00</b></li>
-                  <li><div><strong>İnternet faturası</strong><span>Deniz ödedi · 5 kişi</span></div><b>₺650,00</b></li>
-                  <li><div><strong>Ev ihtiyaçları</strong><span>Ayşe ödedi · 2 kişi</span></div><b>₺185,00</b></li>
+                  <li><div><strong>Market alışverişi</strong><span>Ece ödedi, 3 kişi</span></div><b>₺420,00</b></li>
+                  <li><div><strong>İnternet faturası</strong><span>Deniz ödedi, 5 kişi</span></div><b>₺650,00</b></li>
+                  <li><div><strong>Ev ihtiyaçları</strong><span>Ayşe ödedi, 2 kişi</span></div><b>₺185,00</b></li>
                 </ul>
                 <Link href={dashboardHref}>Panoda gör<ArrowRight size={16} aria-hidden="true" /></Link>
               </div>

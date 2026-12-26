@@ -1,7 +1,3 @@
-.section-icon { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.section-icon__fill { stroke: none; fill: transparent; }
-[aria-current="page"] > .section-icon .section-icon__fill { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
-
 .app-nav__header { height: 64px; padding-top: 12px; display: flex; align-items: center; gap: 12px; }
 .app-nav__header .brand-link { flex: none; }
 /* A phone shows only the mark of the logo: the drawing is 302 wide and the mark is its first 64. */

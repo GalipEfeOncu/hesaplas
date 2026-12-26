@@ -1,11 +1,11 @@
 /* The sample label stays on screen while the page scrolls. */
 .demo-bar { position: sticky; z-index: 30; top: 0; border-bottom: 1px solid var(--border-subtle); background: var(--warning-surface); }
-.demo-bar > div { width: min(100%, var(--content-width)); min-height: 56px; display: flex; align-items: center; gap: .25rem .75rem; margin: 0 auto; padding: 4px clamp(16px, 3vw, 40px); }
+.demo-bar > div { width: min(100%, 640px); min-height: 56px; display: flex; align-items: center; gap: .25rem .75rem; margin: 0 auto; padding: 4px var(--page-edge); }
 .demo-bar strong { margin-right: auto; color: var(--warning); font-size: .9375rem; }
 .demo-bar :is(.text-action, .secondary-action) { min-height: 44px; gap: 6px; font-size: .9375rem; line-height: 1.2; }
 .demo-bar .secondary-action { padding-inline: 12px; }
-html:has(.demo-bar) { scroll-padding-top: 5rem; }
-.demo-intro { width: min(100%, var(--content-width)); margin: 0 auto; padding: 14px clamp(16px, 3vw, 40px) 0; color: var(--text-muted); font-size: .9375rem; }
+html:has(.demo-bar) { scroll-padding-top: 5rem; --rail-top: 57px; }
+.demo-intro { width: min(100%, 640px); margin: 0 auto; padding: 14px var(--page-edge) 0; color: var(--text-muted); font-size: .9375rem; }
 .demo-household { min-width: 0; display: flex; align-items: center; gap: 9px; margin-left: 5px; }
 
 /* A form can cover the whole phone screen, so it repeats the label. */
@@ -13,14 +13,18 @@ body:has(.demo-bar) :is(.expense-modal, .payment-modal)::before { content: "Örn
 
 @media (max-width: 560px) {
   .demo-bar > div { gap: .25rem; }
-  .demo-bar > div, .demo-intro { padding-inline: 14px; }
 }
 @media (max-width: 480px) {
   .demo-bar .secondary-action svg { display: none; }
 }
 @media (max-width: 360px) {
-  .demo-bar > div, .demo-intro { padding-inline: 11px; }
   .demo-bar :is(strong, .text-action, .secondary-action) { font-size: .875rem; }
   .demo-bar .text-action svg { display: none; }
   .demo-bar .secondary-action { padding-inline: 10px; }
+}
+/* Lines up with the page, which starts beside the rail of sections. */
+@media (min-width: 1024px) {
+  .demo-bar > div { width: 100%; padding-inline: 30px clamp(32px, 5vw, 72px); }
+  .demo-intro { width: 100%; max-width: calc(248px + 1240px); margin: 0; padding: 32px clamp(32px, 5vw, 72px) 0 calc(248px + clamp(32px, 5vw, 72px)); }
+  .demo-intro + .dashboard-shell { padding-top: 32px; }
 }

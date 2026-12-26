@@ -9,7 +9,7 @@ export function personClass(members: Pick<Member, "id">[], memberId: string) {
 
 /** The first letter of a name in the person's colour. The name itself always stands next to it. */
 export function PersonTile({ members, memberId, small, receiverId }: {
-  members: Member[];
+  members: Pick<Member, "id" | "name">[];
   memberId: string;
   small?: boolean;
   /** Puts the person who got the money in the corner. */

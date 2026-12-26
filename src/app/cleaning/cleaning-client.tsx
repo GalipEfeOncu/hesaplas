@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Check, ClipboardList, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -10,7 +10,9 @@ import { localDateInputValue } from "@/features/household/local-date";
 import type { LocalSession } from "@/features/household/local-store";
 import type { Member } from "@/features/household/types";
 import { useHouseholdData } from "@/features/household/use-household-data";
+import DateField from "../_components/date-field";
 import HouseholdNavigation from "../_components/household-navigation";
+import { CleaningIcon } from "../_components/section-icons";
 import DashboardDialog from "../dashboard/dashboard-dialog";
 import AreaOptions from "./area-options";
 import CleaningRotas from "./cleaning-rotas";
@@ -46,7 +48,7 @@ export default function CleaningClient() {
     return (
       <main className="dashboard-shell">
         <div className="empty-dashboard">
-          <span className="empty-dashboard-icon"><Sparkles size={24} aria-hidden="true" /></span>
+          <span className="empty-dashboard-icon"><CleaningIcon /></span>
           <h1>Temizlik kayıtları</h1>
           {household.remote ? (
             <>
@@ -68,11 +70,18 @@ export default function CleaningClient() {
     key={`${household.scope}:${session.householdId}`}
     session={session}
     members={members.filter((member) => member.active)}
+    everyone={members}
     canWrite={Boolean(household.account?.hasGoogleIdentity)}
   />;
 }
 
-function CleaningWorkspace({ session, members, canWrite }: { session: LocalSession; members: Member[]; canWrite: boolean }) {
+function CleaningWorkspace({ session, members, everyone, canWrite }: {
+  session: LocalSession;
+  members: Member[];
+  /** With the people who left, because the colours follow the full list. */
+  everyone: Member[];
+  canWrite: boolean;
+}) {
   const { householdId, householdName, memberId } = session;
   const [revision, setRevision] = useState(0);
   const [areas, setAreas] = useState<CleaningArea[]>();
@@ -164,12 +173,9 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
       <HouseholdNavigation current="cleaning" householdId={householdId} householdName={householdName} memberCount={members.length} />
 
       <div id="cleaning-main" tabIndex={-1}>
-        <header className="cleaning-heading">
-          <h1>Temizlik</h1>
-          <p>Evde kimin nereyi ne zaman temizlediğini gör.</p>
-        </header>
+        <h1 className="page-title">Temizlik</h1>
 
-        <button className="primary-action cleaning-entry-toggle" type="button" aria-controls="cleaning-entry"
+        <button className="secondary-action cleaning-entry-toggle" type="button" aria-controls="cleaning-entry"
           aria-expanded={entryOpen} onClick={() => setEntryOpen(!entryOpen)}>
           {!entryOpen && <Plus size={18} aria-hidden="true" />}
           {entryOpen ? "Kayıt formunu kapat" : "Kayıt ekle"}
@@ -177,7 +183,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
 
         <div className="cleaning-layout">
           <section id="cleaning-entry" className={`cleaning-panel cleaning-entry${entryOpen ? " is-open" : ""}`} aria-labelledby="cleaning-entry-title">
-            <h2 id="cleaning-entry-title"><Plus size={20} aria-hidden="true" /> Kayıt ekle</h2>
+            <h2 id="cleaning-entry-title">Kayıt ekle</h2>
             {!canWrite ? (
               <div className="cleaning-form-message">
                 <p>Kayıt eklemek için Google hesabını bağla.</p>
@@ -191,7 +197,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                 </div>}
                 {!areas && !areaError && <p className="cleaning-form-message" role="status">Alan listesi yükleniyor…</p>}
                 <fieldset className="cleaning-fields" disabled={saving}>
-                  <label className="cleaning-field">
+                  <label className="field-label">
                     <span>Temizlenen alan</span>
                     <select required value={areaId} onChange={(event) => setAreaId(event.target.value)}>
                       <option value="" disabled>Alan seç</option>
@@ -200,7 +206,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                     </select>
                   </label>
                   {areaId === CUSTOM_AREA && <div className="cleaning-custom-area">
-                    <label className="cleaning-field">
+                    <label className="field-label">
                       <span>Alan adı</span>
                       <input type="text" value={areaName} required maxLength={80} onChange={(event) => setAreaName(event.target.value)} />
                     </label>
@@ -209,20 +215,15 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
                       <span>Evin alan listesine ekle</span>
                     </label>
                   </div>}
-                  <label className="cleaning-field">
+                  <label className="field-label">
                     <span>Temizleyen kişi</span>
                     <select required value={cleanerId} onChange={(event) => setCleanerId(event.target.value)}>
                       {members.map((member) => <option key={member.id} value={member.id}>{member.name}{member.id === memberId ? " (Sen)" : ""}</option>)}
                     </select>
                   </label>
-                  <div className="cleaning-field">
+                  <div className="field-label">
                     <label htmlFor="cleaned-on">Temizlik tarihi</label>
-                    <div className="cleaning-date-control">
-                      <input id="cleaned-on" type="date" required max={today} value={cleanedOn}
-                        aria-describedby={cleanedOn ? "cleaned-on-readable" : undefined} onChange={(event) => setCleanedOn(event.target.value)} />
-                      <CalendarDays size={17} aria-hidden="true" />
-                    </div>
-                    {cleanedOn && <time className="cleaning-date-readable" id="cleaned-on-readable" dateTime={cleanedOn}>{formatDate(cleanedOn)}</time>}
+                    <DateField id="cleaned-on" required max={today} value={cleanedOn} onChange={(event) => setCleanedOn(event.target.value)} />
                   </div>
                   <button className="primary-action cleaning-submit" type="submit">{saving ? "Kaydediliyor…" : "Temizliği kaydet"}</button>
                 </fieldset>
@@ -233,7 +234,7 @@ function CleaningWorkspace({ session, members, canWrite }: { session: LocalSessi
           </section>
 
           <div className="cleaning-records">
-            <CleaningRotas householdId={householdId} memberId={memberId} members={members} areas={areas} areaError={areaError}
+            <CleaningRotas householdId={householdId} memberId={memberId} members={members} everyone={everyone} areas={areas} areaError={areaError}
               onRetryAreas={retryAreas} revision={revision} canWrite={canWrite} />
             <CleaningHistory householdId={householdId} revision={revision} canWrite={canWrite} />
           </div>
@@ -322,7 +323,7 @@ function CleaningHistory({ householdId, revision, canWrite }: { householdId: str
 
   return (
     <section className="cleaning-panel cleaning-history" aria-labelledby="cleaning-history-title">
-      <h2 ref={heading} id="cleaning-history-title" tabIndex={-1}><ClipboardList size={21} aria-hidden="true" /> Temizlik geçmişi</h2>
+      <h2 ref={heading} id="cleaning-history-title" tabIndex={-1}>Temizlik geçmişi</h2>
       {loadError && <div className="cleaning-load-error inline-error">
         <span role="alert">{loadError}</span>
         <button className="secondary-action" type="button" onClick={() => {
@@ -331,12 +332,12 @@ function CleaningHistory({ householdId, revision, canWrite }: { householdId: str
         }}>Tekrar dene</button>
       </div>}
       {logs?.length === 0 && <div className="cleaning-empty">
-        <Sparkles size={25} aria-hidden="true" />
+        <CleaningIcon />
         <div><h3>Henüz temizlik kaydı yok.</h3><p>Bir alan seçip ilk temizliği kaydet.</p></div>
       </div>}
       {!logs && !loadError && <p className="cleaning-form-message" role="status">Geçmiş yükleniyor…</p>}
       {[...byDate].map(([date, entries]) => <div className="cleaning-day" key={date}>
-        <h3><CalendarDays size={16} aria-hidden="true" /><time dateTime={date}>{formatDate(date)}</time></h3>
+        <h3><time dateTime={date}>{formatDate(date)}</time></h3>
         <ul>
           {entries.map((log) => <li key={log.id}>
             <strong>{log.area_name}</strong>

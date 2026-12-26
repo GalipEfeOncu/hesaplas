@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Home, LogOut, Pencil } from "lucide-react";
+import { PersonTile } from "../_components/person";
 import DashboardDialog from "../dashboard/dashboard-dialog";
 import { householdErrorMessage } from "@/features/household/errors";
 import type { LocalSession } from "@/features/household/local-store";
@@ -182,7 +183,7 @@ export function HouseholdManagement({ household, session, members, canManage, he
       <ul className="settings-member-list">{activeMembers.map((member) => {
         const self = member.id === session.memberId;
         return <li key={member.id}>
-          <span className="settings-member-avatar" aria-hidden="true">{member.name.charAt(0).toLocaleUpperCase("tr")}</span>
+          <PersonTile members={household.members ?? []} memberId={member.id} />
           <div><strong>{member.name}{self && <span className="settings-you">Sen</span>}</strong><span>{member.role === "owner" ? "Ev sahibi" : "Ev üyesi"}</span></div>
           {canManage && (self || owner) && <div className="settings-member-actions">
             {self ? <button className="settings-text-button" type="button" onClick={() => open({ kind: "rename-member" })}>Adımı değiştir</button> : <>

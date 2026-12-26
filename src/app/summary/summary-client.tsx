@@ -8,9 +8,11 @@ import { formatCurrency } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import { previousMonth, type MonthSummary } from "@/features/household/month-summary";
+import type { Member } from "@/features/household/types";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import MonthCardAction from "./month-card";
 import HouseholdNavigation from "../_components/household-navigation";
+import { PersonTile } from "../_components/person";
 import DemoNavigation from "../deneme/demo-navigation";
 
 const monthFormat = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -76,10 +78,10 @@ export function SummaryView({ household, month, onMonthChange: setMonth }: {
       />}
       <div className="summary-main" id="main-content" tabIndex={-1}>
         <header className="summary-heading">
-          <h1>Aylık özet</h1>
+          <h1 className="page-title">Aylık özet</h1>
           <div className="summary-months" role="group" aria-label="Ay seç">
             <button className="icon-button" aria-label="Önceki kayıtlı ay" disabled={position === months.length - 1} onClick={() => setMonth(months[position + 1])} type="button"><ChevronLeft aria-hidden="true" size={20} /></button>
-            <select aria-label="Ay" onChange={(event) => setMonth(event.target.value)} value={month}>
+            <select className="select-field" aria-label="Ay" onChange={(event) => setMonth(event.target.value)} value={month}>
               {months.map((value) => <option key={value} value={value}>{monthLabel(value)}</option>)}
             </select>
             <button className="icon-button" aria-label="Sonraki kayıtlı ay" disabled={position === 0} onClick={() => setMonth(months[position - 1])} type="button"><ChevronRight aria-hidden="true" size={20} /></button>
@@ -91,7 +93,7 @@ export function SummaryView({ household, month, onMonthChange: setMonth }: {
           </p>
         )}
         {summary
-          ? <Summary summary={summary} month={month} unfinished={month === currentMonth} accountHref={household.demo ? "/deneme" : `/dashboard?household=${encodeURIComponent(session.householdId)}`}
+          ? <Summary members={members} summary={summary} month={month} unfinished={month === currentMonth} accountHref={household.demo ? "/deneme" : `/dashboard?household=${encodeURIComponent(session.householdId)}`}
               card={summary.expenseCount > 0 && <MonthCardAction key={month} summary={summary} month={month} monthName={monthLabel(month)} unfinished={month === currentMonth} householdName={session.householdName} sample={household.demo} cleaningHouseholdId={household.remote ? session.householdId : undefined} />} />
           : household.summaryLoading && <p className="summary-panel" role="status">Aylık özet hazırlanıyor…</p>}
       </div>
@@ -107,7 +109,7 @@ function comparison({ totalCents, previousTotalCents }: MonthSummary, month: str
   return `${previous} toplamından ${formatCurrency(Math.abs(difference))} ${difference > 0 ? "fazla" : "az"}.`;
 }
 
-function Summary({ summary, month, unfinished, accountHref, card }: { summary: MonthSummary; month: string; unfinished: boolean; accountHref: string; card: ReactNode }) {
+function Summary({ members, summary, month, unfinished, accountHref, card }: { members: Member[]; summary: MonthSummary; month: string; unfinished: boolean; accountHref: string; card: ReactNode }) {
   const largest = summary.categories[0]?.totalCents ?? 0;
   return (
     <>
@@ -142,7 +144,8 @@ function Summary({ summary, month, unfinished, accountHref, card }: { summary: M
         <ul>
           {summary.members.map((member) => (
             <li key={member.memberId}>
-              <h3>{member.name}{!member.active && <small> · ayrıldı</small>}</h3>
+              <PersonTile members={members} memberId={member.memberId} />
+              <h3>{member.name}{!member.active && <small> ayrıldı</small>}</h3>
               <dl>
                 <div><dt>Ödediği</dt><dd>{formatCurrency(member.paidCents)}</dd></div>
                 <div><dt>Payına düşen</dt><dd>{formatCurrency(member.shareCents)}</dd></div>

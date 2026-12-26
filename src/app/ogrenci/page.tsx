@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SettingsLink from "@/features/appearance/settings-link";
 import { BRAND_NAME, SHARE_IMAGE } from "@/lib/brand";
+import { PersonTile } from "../_components/person";
 import BrandLink from "../_components/brand-logo";
 import "./student.css";
 
@@ -19,10 +20,11 @@ export const metadata: Metadata = {
 
 // ₺26.400 in total, ₺8.800 each: Elif is owed ₺15.200, Kerem owes ₺8.200, Zeynep owes ₺7.000.
 const sampleExpenses = [
-  { description: "Kira", payer: "Elif ödedi", amount: "₺24.000" },
-  { description: "İnternet", payer: "Kerem ödedi", amount: "₺600" },
-  { description: "Market", payer: "Zeynep ödedi", amount: "₺1.800" },
+  { description: "Kira", payer: "Elif", amount: "₺24.000" },
+  { description: "İnternet", payer: "Kerem", amount: "₺600" },
+  { description: "Market", payer: "Zeynep", amount: "₺1.800" },
 ];
+const sampleMembers = ["Elif", "Kerem", "Zeynep"].map((name) => ({ id: name, name }));
 const sampleTransfers = [
   { from: "Kerem", to: "Elif", amount: "₺8.200" },
   { from: "Zeynep", to: "Elif", amount: "₺7.000" },
@@ -86,29 +88,30 @@ export default function StudentPage() {
         </div>
 
         <section className="sample-panel" aria-labelledby="student-sample-title">
-          <div className="sample-panel__header">
-            <h2 id="student-sample-title">Üç kayıt, iki ödeme</h2>
-            <span className="sample-panel__tag">Örnek hesap</span>
-          </div>
-          <div className="student-sample-expenses">
+          <p className="sample-panel__tag">Örnek hesap</p>
+          <h2 id="student-sample-title">Üç kayıt, iki ödeme</h2>
+          <ul className="sample-expenses">
             {sampleExpenses.map((expense) => (
-              <div className="sample-expense" key={expense.description}>
-                <div><strong>{expense.description}</strong><span>{expense.payer} · 3 kişi</span></div>
-                <b>{expense.amount}</b>
-              </div>
+              <li key={expense.description}>
+                <PersonTile members={sampleMembers} memberId={expense.payer} />
+                <span>{expense.description}<small>{expense.payer} ödedi, 3 kişi</small></span>
+                <strong>{expense.amount}</strong>
+              </li>
             ))}
-          </div>
-          <div className="student-transfers">
-            <h3>Kim kime ödeyecek?</h3>
-            <ul>
-              {sampleTransfers.map((transfer) => (
-                <li key={transfer.from}>
-                  <span>{transfer.from} <ArrowRight aria-hidden="true" size={15} /><span className="visually-hidden">ödeyecek:</span> {transfer.to}</span>
-                  <strong>{transfer.amount}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </ul>
+          <h3>Kim kime ödeyecek?</h3>
+          <ul className="student-transfers">
+            {sampleTransfers.map((transfer) => (
+              <li key={transfer.from}>
+                <span className="transfer-people">
+                  <PersonTile members={sampleMembers} memberId={transfer.from} small />{transfer.from}
+                  <ArrowRight aria-hidden="true" size={16} /><span className="visually-hidden">ödeyecek:</span>
+                  <PersonTile members={sampleMembers} memberId={transfer.to} small />{transfer.to}
+                </span>
+                <strong>{transfer.amount}</strong>
+              </li>
+            ))}
+          </ul>
           <p className="student-sample-note">{BRAND_NAME} para göndermez. Ödemeyi kendiniz yapar, buraya kaydedersiniz.</p>
         </section>
       </section>

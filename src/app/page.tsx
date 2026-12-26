@@ -1,42 +1,27 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  CircleHelp,
-  ClipboardList,
-  House,
-  HousePlus,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, HousePlus } from "lucide-react";
 import Link from "next/link";
 import SettingsLink from "@/features/appearance/settings-link";
 import RestoreAccount from "@/features/auth/restore-account";
 import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import BrandLink from "./_components/brand-logo";
+import { PersonTile } from "./_components/person";
+import { CleaningIcon, SummaryIcon } from "./_components/section-icons";
 
-const sampleMembers = [
-  { name: "Ece", amount: "+₺1.100", state: "alacaklı" },
-  { name: "Mert", amount: "−₺25", state: "borçlu" },
-  { name: "Deniz", amount: "−₺150", state: "borçlu" },
-  { name: "Ayşe", amount: "−₺525", state: "borçlu" },
-  { name: "Can", amount: "−₺400", state: "borçlu" },
+const sampleMembers = ["Ece", "Mert", "Deniz", "Ayşe", "Can"].map((name) => ({ id: name, name }));
+
+/** Ece looks at her own household: the big number is hers, the rest are the others. */
+const sampleBalances = [
+  { name: "Mert", state: "borçlu", amount: "−₺25" },
+  { name: "Deniz", state: "borçlu", amount: "−₺150" },
+  { name: "Ayşe", state: "borçlu", amount: "−₺525" },
+  { name: "Can", state: "borçlu", amount: "−₺400" },
 ];
 
 const sampleExpenses = [
-  { description: "Pazar alışverişi", payer: "Ece ödedi", participants: "3 kişi", amount: "₺900" },
-  { description: "Su faturası", payer: "Mert ödedi", participants: "2 kişi", amount: "₺600" },
-  { description: "Temizlik malzemesi", payer: "Deniz ödedi", participants: "3 kişi", amount: "₺300" },
+  { description: "Pazar alışverişi", payer: "Ece", people: 3, amount: "₺900" },
+  { description: "Su faturası", payer: "Mert", people: 2, amount: "₺600" },
+  { description: "Temizlik malzemesi", payer: "Deniz", people: 3, amount: "₺300" },
 ];
-
-function SampleMember({ member }: { member: (typeof sampleMembers)[number] }) {
-  return (
-    <li className="sample-person">
-      <span className="sample-person__name">{member.name}</span>
-      <span className="sample-person__state">{member.state}</span>
-      <strong>{member.amount}</strong>
-    </li>
-  );
-}
 
 export default function HomePage() {
   return (
@@ -64,7 +49,7 @@ export default function HomePage() {
           <p>{BRAND_DESCRIPTION}</p>
           <div className="landing-actions">
             <Link className="primary-action landing-primary" href="/start?mode=create">
-              <House aria-hidden="true" size={18} /> Ev oluştur <ArrowRight aria-hidden="true" size={18} />
+              Ev oluştur <ArrowRight aria-hidden="true" size={18} />
             </Link>
             <Link className="secondary-action" href="/deneme">Örnek evi dene</Link>
             <Link className="text-link" href="/start?mode=join">
@@ -75,34 +60,25 @@ export default function HomePage() {
         </div>
 
         <section className="sample-panel" aria-label="Örnek ev hesabı">
-          <div className="sample-panel__header">
-            <div>
-              <h2>Bu evin açık giderleri</h2>
-            </div>
-            <span className="sample-panel__tag">Temsili görünüm</span>
-          </div>
-          <div className="sample-total">
-            <span>Açık gider toplamı</span>
-            <strong>₺3.250</strong>
-          </div>
-          <div className="sample-balances" aria-label="Örnek kişi bakiyeleri">
-            <p className="sample-section-title">Kişi bakiyeleri</p>
-            <ul>{sampleMembers.map((member) => <SampleMember key={member.name} member={member} />)}</ul>
-          </div>
-          <div className="sample-expenses">
-            <div className="sample-expenses__heading">
-              <h3>Son hareketler</h3>
-            </div>
-            {sampleExpenses.map((expense) => (
-              <div className="sample-expense" key={expense.description}>
-                <div>
-                  <strong>{expense.description}</strong>
-                  <span>{expense.payer} · {expense.participants}</span>
-                </div>
-                <b>{expense.amount}</b>
-              </div>
+          <p className="sample-panel__tag">Örnek ev, Ece’nin ekranı</p>
+          <strong className="sample-total">+₺1.100</strong>
+          <p className="sample-total__state">Alacaklısın</p>
+          <h2>Evdeki bakiyeler</h2>
+          <ul className="sample-balances">
+            {sampleBalances.map((balance) => (
+              <li key={balance.name}><span>{balance.name}</span><small>{balance.state}</small><strong>{balance.amount}</strong></li>
             ))}
-          </div>
+          </ul>
+          <h2>Hareketler</h2>
+          <ul className="sample-expenses">
+            {sampleExpenses.map((expense) => (
+              <li key={expense.description}>
+                <PersonTile members={sampleMembers} memberId={expense.payer} />
+                <span>{expense.description}<small>{expense.payer} ödedi, {expense.people} kişi</small></span>
+                <strong>{expense.amount}</strong>
+              </li>
+            ))}
+          </ul>
         </section>
       </section>
 
@@ -115,37 +91,35 @@ export default function HomePage() {
           <li>
             <span className="process-step" aria-hidden="true">1</span>
             <div><h3>Ev arkadaşlarını davet et</h3><p>Bir ev oluştur, davet linkini gönder.</p></div>
-            <ArrowRight aria-hidden="true" size={18} />
           </li>
           <li>
             <span className="process-step" aria-hidden="true">2</span>
             <div><h3>Gideri kaydet</h3><p>Tutarı, ödeyeni ve harcamaya katılanları ekle.</p></div>
-            <ArrowRight aria-hidden="true" size={18} />
           </li>
           <li>
             <span className="process-step" aria-hidden="true">3</span>
             <div><h3>Bakiyeyi birlikte gör</h3><p>Açık giderlerden çıkan net bakiyeleri ve önerilen ödemeleri incele.</p></div>
-            <Check aria-hidden="true" size={18} />
           </li>
         </ol>
       </section>
 
-      <section className="calculation-note landing-cleaning" id="temizlik" aria-labelledby="landing-cleaning-title">
-        <div className="calculation-note__icon"><Sparkles aria-hidden="true" size={20} /></div>
+      <div className="landing-notes">
+      <section className="landing-note" id="temizlik" aria-labelledby="landing-cleaning-title">
+        <CleaningIcon />
         <div>
           <h2 id="landing-cleaning-title">En son kim nereyi temizledi?</h2>
           <p>Tezgâh, ocak, masa ve tuvalet gibi hazır alanlardan seçin. Evinize özel bir alanı listeye ekleyin ve her temizlikte yeniden yazmadan seçin.</p>
         </div>
       </section>
 
-      <section className="calculation-note" id="hesaplama" aria-labelledby="calculation-title">
-        <div className="calculation-note__icon"><CircleHelp aria-hidden="true" size={20} /></div>
+      <section className="landing-note" id="hesaplama" aria-labelledby="calculation-title">
+        <SummaryIcon />
         <div>
           <h2 id="calculation-title">Kapanış kararı ev arkadaşlarında.</h2>
           <p>{BRAND_NAME} açık harcamalardan ödeme listesini çıkarır. Dönemi ne zaman kapatacağınıza siz karar verirsiniz; uygulama para transferi yapmaz.</p>
         </div>
-        <ClipboardList aria-hidden="true" className="calculation-note__mark" size={28} />
       </section>
+      </div>
 
       <footer className="public-footer">
         <BrandLink href="#top" label={`${BRAND_NAME}, sayfa başına dön`} />
