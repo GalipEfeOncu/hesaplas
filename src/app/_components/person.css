@@ -21,7 +21,8 @@
 .share-rows > li > span:nth-child(2) { overflow-wrap: anywhere; }
 .share-rows strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.transfer-people { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.transfer-people { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.transfer-people > span { min-width: 0; display: flex; align-items: center; gap: 8px; }
 .transfer-people > svg { margin-inline: 4px; color: var(--text-muted); }
 .transfer-people__name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .transfer-people small { color: var(--text-muted); font-size: .8125rem; }

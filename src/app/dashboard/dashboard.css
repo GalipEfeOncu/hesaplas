@@ -9,8 +9,10 @@
 .home { display: flex; flex-direction: column; gap: var(--section-gap, 3.75rem); }
 /* On a phone, what waits for an answer comes right after the balance. The groups dissolve, so their sections can take that order. */
 .home-account, .home-records { display: contents; }
-.home-balance { padding-top: 36px; }
-.home-balance__amount { display: block; margin-left: -2px; overflow-wrap: anywhere; font-size: clamp(2.75rem, 14.4vw, 3.5rem); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.015em; line-height: 1.1; }
+.home-balance { container-type: inline-size; padding-top: 36px; }
+.home-balance__amount { display: block; margin-left: -2px; white-space: nowrap; font-size: min(clamp(2.75rem, 14.4vw, 3.5rem), var(--fitting-size)); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.015em; line-height: 1.1; }
+/* A character is a little over half as wide as the text is tall, so a long amount shrinks to stay on one line. */
+.home-balance__amount { --fitting-size: calc(100cqi / (var(--characters) * .58)); }
 .home-balance > p { margin: 4px 0 24px; color: var(--text-muted); }
 .home-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .home-actions > * { padding-inline: 12px; flex: 1 1 auto; white-space: nowrap; }
@@ -95,7 +97,7 @@
   .home-records { gap: 32px; }
   .home-account > * { order: 0; }
   .home-balance { padding: 0; }
-  .home-balance__amount { font-size: clamp(3rem, 4.45vw, 4rem); line-height: 1; }
+  .home-balance__amount { font-size: min(clamp(3rem, 4.45vw, 4rem), var(--fitting-size)); line-height: 1; }
   .home-balance > p { margin: 10px 0 24px; }
   .home-balance > .primary-action { width: 100%; }
   .activity-heading { margin: -2px 0 14px; }
@@ -132,11 +134,10 @@
 .amount-formula-toggle { min-height: 44px; margin-top: -8px; display: inline-flex; align-items: center; gap: 6px; }
 
 @media (min-width: 1024px) {
-  :is(.expense-modal, .payment-modal) { width: 520px; margin: 0 0 0 auto; }
-  .modal-header { min-height: 84px; padding: 20px 29px 8px 40px; }
+  :is(.expense-modal, .payment-modal) { --page-edge: 40px; width: 520px; margin: 0 0 0 auto; }
+  .modal-header { min-height: 84px; padding-block: 20px 8px; }
   .modal-header h2 { font-size: 1.375rem; }
-  :is(.expense-modal__body, .payment-modal__body) { padding-inline: 40px; }
-  .expense-modal__footer { padding: 16px 40px 32px; }
+  .expense-modal__footer { padding-block: 16px 32px; }
 }
 /* The phone's keyboard leaves little height. The save button stays, with less room around it. */
 @media (max-width: 1023px) {

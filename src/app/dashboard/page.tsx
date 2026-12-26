@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Home, UserPlus } from "lucide-react";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
 import TransferPeople from "../_components/transfer-people";
@@ -252,7 +252,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
         <div className="home-account">
           <section className="home-balance" aria-labelledby="account-title">
             <h1 className="visually-hidden" id="account-title" tabIndex={-1}>Ev hesabı</h1>
-            <strong className="home-balance__amount">{formatSignedCurrency(currentBalance)}</strong>
+            <strong className="home-balance__amount" style={{ "--characters": formatSignedCurrency(currentBalance).length } as CSSProperties}>{formatSignedCurrency(currentBalance)}</strong>
             <p>
               {currentBalance !== 0 ? <>{currentBalance > 0 ? "Alacaklısın" : "Borçlusun"}<span className="phone-only">. {currentBalance > 0 ? "Sana ödeyecekler:" : "Ödeyeceklerin:"}</span></>
                 : !hasOpenRecords ? "Açık harcama yok." : transfers.length === 0 ? "Evde herkes ödeşti." : "Ödeştin. Borcun da alacağın da yok."}

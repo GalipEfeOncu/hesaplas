@@ -104,9 +104,9 @@ export default function StudentPage() {
             {sampleTransfers.map((transfer) => (
               <li key={transfer.from}>
                 <span className="transfer-people">
-                  <PersonTile members={sampleMembers} memberId={transfer.from} small />{transfer.from}
-                  <ArrowRight aria-hidden="true" size={16} /><span className="visually-hidden">ödeyecek:</span>
-                  <PersonTile members={sampleMembers} memberId={transfer.to} small />{transfer.to}
+                  <span><PersonTile members={sampleMembers} memberId={transfer.from} small />{transfer.from}</span>
+                  <ArrowRight role="img" aria-label="ödeyecek" aria-hidden={false} size={18} />
+                  <span><PersonTile members={sampleMembers} memberId={transfer.to} small />{transfer.to}</span>
                 </span>
                 <strong>{transfer.amount}</strong>
               </li>

@@ -20,7 +20,7 @@ test("lists the household with its balance and reopens it", async ({ page }) => 
 
   const card = page.getByRole("link", { name: /Örnek Ev/ });
   await expect(card).toContainText("3 kişi");
-  await expect(card).toContainText("alacaklı");
+  await expect(card).toContainText("Alacaklısın");
   await expect(card).toContainText("+₺600,00");
   await card.click();
   await expect(page).toHaveURL(/\/dashboard\?household=e2e-household$/);
@@ -122,11 +122,11 @@ test("deletes a mistaken payment after confirmation", async ({ page }) => {
   await expect(balanceOf(page, "Mert")).toContainText("−₺300,00");
 });
 
-test("opens a record for its shares and actions, which a wide screen always shows", async ({ page }) => {
+test("opens a record for its shares and actions on a phone and on a wide screen", async ({ page }) => {
   await openExampleHousehold(page, "/dashboard", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
   const record = page.getByRole("region", { name: "Hareketler" }).getByRole("listitem");
   const edit = record.getByRole("button", { name: "Elektrik harcamasını düzenle" });
-  await expect(record).toContainText("Ada ödedi · 3 kişi");
+  await expect(record).toContainText("Ada ödedi, 3 kişi");
   await expect(edit).toBeHidden();
   await record.getByRole("heading", { name: "Elektrik" }).click();
   await expect(record.getByText("₺300,00")).toHaveCount(3);
@@ -138,13 +138,15 @@ test("opens a record for its shares and actions, which a wide screen always show
   await record.getByRole("heading", { name: "Elektrik" }).click();
   await expect(edit).toBeHidden();
   await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(edit).toBeHidden();
+  await record.getByRole("heading", { name: "Elektrik" }).click();
   await expect(edit).toBeVisible();
-  await expect(record.getByText("₺300,00").first()).toBeHidden();
+  await expect(record.getByText("₺300,00").first()).toBeVisible();
 });
 
 test("closes the period and keeps it in the history", async ({ page }) => {
   await openExampleHousehold(page, "/settle", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
-  await page.getByRole("button", { name: /Kapatmayı gözden geçir/ }).click();
+  await page.getByRole("button", { name: "Dönemi kapat" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Dönemi kapat" }).click();
   await expect(page.getByRole("heading", { name: "Dönem kapandı" })).toBeVisible();
   await expect(page.getByText("1 kapanış")).toBeVisible();
@@ -173,10 +175,11 @@ test("sums up a chosen month with what each person paid and their share", async 
   await expect(total).toContainText("₺910,01");
   await expect(total).toContainText("2 harcama");
   await expect(page.getByRole("region", { name: "Neye harcandı?" }).getByRole("listitem")).toHaveText(["Fatura₺900,00", "Market₺10,01"]);
+  // Each row starts with the initial in the person's colour.
   await expect(page.getByRole("region", { name: "Kim ne kadar?" }).getByRole("listitem")).toHaveText([
-    "AdaÖdediği₺900,00Payına düşen₺305,01",
-    "MertÖdediği₺10,01Payına düşen₺305,00",
-    "Zeynep · ayrıldıÖdediği₺0,00Payına düşen₺300,00",
+    "AAdaÖdediği₺900,00Payına düşen₺305,01",
+    "MMertÖdediği₺10,01Payına düşen₺305,00",
+    "ZZeynep ayrıldıÖdediği₺0,00Payına düşen₺300,00",
   ]);
 });
 
@@ -235,7 +238,7 @@ test("searches closed records too and clears the filters", async ({ page }) => {
   });
   const feed = page.getByRole("region", { name: "Hareketler" });
   const records = feed.locator(".activity-list").getByRole("heading");
-  await feed.getByRole("button", { name: "Ara", exact: true }).click();
+  await feed.getByRole("button", { name: "Hareketlerde ara" }).click();
   const text = feed.getByLabel("Açıklama");
   await expect(text).toBeFocused();
   await text.fill("ISITICI");
@@ -252,13 +255,13 @@ test("searches closed records too and clears the filters", async ({ page }) => {
   await expect(records).toHaveText([/Mert ödedi/, "İnternet"]);
 
   await feed.getByRole("button", { name: "Aramayı kapat" }).click();
-  await expect(feed.getByRole("button", { name: "Açık", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(feed.getByLabel("Dönem", { exact: true })).toHaveValue("open");
   await expect(records).toHaveCount(2);
 });
 
 for (const { path, ready } of [
   { path: "/dashboard", ready: "Ev arkadaşlarının net bakiyeleri" },
-  { path: "/settle", ready: "Kapatmayı gözden geçir" },
+  { path: "/settle", ready: "Dönemi kapat" },
   { path: "/summary", ready: "Toplam harcama" },
   { path: "/settings?section=household", ready: "Örnek Ev" },
 ]) {

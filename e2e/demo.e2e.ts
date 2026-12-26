@@ -31,7 +31,7 @@ test("tries the sample household without an account", async ({ page }) => {
   await expect(page.getByText("Yapılan ödeme kaydedildi.")).toBeVisible();
 
   await page.getByRole("link", { name: "Kim kime ödeyecek?" }).click();
-  await page.getByRole("button", { name: /Kapatmayı gözden geçir/ }).click();
+  await page.getByRole("button", { name: "Dönemi kapat" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Dönemi kapat" }).click();
   await expect(page.getByText("2 kapanış")).toBeVisible();
   await expect(page.getByText("Örnek veri", { exact: true })).toBeInViewport();

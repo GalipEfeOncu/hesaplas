@@ -2,11 +2,11 @@ import { ArrowRight } from "lucide-react";
 import type { Member, Transfer } from "@/features/household/types";
 import { PersonTile } from "./person";
 
-/** Who pays whom, in one line. */
+/** Who pays whom. Goes on to a second line rather than breaking a name. */
 export default function TransferPeople({ members, transfer }: { members: Member[]; transfer: Transfer }) {
   const person = (memberId: string) => {
     const member = members.find((item) => item.id === memberId);
-    return <><PersonTile members={members} memberId={memberId} small /><span className="transfer-people__name">{member?.name ?? "Eski üye"}{member?.active === false && <small> ayrıldı</small>}</span></>;
+    return <span><PersonTile members={members} memberId={memberId} small /><span className="transfer-people__name">{member?.name ?? "Eski üye"}{member?.active === false && <small> ayrıldı</small>}</span></span>;
   };
   return (
     <span className="transfer-people">

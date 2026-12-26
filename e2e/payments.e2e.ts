@@ -95,7 +95,7 @@ test("keeps the period open and the setting on while a payment waits", async ({ 
 
   await page.getByRole("link", { name: "Kim kime ödeyecek?" }).click();
   await expect(page.getByRole("heading", { name: "Dönem şimdi kapatılamaz" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Kapatmayı gözden geçir/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dönemi kapat" })).toHaveCount(0);
   await expect(page.getByText("kalan tutar: ₺200,00")).toBeVisible();
 
   await page.goto("/settings?section=household");
@@ -109,5 +109,5 @@ test("keeps the period open and the setting on while a payment waits", async ({ 
   await page.getByRole("button", { name: /ödemesini sil/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Ödemeyi sil" }).click();
   await page.getByRole("link", { name: "Kim kime ödeyecek?" }).click();
-  await expect(page.getByRole("button", { name: /Kapatmayı gözden geçir/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dönemi kapat" })).toBeVisible();
 });

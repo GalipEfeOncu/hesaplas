@@ -29,6 +29,9 @@
 .shopping-actions { position: sticky; z-index: 5; bottom: calc(76px + max(12px, env(safe-area-inset-bottom))); margin-top: 12px; padding: 12px 0; display: flex; align-items: center; gap: 10px; background: var(--bg); }
 .shopping-actions p { margin: 0; flex: 1 1 auto; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
+/* What the keyboard reaches stays above it. */
+html:has(.shopping-actions) { scroll-padding-bottom: 12rem; }
+
 /* One row, so the open keyboard still leaves room for the list. */
 @media (max-width: 480px) {
   .shopping-actions p { display: none; }
