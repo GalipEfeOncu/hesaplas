@@ -25,7 +25,7 @@
 .dashboard-shell:has(> .app-nav) { max-width: 640px; padding: 0 var(--page-edge) calc(112px + env(safe-area-inset-bottom)); }
 
 @media (max-width: 1023px) {
-  .app-nav--inner .app-nav__header { display: none; }
+  .app-nav--inner .app-nav__header, .app-nav--bare .app-nav__sections { display: none; }
 }
 @media (max-width: 350px) {
   .app-nav__sections { padding-inline: 2px; }

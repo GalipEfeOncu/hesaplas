@@ -26,7 +26,7 @@ Operate mode. Personal appearance and household administration live on one dedic
 
 **STORY:** A housemate finds appearance, sees an illustrative ledger preview, selects a harmonious palette independently of font and density, and understands whether changes apply to the account or this device. Household invites, membership, and account deletion live in their own sections. Switching households happens on `/homes`. Actions that are hard to undo ask for confirmation and state their effect.
 
-**FIRST VIEWPORT:** Desktop uses persistent section navigation beside appearance controls and a ledger preview. Mobile opens one detail view with its own main heading. The back action restores focus to the originating section. Reading size appears early, and the full catalog is available behind the initial palette selection.
+**FIRST VIEWPORT:** The page keeps the navigation of the app, so the way back to the household is the same as everywhere. Desktop adds persistent section navigation; from 1500px the ledger preview stays in view beside the appearance controls, and people and account take two columns. Without a household the frame has no sections. Mobile opens one detail view with its own main heading. The back action restores focus to the originating section. Reading size appears early, and the full catalog is available behind the initial palette selection.
 
 **FORM:** Themes are presets; there is no arbitrary color editor. The catalog offers name search and all, light, dark, and favorite filters. The Arayüz section shows a live sample list so density changes are visible. Apply changes live, and show loading, saving, saved, and error states with retry.
 

@@ -662,11 +662,6 @@
         "purpose": "Normal control color transitions."
       },
       {
-        "name": "settings-preview",
-        "value": "180ms ease-out",
-        "purpose": "Preview color transitions only when motion is permitted."
-      },
-      {
         "name": "share-band",
         "value": "220ms cubic-bezier(.2, .8, .2, 1)",
         "purpose": "Parts of the share band and the thumb of a switch settle without a bounce."
@@ -683,28 +678,20 @@
         "value": "1024px"
       },
       {
-        "name": "settings-medium",
-        "value": "1050px"
+        "name": "settle-two-columns",
+        "value": "1200px"
       },
       {
-        "name": "settings-section-index",
-        "value": "760px"
+        "name": "settings-second-column",
+        "value": "1500px"
       },
       {
-        "name": "settings-small",
-        "value": "580px"
+        "name": "small-phone",
+        "value": "480px"
       },
       {
-        "name": "appearance-mobile",
-        "value": "560px"
-      },
-      {
-        "name": "settings-two-columns",
-        "value": "460px"
-      },
-      {
-        "name": "settings-narrow",
-        "value": "360px"
+        "name": "narrow-phone",
+        "value": "350px"
       }
     ]
   },

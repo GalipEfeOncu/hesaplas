@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Home, LogOut, Pencil } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LogOut, Pencil } from "lucide-react";
 import { PersonTile } from "../_components/person";
+import { AccountIcon } from "../_components/section-icons";
 import DashboardDialog from "../dashboard/dashboard-dialog";
 import { householdErrorMessage } from "@/features/household/errors";
 import type { LocalSession } from "@/features/household/local-store";
@@ -100,14 +101,13 @@ function ChangeDialog({ change, session, alone, onApply, onDismiss }: {
   );
 }
 
-export function HouseholdManagement({ household, session, members, canManage, heading: DetailHeading, children }: {
+export function HouseholdManagement({ household, session, members, canManage, heading: DetailHeading }: {
   household: Household;
   session: LocalSession;
   members: Member[];
   /** False for sample data and for accounts without Google, which the server would reject. */
   canManage: boolean;
   heading: Heading;
-  children: ReactNode;
 }) {
   const [change, setChange] = useState<Change | null>(null);
   const [notice, setNotice] = useState("");
@@ -173,11 +173,10 @@ export function HouseholdManagement({ household, session, members, canManage, he
 
   return <>
     <div className="settings-block settings-block--first settings-home-heading">
-      <span className="settings-home-icon"><Home size={24} aria-hidden="true" /></span>
+      <span className="settings-home-icon"><AccountIcon /></span>
       <div><strong>{session.householdName}</strong><p>{activeMembers.length} aktif üye{!household.remote ? " · Bu cihazdaki örnek oturum" : ""}</p></div>
       {canManage && owner && <button className="settings-text-button settings-home-rename" type="button" onClick={() => open({ kind: "rename-household" })}><Pencil size={16} aria-hidden="true" />Adını değiştir</button>}
     </div>
-    {children}
     <section className="settings-block" aria-labelledby="members-heading">
       <DetailHeading id="members-heading" ref={membersTitle} tabIndex={-1}>Ev üyeleri</DetailHeading>
       <ul className="settings-member-list">{activeMembers.map((member) => {

@@ -181,7 +181,7 @@ export function HouseholdHistory({ householdId, householdName }: { householdId: 
     <section className="settings-block settings-block--first" aria-label={`${householdName} işlem geçmişi`}>
       <div className="household-history-toolbar">
         <h2>{householdName}</h2>
-        <select aria-label="İşlem türü" value={action} onChange={(event) => setAction(event.target.value as HouseholdAuditAction | "")}>
+        <select className="select-field" aria-label="İşlem türü" value={action} onChange={(event) => setAction(event.target.value as HouseholdAuditAction | "")}>
           <option value="">Tüm işlemler</option>
           <option value="insert">Eklemeler</option>
           <option value="update">Düzenlemeler</option>

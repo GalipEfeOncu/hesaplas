@@ -259,11 +259,29 @@ test("searches closed records too and clears the filters", async ({ page }) => {
   await expect(records).toHaveCount(2);
 });
 
+test("returns from a settings section to the list and on to the household", async ({ page }) => {
+  await openExampleHousehold(page, "/settings", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
+  await page.getByRole("button", { name: /^İşlem geçmişi/ }).click();
+  await expect(page.getByRole("heading", { name: "İşlem geçmişi", exact: true })).toBeFocused();
+  await page.getByRole("link", { name: "Tüm ayarlar" }).click();
+  await expect(page.getByRole("button", { name: /^İşlem geçmişi/ })).toBeFocused();
+  await page.getByRole("link", { name: "Özet" }).click();
+  await expect(page.getByRole("heading", { name: "Aylık özet" })).toBeVisible();
+});
+
+test("keeps the arrows of all transfers in one line", async ({ page }) => {
+  await openExampleHousehold(page, "/settle", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
+  const arrows = page.getByRole("img", { name: "öder" });
+  await expect(arrows).toHaveCount(2);
+  const left = await arrows.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().left)));
+  expect(new Set(left).size).toBe(1);
+});
+
 for (const { path, ready } of [
   { path: "/dashboard", ready: "Ev arkadaşlarının net bakiyeleri" },
   { path: "/settle", ready: "Dönemi kapat" },
   { path: "/summary", ready: "Toplam harcama" },
-  { path: "/settings?section=household", ready: "Örnek Ev" },
+  { path: "/settings?section=household", ready: "Ev üyeleri" },
 ]) {
   test(`opens ${path} with a stored household without a hydration error`, async ({ page }) => {
     const errors: string[] = [];

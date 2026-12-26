@@ -160,11 +160,11 @@ Balances are neutral text with a sign and a written state; green and red do not 
 
 Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap.
 
-**The Aligned Amount Rule.** Align comparable money values and use tabular numerals without hiding names or amounts at larger reading sizes.
+**The Aligned Amount Rule.** Align comparable money values and use tabular numerals without hiding names or amounts at larger reading sizes. In a list of who pays whom, every row shares the columns of the list (`transfer-columns`), so the names, the arrows, and the amounts stand under each other.
 
 ## Layout
 
-A phone has one column, up to 640px, with 24px at the sides (18px up to 350px wide) and a fixed bottom bar: Ev hesabı, Alışveriş, Harcama ekle, Temizlik, Özet. From 1024px the sections move to a 248px rail on the left and the page takes two columns: 280–352px for what is summed up or filled in, the rest for the list. Mobile has its own information order and is not a squeezed desktop.
+A phone has one column, up to 640px, with 24px at the sides (18px up to 350px wide) and a fixed bottom bar: Ev hesabı, Alışveriş, Harcama ekle, Temizlik, Özet. From 1024px the sections move to a 248px rail on the left and the page takes two columns over the whole width beside it (`--page-columns`): 280–560px for what is summed up or filled in, the rest for the list. Space on a wide screen goes to the content, never to an empty margin. Mobile has its own information order and is not a squeezed desktop.
 
 The payer choice is one row that scrolls sideways when the names do not fit; it never takes a second line. Main actions never scroll sideways. Fixed bars respect the safe area and must not cover content.
 
@@ -198,7 +198,7 @@ Keep native `:focus-visible` styling, and announce save and error status to assi
 
 ### Section icons
 
-`section-icons.tsx` holds drawings made for this app: a house with an equals sign, a ticked bag, a foaming bucket, a calendar with bars, a nut, and a receipt with a plus. They share a 24px grid, a 1.75 stroke, and round ends. The open section gets a coral fill inside its icon. Lucide covers small general signs such as close, search, and delete.
+`section-icons.tsx` holds drawings made for this app: a house with an equals sign, a ticked bag, a foaming bucket, a calendar with bars, a nut, and a receipt with a plus; for the settings a paint roller, two sliders, two people under a roof, a page with a clock, a ringing phone, a paper plane, and a name card. They share a 24px grid, a 1.75 stroke, and round ends. The open section gets a coral fill inside its icon. Lucide covers small general signs such as close, search, and delete.
 
 ### Brand mark
 
@@ -214,7 +214,7 @@ The amount comes first, in large type. Every field used for each entry is visibl
 
 ### Appearance controls and motion
 
-Theme, font, reading size, density, and reduced motion change independently and apply live, before first paint on later visits. Always show whether a change applies to the account or this device. Details are in the [settings brief](./.impeccable/surfaces/src-app-settings-page-tsx.md).
+What can be picked is a soft tile; the picked one has a 2px ring, a tick, and bolder text. Theme, font, reading size, density, and reduced motion change independently and apply live, before first paint on later visits. Always show whether a change applies to the account or this device. Details are in the [settings brief](./.impeccable/surfaces/src-app-settings-page-tsx.md).
 
 Control color transitions are 150ms ease; the share band moves in 220ms. The reduced-motion switch removes smooth scrolling and cuts animation to .01ms. The system `prefers-reduced-motion` setting is honored separately; support both when extending components.
 

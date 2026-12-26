@@ -86,7 +86,7 @@ export function PushSettings({ heading: DetailHeading }: { heading: "h2" | "h3" 
   }
   if (!status || !preferences) return <p className="settings-loading" role="status">Bildirim durumu kontrol ediliyor…</p>;
 
-  return <>
+  return <div className="settings-columns">
     <section className="settings-block settings-block--first" aria-labelledby="push-device-heading">
       <DetailHeading id="push-device-heading">Bu cihaz</DetailHeading>
       {obstacle ? <p className="settings-muted"><strong>{obstacle.title}</strong> {obstacle.text}</p> : <>
@@ -108,5 +108,5 @@ export function PushSettings({ heading: DetailHeading }: { heading: "h2" | "h3" 
         <label className="settings-switch-label"><input type="checkbox" role="switch" aria-labelledby={`push-${key}`} aria-describedby={`push-${key}-description`} checked={preferences[key]} aria-disabled={busy} onChange={(event) => choose(key, event.target.checked)} /><span className="settings-switch" aria-hidden="true" /></label>
       </div>)}
     </section>}
-  </>;
+  </div>;
 }
