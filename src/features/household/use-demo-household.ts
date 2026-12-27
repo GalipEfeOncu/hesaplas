@@ -7,7 +7,7 @@ import { summarizeMonth } from "./month-summary";
 // Types only: the demo must not load or run the code that talks to Supabase.
 import type { useHouseholdData } from "./use-household-data";
 
-const account = { isAnonymous: false, hasGoogleIdentity: false, email: null, displayName: "" };
+const account = { isAnonymous: false, hasGoogleIdentity: false, createdAt: null, email: null, displayName: "" };
 const nothing = () => {};
 const nothingAsync = async () => undefined;
 const unavailable = async () => { throw new Error("Bu işlem örnek evde yok."); };

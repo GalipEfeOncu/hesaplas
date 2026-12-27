@@ -1,4 +1,5 @@
 import { callRpc } from "@/features/household/membership-service";
+import { isInstalled, isIos } from "../../lib/platform";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -18,9 +19,7 @@ export type PushPreferences = { household_activity: boolean; waiting: boolean; r
 /** What stands in the way in this browser, before anything is asked. */
 function pushObstacle(): "blocked" | "unsupported" | "ios-browser" | null {
   if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
-    // iPadOS introduces itself as a Mac.
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    return ios && !window.matchMedia("(display-mode: standalone)").matches ? "ios-browser" : "unsupported";
+    return isIos() && !isInstalled() ? "ios-browser" : "unsupported";
   }
   return Notification.permission === "denied" ? "blocked" : null;
 }

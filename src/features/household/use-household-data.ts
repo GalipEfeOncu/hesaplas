@@ -36,7 +36,7 @@ type History = Awaited<ReturnType<typeof loadRemoteActivityHistory>>;
 const FRESH_FOR = 60_000;
 const RECHECK_AFTER_HIDDEN = 60_000;
 const EMPTY_RUNS: Runs = [];
-const LOCAL_ACCOUNT = { isAnonymous: false, hasGoogleIdentity: false, email: null, displayName: "" };
+const LOCAL_ACCOUNT = { isAnonymous: false, hasGoogleIdentity: false, createdAt: null, email: null, displayName: "" };
 const membershipCache = new RequestCache<LocalSession | null>((error) =>
   error instanceof HouseholdMembershipNotFoundError || isAuthSessionMissingError(error));
 const householdListCache = new RequestCache<HouseholdSummary[]>();

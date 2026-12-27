@@ -4,6 +4,12 @@ Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
+## [Unreleased]
+
+### Added
+
+- People who installed the app before the logo changed see a note, once, about replacing the old icon on their home screen.
+
 ## [1.2.0] - 2026-12-27
 
 A new look, with balances first.

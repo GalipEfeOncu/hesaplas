@@ -4,6 +4,7 @@ import { isAuthApiError, isAuthSessionMissingError, type User } from "@supabase/
 export type AccountSnapshot = {
   isAnonymous: boolean;
   hasGoogleIdentity: boolean;
+  createdAt: string | null;
   email: string | null;
   displayName: string;
 };
@@ -34,6 +35,7 @@ export function toAccountSnapshot(user: User): AccountSnapshot {
   return {
     isAnonymous: user.is_anonymous === true,
     hasGoogleIdentity: Array.isArray(providers) && providers.includes("google"),
+    createdAt: user.created_at ?? null,
     email: user.email ?? null,
     displayName,
   };
