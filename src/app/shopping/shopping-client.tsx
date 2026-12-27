@@ -11,59 +11,27 @@ import { useHouseholdData } from "@/features/household/use-household-data";
 import type { ShoppingItem } from "@/features/shopping/data-service";
 import { clearShoppingExpense, startShoppingExpense } from "@/features/shopping/shopping-expense";
 import { useShoppingList } from "@/features/shopping/use-shopping-list";
+import HouseholdGate from "../_components/household-gate";
 import HouseholdNavigation from "../_components/household-navigation";
 import { ShoppingIcon } from "../_components/section-icons";
 import DashboardDialog, { useReturnFocus } from "../dashboard/dashboard-dialog";
 
 export default function ShoppingClient() {
   const household = useHouseholdData(useSearchParams().get("household"), { members: true });
-  const { session, members } = household;
 
-  if (household.remote && (household.membershipLoading || household.membersLoading)) {
-    return <main className="dashboard-shell"><p className="dashboard-loading" role="status">Alışveriş listesi açılıyor…</p></main>;
-  }
-
-  if ((household.membershipError && !session) || (household.membersError && !members)) {
-    return (
-      <main className="dashboard-shell">
-        <div className="empty-dashboard">
-          <h1>Ev bilgileri açılamadı.</h1>
-          <p>Bağlantını ve bu eve üyeliğini kontrol et.</p>
-          <button className="primary-action" onClick={household.retry} type="button">Tekrar dene</button>
-          <Link className="secondary-action" href="/dashboard">Ev hesabına dön</Link>
-        </div>
-      </main>
-    );
-  }
-
-  if (!household.remote || !session || !members) {
-    return (
-      <main className="dashboard-shell">
-        <div className="empty-dashboard">
-          <span className="empty-dashboard-icon"><ShoppingIcon /></span>
-          <h1>Alışveriş listesi</h1>
-          {household.remote ? (
-            <>
-              <p>Ortak listeyi kullanmak için Google ile giriş yap ve bir eve katıl veya ev oluştur.</p>
-              <Link className="primary-action" href="/start">Ev hesabına git</Link>
-            </>
-          ) : (
-            <>
-              <p>Ortak alışveriş listesi için Supabase bağlantısı gerekiyor.</p>
-              <Link className="primary-action" href="/dashboard">Ev hesabına dön</Link>
-            </>
-          )}
-        </div>
-      </main>
-    );
-  }
-
-  return <ShoppingWorkspace
-    key={`${household.scope}:${session.householdId}`}
-    session={session}
-    members={members}
-    canWrite={Boolean(household.account?.hasGoogleIdentity)}
-  />;
+  return (
+    <HouseholdGate household={household} icon={<ShoppingIcon />} title="Alışveriş listesi"
+      loadingText="Alışveriş listesi açılıyor…"
+      signInText="Ortak listeyi kullanmak için Google ile giriş yap ve bir eve katıl veya ev oluştur."
+      unavailableText="Ortak alışveriş listesi için Supabase bağlantısı gerekiyor.">
+      {(session, members) => <ShoppingWorkspace
+        key={`${household.scope}:${session.householdId}`}
+        session={session}
+        members={members}
+        canWrite={Boolean(household.account?.hasGoogleIdentity)}
+      />}
+    </HouseholdGate>
+  );
 }
 
 function subscribeOnline(listener: () => void) {

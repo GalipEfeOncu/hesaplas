@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { householdErrorMessage } from "@/features/household/errors";
+import { useRefreshOnReturn } from "@/features/household/use-refresh-on-return";
 import { addShoppingItem, deleteShoppingItems, loadShoppingItems, setShoppingItemChecked, type ShoppingItem } from "./data-service";
+
+/** One return to the page sends both a focus and a visibility event. People edit the list together, so every return refreshes it. */
+const SAME_RETURN_MS = 1_000;
 
 /**
  * The household's list, with changes shown before they are saved. `saved` holds what the server is known to have;
@@ -34,20 +38,10 @@ export function useShoppingList(householdId: string, memberId: string) {
   }, [householdId]);
 
   useEffect(() => {
-    const refreshVisible = () => {
-      if (document.visibilityState === "visible") refresh();
-    };
     refresh();
-    window.addEventListener("focus", refreshVisible);
-    window.addEventListener("online", refreshVisible);
-    document.addEventListener("visibilitychange", refreshVisible);
-    return () => {
-      loading.current?.abort();
-      window.removeEventListener("focus", refreshVisible);
-      window.removeEventListener("online", refreshVisible);
-      document.removeEventListener("visibilitychange", refreshVisible);
-    };
+    return () => loading.current?.abort();
   }, [refresh]);
+  useRefreshOnReturn(refresh, SAME_RETURN_MS);
 
   async function write(request: () => Promise<void>) {
     loading.current?.abort();

@@ -3,14 +3,16 @@
 import { Check, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { deleteCleaningLog, loadCleaningAreas, loadCleaningHistory, recordCleaning, type CleaningArea, type CleaningInput, type CleaningLog } from "@/features/cleaning/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
 import { localDateInputValue } from "@/features/household/local-date";
 import type { LocalSession } from "@/features/household/local-store";
 import type { Member } from "@/features/household/types";
 import { useHouseholdData } from "@/features/household/use-household-data";
+import { useRefreshOnReturn } from "@/features/household/use-refresh-on-return";
 import DateField from "../_components/date-field";
+import HouseholdGate from "../_components/household-gate";
 import HouseholdNavigation from "../_components/household-navigation";
 import { CleaningIcon } from "../_components/section-icons";
 import DashboardDialog from "../dashboard/dashboard-dialog";
@@ -19,60 +21,26 @@ import CleaningRotas from "./cleaning-rotas";
 
 const CUSTOM_AREA = "custom";
 const HISTORY_BATCH = 15;
+const FRESH_FOR = 60_000;
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" });
 
 export default function CleaningClient() {
-  const requestedId = useSearchParams().get("household");
-  const household = useHouseholdData(requestedId, { members: true });
-  const { session, members } = household;
+  const household = useHouseholdData(useSearchParams().get("household"), { members: true });
 
-  if (household.remote && (household.membershipLoading || household.membersLoading)) {
-    return <main className="dashboard-shell"><p className="dashboard-loading" role="status">Temizlik kayıtları açılıyor…</p></main>;
-  }
-
-  // A failed background refresh keeps the last data, so the form being filled in stays open.
-  if ((household.membershipError && !session) || (household.membersError && !members)) {
-    return (
-      <main className="dashboard-shell">
-        <div className="empty-dashboard">
-          <h1>Ev bilgileri açılamadı.</h1>
-          <p>Bağlantını ve bu eve üyeliğini kontrol et.</p>
-          <button className="primary-action" onClick={household.retry} type="button">Tekrar dene</button>
-          <Link className="secondary-action" href="/dashboard">Ev hesabına dön</Link>
-        </div>
-      </main>
-    );
-  }
-
-  if (!household.remote || !session || !members) {
-    return (
-      <main className="dashboard-shell">
-        <div className="empty-dashboard">
-          <span className="empty-dashboard-icon"><CleaningIcon /></span>
-          <h1>Temizlik kayıtları</h1>
-          {household.remote ? (
-            <>
-              <p>Ortak temizlik geçmişini kullanmak için Google ile giriş yap ve bir eve katıl veya ev oluştur.</p>
-              <Link className="primary-action" href="/start">Ev hesabına git</Link>
-            </>
-          ) : (
-            <>
-              <p>Ortak temizlik kayıtları için Supabase bağlantısı gerekiyor.</p>
-              <Link className="primary-action" href="/dashboard">Ev hesabına dön</Link>
-            </>
-          )}
-        </div>
-      </main>
-    );
-  }
-
-  return <CleaningWorkspace
-    key={`${household.scope}:${session.householdId}`}
-    session={session}
-    members={members.filter((member) => member.active)}
-    everyone={members}
-    canWrite={Boolean(household.account?.hasGoogleIdentity)}
-  />;
+  return (
+    <HouseholdGate household={household} icon={<CleaningIcon />} title="Temizlik kayıtları"
+      loadingText="Temizlik kayıtları açılıyor…"
+      signInText="Ortak temizlik geçmişini kullanmak için Google ile giriş yap ve bir eve katıl veya ev oluştur."
+      unavailableText="Ortak temizlik kayıtları için Supabase bağlantısı gerekiyor.">
+      {(session, members) => <CleaningWorkspace
+        key={`${household.scope}:${session.householdId}`}
+        session={session}
+        members={members.filter((member) => member.active)}
+        everyone={members}
+        canWrite={Boolean(household.account?.hasGoogleIdentity)}
+      />}
+    </HouseholdGate>
+  );
 }
 
 function CleaningWorkspace({ session, members, everyone, canWrite }: {
@@ -112,15 +80,8 @@ function CleaningWorkspace({ session, members, everyone, canWrite }: {
     return () => controller.abort();
   }, [householdId, canWrite, revision, areaRetry]);
 
-  useEffect(() => {
-    const refresh = () => setRevision((current) => current + 1);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("online", refresh);
-    return () => {
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("online", refresh);
-    };
-  }, []);
+  const refresh = useCallback(() => setRevision((current) => current + 1), []);
+  useRefreshOnReturn(refresh, FRESH_FOR);
 
   function retryAreas() {
     setAreaError("");
@@ -158,7 +119,7 @@ function CleaningWorkspace({ session, members, everyone, canWrite }: {
       setCleanerId(memberId);
       setCleanedOn(localDateInputValue());
       setSaved(true);
-      setRevision((current) => current + 1);
+      refresh();
     } catch (error) {
       if (request.current) request.current.sending = false;
       setSaveError(householdErrorMessage(error, "Kayıt eklenemedi. Bilgileri ve bağlantını kontrol edip tekrar dene."));
