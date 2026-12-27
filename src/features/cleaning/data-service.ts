@@ -7,21 +7,19 @@ export type CleaningLog = { id: string; area_name: string; cleaner_name: string;
 export function loadCleaningAreas(householdId: string, signal: AbortSignal) {
   const supabase = createClient();
   return readAllPages<CleaningArea>((from, to) => supabase.from("cleaning_areas")
-    .select("id,name,preset_group")
+    .select("id,name,preset_group", { count: "exact" })
     .or(`household_id.is.null,household_id.eq.${householdId}`)
     .order("id").range(from, to).abortSignal(signal));
 }
 
 export async function loadCleaningHistory(householdId: string, limit: number, signal: AbortSignal) {
-  const supabase = createClient();
-  const logs = await readAllPages<CleaningLog>(async (from, to) => {
-    if (from > limit) return { data: [], error: null };
-    return supabase.from("cleaning_logs")
-      .select("id,area_name,cleaner_name,cleaned_on,recorded_by_name").eq("household_id", householdId)
-      .order("cleaned_on", { ascending: false }).order("created_at", { ascending: false })
-      .order("id", { ascending: false }).range(from, Math.min(to, limit)).abortSignal(signal);
-  });
-  return { logs: logs.slice(0, limit), hasMore: logs.length > limit };
+  const { data, error } = await createClient().from("cleaning_logs")
+    .select("id,area_name,cleaner_name,cleaned_on,recorded_by_name").eq("household_id", householdId)
+    .order("cleaned_on", { ascending: false }).order("created_at", { ascending: false })
+    .order("id", { ascending: false }).limit(limit + 1).abortSignal(signal)
+    .overrideTypes<CleaningLog[], { merge: false }>();
+  if (error) throw error;
+  return { logs: data.slice(0, limit), hasMore: data.length > limit };
 }
 
 /** `month` is YYYY-MM. */
@@ -104,6 +102,8 @@ export type CleaningRotaInput = {
   dueOn: string;
   active: boolean;
   memberIds: string[];
+  /** The rota as it was opened, when an existing one is edited. A turn passed meanwhile refuses the save. */
+  seen?: CleaningRota;
 };
 
 export async function saveCleaningRota(input: CleaningRotaInput) {
@@ -115,6 +115,7 @@ export async function saveCleaningRota(input: CleaningRotaInput) {
     p_due_on: input.dueOn,
     p_active: input.active,
     p_member_ids: input.memberIds,
+    ...(input.seen && { p_seen_due_on: input.seen.dueOn, p_seen_member_ids: input.seen.members.map((member) => member.id) }),
   });
   if (error) throw error;
 }

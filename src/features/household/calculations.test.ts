@@ -90,6 +90,18 @@ describe("simplifyDebts", () => {
       { fromMemberId: "d", toMemberId: "a", amountCents: 25000 },
     ]);
   });
+
+  it("pairs equal amounts by member ID, whatever order the members come in", () => {
+    expect(simplifyDebts([
+      { memberId: "d", amountCents: -5000 },
+      { memberId: "b", amountCents: 5000 },
+      { memberId: "c", amountCents: -5000 },
+      { memberId: "a", amountCents: 5000 },
+    ])).toEqual([
+      { fromMemberId: "c", toMemberId: "a", amountCents: 5000 },
+      { fromMemberId: "d", toMemberId: "b", amountCents: 5000 },
+    ]);
+  });
 });
 
 describe("money helpers", () => {

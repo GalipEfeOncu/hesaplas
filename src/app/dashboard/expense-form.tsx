@@ -119,7 +119,7 @@ export default function ExpenseForm({ household, data, expenseId, initialDraft, 
     setSaving(true);
     const participantShares = [...shares].map(([memberId, shareCents]) => ({ memberId, amountCents: shareCents }));
     const input = { payerId, amountCents, description: description.trim(), category, expenseDate: date, participantIds, participantShares };
-    const result = save ? await save(input, { ...draft, repeat }) : await saveExpense(household, data, expenseId, input, draft.attempt);
+    const result = save ? await save(input, { ...draft, repeat }) : await saveExpense(household, data, expenseId, input, draft.attempt, draft.seenUpdatedAt);
     setSaving(false);
     if (result.saved) {
       onSaved(repeat);

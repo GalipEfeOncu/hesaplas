@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown, History, Pencil, Search, Trash2, X } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { matchesSearch } from "@/features/household/activity-search";
 import { formatCurrency, splitAmount } from "@/features/household/calculations";
+import { localDateInputValue } from "@/features/household/local-date";
 import type { DebtPayment, Expense, Member, SettlementRun } from "@/features/household/types";
 import { PersonTile } from "../_components/person";
 import ShareBand from "../_components/share-band";
@@ -18,6 +19,8 @@ const activityPageSize = 8;
 const emptySearch = { text: "", payer: "", category: "" };
 
 const expenseCategory = (expense: Expense) => expense.category || "Genel";
+/** The day the period was closed here. The saved time is in UTC, which can still be the day before. */
+const closedOn = (run: SettlementRun) => localDateInputValue(new Date(run.createdAt));
 const paymentNote = (payment: DebtPayment) => payment.note || "Yapılan ödeme";
 
 function dateLabel(date: string) {
@@ -105,6 +108,15 @@ export default function ActivityFeed({
     }
   }
 
+  // Closing a period takes every open record with it. When a housemate closes one, they have to come back as history.
+  const openIds = useRef<string[]>([]);
+  useEffect(() => {
+    const current = [...expenses, ...payments.filter((payment) => !payment.pending)].map((record) => record.id);
+    const closed = openIds.current.length > 0 && !openIds.current.some((id) => current.includes(id));
+    openIds.current = current;
+    if (closed && history && loadHistory) loadHistory().then(setHistoryState, () => setHistoryState("error"));
+  }, [expenses, payments, history, loadHistory]);
+
   function selectFilter(value: string) {
     setFilter(value);
     setVisibleCount(activityPageSize);
@@ -136,7 +148,7 @@ export default function ActivityFeed({
   const availableYears = useMemo(() => [...new Set([
     ...expenses.map((expense) => expense.expenseDate.slice(0, 4)),
     ...payments.map((payment) => payment.paidAt.slice(0, 4)),
-    ...(history?.runs ?? runs).map((run) => run.createdAt.slice(0, 4)),
+    ...(history?.runs ?? runs).map((run) => closedOn(run).slice(0, 4)),
     ...history?.expenses.map((expense) => expense.expenseDate.slice(0, 4)) ?? [],
     ...history?.payments.map((payment) => payment.paidAt.slice(0, 4)) ?? [],
   ])].sort((a, b) => b.localeCompare(a)), [expenses, payments, runs, history]);
@@ -153,8 +165,7 @@ export default function ActivityFeed({
     if (value === "years") void requestHistory();
     else selectFilter(value || "month");
   }
-  const now = new Date();
-  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const monthKey = localDateInputValue().slice(0, 7);
 
   const visibleExpenses = showStatus && history ? includeArchived(expenses, history.expenses) : expenses;
   const visiblePayments = showStatus && history ? includeArchived(payments, history.payments) : payments;
@@ -177,8 +188,8 @@ export default function ActivityFeed({
       && matchesSearch(paymentNote(payment), search.text))
     .map((payment) => ({ kind: "payment" as const, date: payment.paidAt, createdAt: payment.createdAt, payment }));
   const settlementItems = !showStatus || searching ? [] : (history?.runs ?? runs)
-    .filter((run) => filter === "all" || (filter === "month" ? run.createdAt.startsWith(monthKey) : run.createdAt.startsWith(filter)))
-    .map((run) => ({ kind: "settlement" as const, date: run.createdAt, createdAt: run.createdAt, run }));
+    .filter((run) => filter === "all" || (filter === "month" ? closedOn(run).startsWith(monthKey) : closedOn(run).startsWith(filter)))
+    .map((run) => ({ kind: "settlement" as const, date: closedOn(run), createdAt: run.createdAt, run }));
   const items = [...expenseItems, ...paymentItems, ...settlementItems].sort((a, b) =>
     b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
   );

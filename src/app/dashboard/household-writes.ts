@@ -82,12 +82,12 @@ export async function createPaymentOnce(session: LocalSession, input: PaymentInp
 }
 
 export async function saveExpense(
-  household: Household, data: OpenData, expenseId: string | null, input: ExpenseInput, attempt: SaveAttempt | null,
+  household: Household, data: OpenData, expenseId: string | null, input: ExpenseInput, attempt: SaveAttempt | null, seenUpdatedAt?: string,
 ): Promise<SaveResult> {
   try {
     if (household.remote) {
       if (!expenseId) return await createExpenseOnce(data.session, input, attempt);
-      await updateRemoteExpense(data.session, expenseId, input);
+      await updateRemoteExpense(data.session, expenseId, input, seenUpdatedAt);
       return { saved: true };
     }
     const now = new Date().toISOString();

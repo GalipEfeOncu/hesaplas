@@ -3,7 +3,7 @@ import { readAllByIds, readAllPages } from "@/lib/supabase/pagination";
 import { requireCompleteExpenseShares } from "./expense-shares";
 import type { LocalSession } from "./local-store";
 import type { MonthSummary } from "./month-summary";
-import type { DebtPayment, Expense, ExpenseShare, Member, SettlementRun, Transfer } from "./types";
+import type { Balance, DebtPayment, Expense, ExpenseShare, Member, SettlementRun, Transfer } from "./types";
 
 type HouseholdRpcResult = {
   household_id: string;
@@ -172,6 +172,7 @@ function sessionFromRpc(result: HouseholdRpcResult, memberName: string): LocalSe
   };
 }
 
+/** For setting up or joining a home, where a lost session has to lead back to signing in. The database checks other writes itself. */
 export async function getGoogleClient() {
   const supabase = createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -342,7 +343,7 @@ export async function createRemoteDebtPayment(
   id: string,
   input: { fromMemberId: string; toMemberId: string; amountCents: number; paidAt: string; note: string },
 ) {
-  const supabase = await getGoogleClient();
+  const supabase = createClient();
   const { error } = await supabase.rpc("record_debt_payment_atomic", {
     p_id: id,
     p_household_id: session.householdId,
@@ -356,7 +357,7 @@ export async function createRemoteDebtPayment(
 }
 
 export async function deleteRemoteDebtPayment(session: LocalSession, paymentId: string) {
-  const supabase = await getGoogleClient();
+  const supabase = createClient();
   const { error } = await supabase.rpc("delete_debt_payment_atomic", {
     p_household_id: session.householdId,
     p_payment_id: paymentId,
@@ -366,7 +367,7 @@ export async function deleteRemoteDebtPayment(session: LocalSession, paymentId: 
 
 /** Only the recipient of a pending payment can answer it. Rejecting removes the payment. */
 export async function answerRemoteDebtPayment(session: LocalSession, paymentId: string, received: boolean) {
-  const supabase = await getGoogleClient();
+  const supabase = createClient();
   const { error } = await supabase.rpc(received ? "confirm_debt_payment" : "reject_debt_payment", {
     p_household_id: session.householdId,
     p_payment_id: paymentId,
@@ -376,7 +377,7 @@ export async function answerRemoteDebtPayment(session: LocalSession, paymentId: 
 
 /** Keep the same ID when a failed save is retried, so the expense is recorded once. */
 export async function createRemoteExpense(session: LocalSession, id: string, input: ExpenseInput) {
-  const supabase = await getGoogleClient();
+  const supabase = createClient();
   const { error } = await supabase.rpc("create_expense_with_shares_atomic", {
     p_id: id,
     p_household_id: session.householdId,
@@ -390,8 +391,9 @@ export async function createRemoteExpense(session: LocalSession, id: string, inp
   if (error) throw error;
 }
 
-export async function updateRemoteExpense(session: LocalSession, expenseId: string, input: ExpenseInput) {
-  const supabase = await getGoogleClient();
+/** `seenUpdatedAt` is the version the person edited. The save is refused if a housemate changed the expense since. */
+export async function updateRemoteExpense(session: LocalSession, expenseId: string, input: ExpenseInput, seenUpdatedAt?: string) {
+  const supabase = createClient();
   const { error } = await supabase.rpc("update_expense_with_shares_atomic", {
     p_household_id: session.householdId,
     p_expense_id: expenseId,
@@ -401,12 +403,13 @@ export async function updateRemoteExpense(session: LocalSession, expenseId: stri
     p_category: input.category,
     p_expense_date: input.expenseDate,
     p_participant_shares: input.participantShares.map((share) => ({ member_id: share.memberId, share_cents: share.amountCents })),
+    ...(seenUpdatedAt && { p_seen_updated_at: seenUpdatedAt }),
   });
   if (error) throw error;
 }
 
 export async function deleteRemoteExpense(session: LocalSession, expenseId: string) {
-  const supabase = await getGoogleClient();
+  const supabase = createClient();
   const { error } = await supabase.rpc("delete_expense_atomic", {
     p_household_id: session.householdId,
     p_expense_id: expenseId,
@@ -461,11 +464,14 @@ export async function loadRemoteSettlementRuns(session: LocalSession, supabase =
   return loadSettlementRuns(session, supabase);
 }
 
-export async function closeRemoteSettlement(session: LocalSession, expenseIds: string[]) {
-  const supabase = await getGoogleClient();
+/** Refused if the balances are no longer the ones the person saw. */
+export async function closeRemoteSettlement(session: LocalSession, expenseIds: string[], balances: Balance[]) {
+  const supabase = createClient();
   const { data: runId, error } = await supabase.rpc("close_settlement_atomic", {
     p_household_id: session.householdId,
     p_expense_ids: expenseIds,
+    p_seen_balances: balances.filter((balance) => balance.amountCents !== 0)
+      .map((balance) => ({ member_id: balance.memberId, amount_cents: balance.amountCents })),
   });
   if (error) throw error;
   if (typeof runId !== "string") throw new Error("Kapatılan dönem numarası alınamadı.");

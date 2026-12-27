@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { createClient } from "@/lib/supabase/client";
-import { countCleanings, deleteCleaningLog, loadCleaningHistory, loadCleaningRotas, recordCleaning, saveCleaningRota, skipCleaningTurn, type CleaningLog } from "./data-service";
+import { countCleanings, deleteCleaningLog, loadCleaningAreas, loadCleaningHistory, loadCleaningRotas, recordCleaning, saveCleaningRota, skipCleaningTurn, type CleaningLog } from "./data-service";
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/pagination", () => import("../../lib/supabase/pagination"));
@@ -22,13 +22,35 @@ function serveLogs(total: number) {
     expect(url.searchParams.get("household_id")).toBe("eq.household");
     expect(url.searchParams.get("select")).toBe("id,area_name,cleaner_name,cleaned_on,recorded_by_name");
     expect(url.searchParams.get("order")).toBe("cleaned_on.desc,created_at.desc,id.desc");
-    const offset = Number(url.searchParams.get("offset"));
     const limit = Number(url.searchParams.get("limit"));
-    return Response.json(Array.from({ length: total }, (_, index) => log(index)).slice(offset, offset + limit));
+    return Response.json(Array.from({ length: total }, (_, index) => log(index)).slice(0, limit));
   });
 }
 
 describe("cleaning data service", () => {
+  it("loads the preset and household areas in one request", async () => {
+    const areas = [{ id: "a", name: "Ocak", preset_group: "Mutfak" }, { id: "b", name: "Kiler", preset_group: null }];
+    const fetch = mockSupabase((url) => {
+      expect(url.pathname).toBe("/rest/v1/cleaning_areas");
+      expect(url.searchParams.get("or")).toBe("(household_id.is.null,household_id.eq.household)");
+      return Response.json(areas, { headers: { "content-range": "0-1/2" } });
+    });
+    await expect(loadCleaningAreas("household", new AbortController().signal)).resolves.toEqual(areas);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops both reads when they are aborted", async () => {
+    const signal = AbortSignal.abort();
+    for (const load of [() => loadCleaningAreas("household", signal), () => loadCleaningHistory("household", 15, signal)]) {
+      const fetch = mockSupabase((_url, init) => {
+        init?.signal?.throwIfAborted();
+        return Response.json([]);
+      });
+      await expect(load()).rejects.toBeDefined();
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("loads the recorder name, including records saved before it was tracked", async () => {
     serveLogs(2);
     const history = await loadCleaningHistory("household", 15, new AbortController().signal);
@@ -36,10 +58,11 @@ describe("cleaning data service", () => {
   });
 
   it("reports older records without returning the extra row", async () => {
-    serveLogs(4);
+    const fetch = serveLogs(5);
     const history = await loadCleaningHistory("household", 3, new AbortController().signal);
     expect(history.logs.map(({ id }) => id)).toEqual(["log-0", "log-1", "log-2"]);
     expect(history.hasMore).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("does not report older records when the history ends at the limit", async () => {
@@ -107,6 +130,22 @@ describe("cleaning data service", () => {
     });
     await saveCleaningRota({
       id: "rota", householdId: "household", areaId: "area", everyDays: 7, dueOn: "2026-12-28", active: true, memberIds: ["b", "a"],
+    });
+  });
+
+  it("sends the date and order an edited rota was opened with", async () => {
+    mockSupabase((url, init) => {
+      expect(JSON.parse(String(init?.body))).toMatchObject({
+        p_due_on: "2026-12-28", p_member_ids: ["b", "a"], p_seen_due_on: "2026-12-21", p_seen_member_ids: ["a", "b"],
+      });
+      return new Response(null, { status: 204 });
+    });
+    await saveCleaningRota({
+      id: "rota", householdId: "household", areaId: "area", everyDays: 7, dueOn: "2026-12-28", active: true, memberIds: ["b", "a"],
+      seen: {
+        id: "rota", areaId: "area", areaName: "Ocak", everyDays: 7, dueOn: "2026-12-21", active: true,
+        members: [{ id: "a", name: "Ece" }, { id: "b", name: "Deniz" }],
+      },
     });
   });
 

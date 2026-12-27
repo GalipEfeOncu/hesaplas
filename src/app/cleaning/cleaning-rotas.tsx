@@ -145,7 +145,11 @@ export default function CleaningRotas({ householdId, memberId, members, everyone
         areas={areas?.filter((area) => !rotas?.some((rota) => rota.areaId === area.id))}
         areaError={areaError}
         onRetryAreas={onRetryAreas}
-        onClose={() => setDialog(null)}
+        onClose={() => {
+          setDialog(null);
+          // The save may have been refused because the rota had changed.
+          void load();
+        }}
         onRemove={(rota) => setDialog({ kind: "remove", rota })}
         onSaved={() => finish("Temizlik sırası kaydedildi.")}
       />}

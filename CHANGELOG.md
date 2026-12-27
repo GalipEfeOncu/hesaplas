@@ -10,6 +10,18 @@ If you run your own copy, apply every new file in [`supabase/migrations/`](./sup
 
 - People who installed the app before the logo changed see a note, once, about replacing the old icon on their home screen.
 
+### Changed
+
+- A change is no longer overwritten when two people work at once. Saving an expense or a cleaning rota that a housemate changed after you opened it, or closing a period whose balances have moved since, is refused with an explanation.
+
+### Fixed
+
+- A username invite no longer stays valid after its owner joins another way. Someone removed from a home could use it to come back.
+- A closed period records the same payments that the screen showed, also when several people owe or are owed the same amount.
+- An equally split expense opens as an equal split again when the amount does not divide evenly.
+- A period closed just after midnight is listed under the right month and year.
+- The list of past records updates when a housemate closes the period while it is open.
+
 ## [1.2.0] - 2026-12-27
 
 A new look, with balances first.

@@ -41,6 +41,17 @@ describe("custom shares", () => {
     expect(customExpenseShares(12000, ["a", "left"], {}, expense)).toMatchObject({ saved: false, automaticCents: 12000 });
   });
 
+  it("recognises an equal split whatever order its shares come in, and keeps who paid the extra kuruş", () => {
+    const equal = { ...expense, participantIds: ["a", "b", "c"], participantShares: [
+      { memberId: "a", amountCents: 3333 }, { memberId: "b", amountCents: 3334 }, { memberId: "c", amountCents: 3333 },
+    ] };
+    expect(draftFromExpense(equal)).toMatchObject({ splitMode: "equal", participants: ["b", "a", "c"], seenUpdatedAt: expense.updatedAt });
+    const uneven = { ...equal, participantShares: [
+      { memberId: "a", amountCents: 3332 }, { memberId: "b", amountCents: 3334 }, { memberId: "c", amountCents: 3334 },
+    ] };
+    expect(draftFromExpense(uneven).splitMode).toBe("custom");
+  });
+
   it("keeps manual shares and gives the rest to the automatic ones", () => {
     const result = customExpenseShares(10000, ["a", "b", "c"], { a: "40" });
     expect([...result.shares!]).toEqual([["a", 4000], ["b", 3000], ["c", 3000]]);

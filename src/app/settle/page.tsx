@@ -7,13 +7,14 @@ import DemoNavigation from "../deneme/demo-navigation";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, ChevronDown, Home } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { calculateBalances, formatCurrency, payableBalances, simplifyDebts } from "@/features/household/calculations";
+import { formatCurrency, simplifyDebts } from "@/features/household/calculations";
 import { closeRemoteSettlement } from "@/features/household/data-service";
 import { householdErrorMessage } from "@/features/household/errors";
 import { saveLocalExpenses, saveLocalDebtPayments, saveLocalSettlementRuns } from "@/features/household/local-store";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import type { Balance, Member, SettlementRun, Transfer } from "@/features/household/types";
 import { pushConfigured } from "@/features/push/device";
+import { openAccount } from "../dashboard/open-account";
 import { PaymentDetails } from "./payment-details";
 import { PaymentReminder } from "./payment-reminder";
 import "../dashboard/dashboard.css";
@@ -87,7 +88,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
   const dataError = household.membershipError ?? household.membersError ?? household.ledgerError;
   const [closedRunId, setClosedRunId] = useState<string | null>(null);
   const closedRun = runs.find((run) => run.id === closedRunId);
-  const [closeError, setCloseError] = useState(false);
+  const [closeError, setCloseError] = useState("");
   const [reviewedLedger, setReviewedLedger] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
   const [retryingLedger, setRetryingLedger] = useState(false);
@@ -102,19 +103,14 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
     if (closedRunId) successTitle.current?.focus();
   }, [closedRunId]);
 
-  const openExpenses = useMemo(() => ledger?.expenses.filter((expense) => !expense.settlementRunId) ?? [], [ledger]);
-  const openPayments = useMemo(() => ledger?.debtPayments.filter((payment) => !payment.settlementRunId && !payment.pending) ?? [], [ledger]);
-  const pendingPayments = ledger?.debtPayments.filter((payment) => payment.pending) ?? [];
-  const balances = useMemo(() => members && ledger
-    ? calculateBalances(members, openExpenses, openPayments)
-    : [], [members, ledger, openExpenses, openPayments]);
+  const { expenses: openExpenses, payments: openPayments, pendingPayments, balances, payable, totalCents: expenseTotal } = useMemo(
+    () => members && ledger ? openAccount(members, ledger) : openAccount([], { expenses: [], debtPayments: [] }), [members, ledger]);
   const transfers = useMemo(() => simplifyDebts(balances), [balances]);
   const memberById = new Map((data?.members ?? []).map((member) => [member.id, member]));
   const canWrite = Boolean(data && (!remote || data.account.hasGoogleIdentity));
   const hasOpenItems = openExpenses.length > 0 || openPayments.length > 0;
   const expenseIds = openExpenses.map((expense) => expense.id);
   const paymentIds = openPayments.map((payment) => payment.id);
-  const expenseTotal = openExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
   const paymentTotal = openPayments.reduce((sum, payment) => sum + payment.amountCents, 0);
   const openRecords = [
     openExpenses.length > 0 && `${openExpenses.length} harcama (${formatCurrency(expenseTotal)})`,
@@ -155,11 +151,11 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
     if (!data || !canWrite || !hasOpenItems || pendingPayments.length > 0 || !isCurrent || confirmationChanged || closingRef.current) return;
     closingRef.current = true;
     setClosing(true);
-    setCloseError(false);
+    setCloseError("");
     try {
       let runId;
       if (remote) {
-        runId = await closeRemoteSettlement(data.session, expenseIds);
+        runId = await closeRemoteSettlement(data.session, expenseIds, balances);
         household.refreshAfterWrite({ expenseIds, paymentIds });
       } else {
         runId = `settlement-${crypto.randomUUID()}`;
@@ -176,8 +172,10 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
       }
       dialog.current?.close();
       setClosedRunId(runId);
-    } catch {
-      setCloseError(true);
+    } catch (error) {
+      setCloseError(error && typeof error === "object" && "message" in error && String(error.message).includes("The open account has changed")
+        ? householdErrorMessage(error, "")
+        : "Kapatma sonucu doğrulanamadı. Hesap yenilendikten sonra açık kayıtları ve geçmişi kontrol et.");
       dialog.current?.close();
       void retryLedger();
     } finally {
@@ -224,7 +222,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
         )}
 
         {closeError && (
-          <p className="inline-error" role="alert">Kapatma sonucu doğrulanamadı. Hesap yenilendikten sonra açık kayıtları ve geçmişi kontrol et.</p>
+          <p className="inline-error" role="alert">{closeError}</p>
         )}
 
         {closedRunId && (
@@ -241,7 +239,7 @@ function Settlement({ household }: { household: ReturnType<typeof useHouseholdDa
         {(!closedRunId || hasOpenItems) && (
           <section className="transfer-card" aria-label="Önerilen ödemeler">
             {transfers.length > 0 ? (
-              <TransferList transfers={transfers} members={data.members} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} reminderHouseholdId={pushConfigured && remote && canWrite && isCurrent ? data.session.householdId : undefined} payable={payableBalances(balances, pendingPayments)} />
+              <TransferList transfers={transfers} members={data.members} paymentHref={canWrite && isCurrent ? dashboardHref : undefined} viewerId={household.demo ? undefined : data.session.memberId} reminderHouseholdId={pushConfigured && remote && canWrite && isCurrent ? data.session.householdId : undefined} payable={payable} />
             ) : (
               <div className="settle-empty">
                 <CheckCircle2 aria-hidden="true" size={22} />

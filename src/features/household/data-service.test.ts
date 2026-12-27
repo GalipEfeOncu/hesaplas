@@ -120,17 +120,18 @@ describe("household data service", () => {
     const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       expect(new URL(String(input)).pathname).toBe("/rest/v1/rpc/close_settlement_atomic");
       expect(init?.method).toBe("POST");
-      expect(init?.body).toBe(JSON.stringify({ p_household_id: "household", p_expense_ids: ["expense"] }));
+      expect(init?.body).toBe(JSON.stringify({
+        p_household_id: "household", p_expense_ids: ["expense"],
+        p_seen_balances: [{ member_id: "a", amount_cents: 50 }, { member_id: "b", amount_cents: -50 }],
+      }));
       return Response.json("settlement-run");
     });
     const client = createSupabaseClient("https://test.supabase.co", "test", { global: { fetch } });
-    vi.spyOn(client.auth, "getUser").mockResolvedValueOnce({
-      data: { user: { id: "account", app_metadata: { providers: ["google"] }, user_metadata: {}, aud: "authenticated", created_at: "" } },
-      error: null,
-    });
     vi.mocked(createClient).mockReturnValueOnce(client);
 
-    await expect(closeRemoteSettlement(session, ["expense"])).resolves.toBe("settlement-run");
+    await expect(closeRemoteSettlement(session, ["expense"], [
+      { memberId: "a", amountCents: 50 }, { memberId: "b", amountCents: -50 }, { memberId: "c", amountCents: 0 },
+    ])).resolves.toBe("settlement-run");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,6 +5,8 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["household membership and Google account", "Bu evde etkin bir üyeliğin ve bağlı bir Google hesabın olmalı."],
   ["Google account", "Bu işlem için Google hesabıyla giriş yapmalısın."],
   ["Authentication is required", "Oturumun sona ermiş. Yeniden giriş yapmalısın."],
+  // Every signed-in account may call these functions, so this is a request without a session.
+  ["permission denied for function", "Oturumun sona ermiş. Yeniden giriş yapmalısın."],
   ["Auth session missing", "Oturumun sona ermiş. Yeniden giriş yapmalısın."],
   ["Open balance must be zero", "Önce açık borç ve alacak kapanmalı. Bakiye sıfır olunca yeniden dene."],
   ["Owner must transfer ownership", "Evden ayrılmadan önce ev sahipliğini başka bir üyeye devretmelisin."],
@@ -18,6 +20,9 @@ const DATABASE_MESSAGES: ReadonlyArray<readonly [fragment: string, message: stri
   ["Name must have", "Ad 2 ile 80 karakter arasında olmalı."],
   ["Open expense not found", "Harcama bulunamadı veya dönem kapatıldığı için silinemez."],
   ["Date is out of range", "Tarih geçerli değil. Yılı kontrol et."],
+  ["The expense has changed", "Bu harcama sen düzenlerken değişti, kaydın yapılmadı. Formu kapatıp harcamayı yeniden aç, sonra “Baştan başla”ya dokun."],
+  ["The open account has changed", "Açık hesap sen bakarken değişti, dönem kapatılmadı. Güncel bakiyeyi gözden geçirip yeniden dene."],
+  ["The cleaning rota has changed", "Bu sıra sen düzenlerken değişti, kaydın yapılmadı. Formu kapatıp yeniden aç."],
   ["Expense not found", "Harcama bulunamadı. Sayfayı yenile."],
   ["settled expense cannot be changed", "Kapanmış dönemdeki harcamalar değiştirilemez veya silinemez."],
   ["Payment not found", "Ödeme bulunamadı veya dönem kapatıldığı için silinemez."],

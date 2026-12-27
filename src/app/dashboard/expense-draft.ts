@@ -16,6 +16,8 @@ export type ExpenseDraft = {
   /** Only a new expense can be repeated every month. */
   repeat: boolean;
   attempt: SaveAttempt | null;
+  /** Version of the saved expense this draft started from. */
+  seenUpdatedAt?: string;
 };
 
 function shareError(status: "invalid-share" | "over-total" | "unallocated", amountCents: number, manualShares: string[]) {
@@ -33,13 +35,17 @@ export function newExpenseDraft(members: Member[], payer: string): ExpenseDraft 
 }
 
 export function draftFromExpense(expense: Expense): ExpenseDraft {
-  const equalShares = splitAmount(expense.amountCents, expense.participantIds);
+  // The kuruş that do not divide evenly went to the first people in the form, but the saved shares arrive in another order.
+  const shareOf = new Map(expense.participantShares?.map(({ memberId, amountCents }) => [memberId, amountCents]));
+  const participants = [...expense.participantIds].sort((a, b) => (shareOf.get(b) ?? 0) - (shareOf.get(a) ?? 0));
+  const equalShares = splitAmount(expense.amountCents, participants);
   const wasEqualSplit = !expense.participantShares
     || expense.participantShares.every(({ memberId, amountCents }) => equalShares.get(memberId) === amountCents);
   return {
     amount: formatAmountInput(expense.amountCents), description: expense.description,
     category: expense.category ?? "Genel", date: expense.expenseDate, payer: expense.payerId,
-    participants: expense.participantIds, splitMode: wasEqualSplit ? "equal" : "custom", manualShares: {}, repeat: false, attempt: null,
+    participants: wasEqualSplit ? participants : expense.participantIds, splitMode: wasEqualSplit ? "equal" : "custom", manualShares: {}, repeat: false, attempt: null,
+    seenUpdatedAt: expense.updatedAt,
   };
 }
 

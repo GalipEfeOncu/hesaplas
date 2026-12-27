@@ -31,7 +31,6 @@ import type { SettlementRun } from "./types";
 type Ledger = Awaited<ReturnType<typeof loadRemoteOpenLedger>>;
 type Members = Awaited<ReturnType<typeof loadRemoteMembers>>;
 type Runs = SettlementRun[];
-type History = Awaited<ReturnType<typeof loadRemoteActivityHistory>>;
 
 const FRESH_FOR = 60_000;
 const RECHECK_AFTER_HIDDEN = 60_000;
@@ -47,7 +46,6 @@ const usernameCache = new RequestCache<string>();
 const memberCache = new RequestCache<Members>();
 const ledgerCache = new RequestCache<Ledger>();
 const runCache = new RequestCache<Runs>();
-const historyCache = new RequestCache<History>();
 const monthSummaryCache = new RequestCache<MonthSummary>();
 const recurringCache = new RequestCache<RecurringExpenses>();
 const remote = isSupabaseConfigured();
@@ -72,7 +70,6 @@ function clearCaches() {
   memberCache.clear();
   ledgerCache.clear();
   runCache.clear();
-  historyCache.clear();
   monthSummaryCache.clear();
   recurringCache.clear();
 }
@@ -426,7 +423,6 @@ export function useHouseholdData(requestedId: string | null, {
     void ledgerQuery.refresh(true);
     if (closed) {
       runCache.expire(sessionKey);
-      historyCache.invalidate(sessionKey);
       void runQuery.refresh(true);
     }
   }
@@ -437,9 +433,10 @@ export function useHouseholdData(requestedId: string | null, {
     await recurringQuery.refresh(true);
   }
 
+  /** Always read again: a housemate can close a period at any time. */
   function loadHistory() {
     if (!session || !sessionKey || !authorized()) return Promise.reject(new Error("Ev oturumu sona erdi."));
-    return historyCache.load(sessionKey, () => loadRemoteActivityHistory(session), FRESH_FOR, historyCache.get(sessionKey).error !== undefined);
+    return loadRemoteActivityHistory(session);
   }
 
   async function retry() {

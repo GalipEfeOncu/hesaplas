@@ -65,7 +65,7 @@ export default function RotaForm({ householdId, rota, members, memberId, areas, 
     setSaving(true);
     setError("");
     try {
-      await saveCleaningRota({ id, householdId, areaId, everyDays: Number(everyDays), dueOn, active: !paused, memberIds });
+      await saveCleaningRota({ id, householdId, areaId, everyDays: Number(everyDays), dueOn, active: !paused, memberIds, seen: rota });
       await onSaved();
     } catch (cause) {
       setError(householdErrorMessage(cause, "Temizlik sırası kaydedilemedi. Tekrar dene."));

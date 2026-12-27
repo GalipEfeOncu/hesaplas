@@ -95,15 +95,18 @@ export function payableBalances(balances: Balance[], pendingPayments: DebtPaymen
   }));
 }
 
+/** Largest amount first. Equal amounts go by member ID, as in `close_settlement_atomic` in SQL, so the saved period matches the screen. */
+const byAmount = (a: Balance, b: Balance) => b.amountCents - a.amountCents || (a.memberId < b.memberId ? -1 : 1);
+
 export function simplifyDebts(balances: Balance[]): Transfer[] {
   const creditors = balances
     .filter((balance) => balance.amountCents > 0)
     .map((balance) => ({ ...balance }))
-    .sort((a, b) => b.amountCents - a.amountCents);
+    .sort(byAmount);
   const debtors = balances
     .filter((balance) => balance.amountCents < 0)
     .map((balance) => ({ ...balance, amountCents: Math.abs(balance.amountCents) }))
-    .sort((a, b) => b.amountCents - a.amountCents);
+    .sort(byAmount);
 
   const transfers: Transfer[] = [];
   let creditorIndex = 0;
