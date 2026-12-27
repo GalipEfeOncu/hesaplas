@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/features/admin/server";
+import { adminEmails, requireAdmin } from "@/features/admin/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type AdminActionResult = { ok: boolean; message: string };
@@ -107,10 +107,7 @@ export async function deleteUser(formData: FormData): Promise<AdminActionResult>
     return { ok: false, message: "Onay bilgisi eşleşmedi. Listeyi yenileyip tekrar deneyin." };
   }
 
-  const allowlistedEmails = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase());
-  if (targetEmail && allowlistedEmails.includes(targetEmail.toLowerCase())) {
+  if (targetEmail && adminEmails().has(targetEmail.toLowerCase())) {
     return { ok: false, message: "Yönetici hesabı silinemez." };
   }
 

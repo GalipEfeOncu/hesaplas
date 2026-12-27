@@ -59,7 +59,7 @@ type MemberRow = {
   joined_at: string;
 };
 
-function adminEmails() {
+export function adminEmails() {
   return new Set(
     (process.env.ADMIN_EMAILS ?? "")
       .split(",")

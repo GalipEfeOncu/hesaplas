@@ -16,9 +16,10 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type MouseEvent } from "react";
+import DashboardDialog, { useReturnFocus } from "../dashboard/dashboard-dialog";
 import { deleteHousehold, deleteUser, updateHouseholdName, type AdminActionResult } from "./actions";
-import type { AdminAccount, AdminDashboardData, AdminHousehold } from "@/features/admin/server";
+import type { AdminDashboardData, AdminHousehold } from "@/features/admin/server";
 
 type AdminPanelProps = {
   data: AdminDashboardData | null;
@@ -27,6 +28,8 @@ type AdminPanelProps = {
 };
 
 type EditingHousehold = { id: string; name: string };
+/** `confirmText` is what the admin has to type before the delete button works. */
+type DeleteTarget = { kind: "household" | "account"; id: string; name: string; confirmText: string };
 
 function formatDate(value: string | null) {
   if (!value) return "Henüz giriş yok";
@@ -114,7 +117,7 @@ function HouseholdRow({
   onEdit: (household: AdminHousehold) => void;
   onCancelEdit: () => void;
   onSave: (householdId: string, name: string) => void;
-  onDelete: (household: AdminHousehold, trigger: HTMLButtonElement) => void;
+  onDelete: (household: AdminHousehold) => void;
 }) {
   const [name, setName] = useState(household.name);
   const activeMembers = household.members.filter((member) => member.active).length;
@@ -184,7 +187,7 @@ function HouseholdRow({
         <button
           type="button"
           className="admin-row-action admin-row-action--danger"
-          onClick={(event) => onDelete(household, event.currentTarget)}
+          onClick={() => onDelete(household)}
           disabled={busy}
         >
           <Trash2 size={16} aria-hidden="true" /> <span>Evi sil</span>
@@ -222,93 +225,11 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<EditingHousehold | null>(null);
   const [previewingHouseholdId, setPreviewingHouseholdId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<AdminHousehold | null>(null);
-  const [deletingAccount, setDeletingAccount] = useState<AdminAccount | null>(null);
-  const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
   const [feedback, setFeedback] = useState<AdminActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const householdsTabRef = useRef<HTMLButtonElement>(null);
-  const usersTabRef = useRef<HTMLButtonElement>(null);
-  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
-  const wasDialogOpenRef = useRef(false);
-  const isDialogOpen = deleting !== null || deletingAccount !== null;
-
-  useEffect(() => {
-    if (wasDialogOpenRef.current && !isDialogOpen) {
-      window.requestAnimationFrame(() => {
-        if (deleteTriggerRef.current?.isConnected) deleteTriggerRef.current.focus();
-        else (activeTab === "users" ? usersTabRef.current : householdsTabRef.current)?.focus();
-      });
-    }
-    wasDialogOpenRef.current = isDialogOpen;
-  }, [isDialogOpen, activeTab]);
-
-  useEffect(() => {
-    if (isDialogOpen) cancelRef.current?.focus();
-  }, [isDialogOpen]);
-
-  useEffect(() => {
-    if (!isDialogOpen) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    function handleKeys(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isPending) {
-        event.preventDefault();
-        setDeleting(null);
-        setDeletingAccount(null);
-        setConfirmation("");
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = Array.from(dialog!.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-      ));
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!dialog!.contains(document.activeElement)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeys);
-    return () => document.removeEventListener("keydown", handleKeys);
-  }, [isDialogOpen, isPending]);
-
-  useEffect(() => {
-    if (!isDialogOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const viewport = window.visualViewport;
-    const scrim = dialogRef.current?.parentElement;
-    function updateViewport() {
-      if (!viewport || !scrim) return;
-      scrim.style.setProperty("height", `${viewport.height}px`);
-      scrim.style.setProperty("top", `${viewport.offsetTop}px`);
-      const focused = document.activeElement;
-      if (focused instanceof HTMLInputElement && scrim.contains(focused)) {
-        focused.scrollIntoView({ block: "nearest" });
-      }
-    }
-    updateViewport();
-    viewport?.addEventListener("resize", updateViewport);
-    viewport?.addEventListener("scroll", updateViewport);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      viewport?.removeEventListener("resize", updateViewport);
-      viewport?.removeEventListener("scroll", updateViewport);
-    };
-  }, [isDialogOpen]);
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+  const rememberFocus = useReturnFocus(deleting !== null, activeTabRef);
 
   if (setupIncomplete || !data) {
     return (
@@ -361,44 +282,26 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
     });
   }
 
-  function handleDelete() {
-    if (!deleting || isPending) return;
-    const formData = new FormData();
-    formData.set("householdId", deleting.id);
-    formData.set("confirmation", confirmation.trim());
+  function openDelete(target: DeleteTarget) {
+    rememberFocus();
     setFeedback(null);
-    startTransition(async () => {
-      try {
-        const result = await deleteHousehold(formData);
-        setFeedback(result);
-        if (result.ok) {
-          setDeleting(null);
-          setConfirmation("");
-        }
-      } catch {
-        setFeedback({ ok: false, message: "Ev silinemedi. Bağlantıyı kontrol edip tekrar deneyin." });
-      } finally {
-        router.refresh();
-      }
-    });
+    setDeleting(target);
   }
 
-  function handleDeleteAccount() {
-    if (!deletingAccount || isPending) return;
+  function handleDelete(confirmation: string) {
+    if (!deleting || isPending) return;
+    const isHousehold = deleting.kind === "household";
     const formData = new FormData();
-    formData.set("userId", deletingAccount.id);
-    formData.set("confirmation", confirmation.trim());
+    formData.set(isHousehold ? "householdId" : "userId", deleting.id);
+    formData.set("confirmation", confirmation);
     setFeedback(null);
     startTransition(async () => {
       try {
-        const result = await deleteUser(formData);
+        const result = await (isHousehold ? deleteHousehold : deleteUser)(formData);
         setFeedback(result);
-        if (result.ok) {
-          setDeletingAccount(null);
-          setConfirmation("");
-        }
+        if (result.ok) setDeleting(null);
       } catch {
-        setFeedback({ ok: false, message: "Kullanıcı silinemedi. Bağlantıyı kontrol edip tekrar deneyin." });
+        setFeedback({ ok: false, message: `${isHousehold ? "Ev" : "Kullanıcı"} silinemedi. Bağlantıyı kontrol edip tekrar deneyin.` });
       } finally {
         router.refresh();
       }
@@ -431,7 +334,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
           <div className="admin-tabs" role="group" aria-label="Kayıt türü">
             <button
               type="button"
-              ref={householdsTabRef}
+              ref={activeTab === "households" ? activeTabRef : undefined}
               aria-pressed={activeTab === "households"}
               onClick={() => setActiveTab("households")}
             >
@@ -439,7 +342,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
             </button>
             <button
               type="button"
-              ref={usersTabRef}
+              ref={activeTab === "users" ? activeTabRef : undefined}
               aria-pressed={activeTab === "users"}
               onClick={() => setActiveTab("users")}
             >
@@ -460,7 +363,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
           </div>
         </div>
 
-        {feedback && !isDialogOpen && <p className={`admin-feedback ${feedback.ok ? "is-success" : "is-error"}`} role={feedback.ok ? "status" : "alert"}>{feedback.message}</p>}
+        {feedback && !deleting && <p className={`admin-feedback ${feedback.ok ? "is-success" : "is-error"}`} role={feedback.ok ? "status" : "alert"}>{feedback.message}</p>}
         {error && <p className="admin-feedback is-error" role="alert">{error}</p>}
 
         {activeTab === "households" ? (
@@ -476,7 +379,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
                 onEdit={(item) => { setFeedback(null); setEditing({ id: item.id, name: item.name }); }}
                 onCancelEdit={() => setEditing(null)}
                 onSave={handleEdit}
-                onDelete={(item, trigger) => { deleteTriggerRef.current = trigger; setFeedback(null); setEditing(null); setDeleting(item); setConfirmation(""); }}
+                onDelete={(item) => { setEditing(null); openDelete({ kind: "household", id: item.id, name: item.name, confirmText: item.name }); }}
               />
             )) : <EmptyState label={query ? "Aramayla eşleşen ev yok." : "Henüz ev oluşturulmamış."} />}
           </div>
@@ -505,7 +408,7 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
                   ) : account.households.length > 0 || data.households.some((household) => household.ownerUserId === account.id) ? (
                     <span className="admin-user-protected">Eve bağlı</span>
                   ) : (
-                    <button type="button" className="admin-row-action admin-row-action--danger" disabled={isPending} onClick={(event) => { deleteTriggerRef.current = event.currentTarget; setFeedback(null); setDeletingAccount(account); setConfirmation(""); }}>
+                    <button type="button" className="admin-row-action admin-row-action--danger" disabled={isPending} onClick={() => openDelete({ kind: "account", id: account.id, name: account.name, confirmText: account.email ?? account.id })}>
                       <Trash2 size={16} aria-hidden="true" /> Hesabı sil
                     </button>
                   )}
@@ -522,58 +425,81 @@ export default function AdminPanel({ data, setupIncomplete, error }: AdminPanelP
       </footer>
 
       {deleting && (
-        <div className="admin-dialog-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget && !isPending) setDeleting(null); }}>
-          <div className="admin-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-delete-title" aria-describedby="admin-delete-description" ref={dialogRef}>
-            <div className="admin-delete-mark"><Trash2 size={21} aria-hidden="true" /></div>
-            <h2 id="admin-delete-title">Bu evi kalıcı olarak sil?</h2>
-            <p id="admin-delete-description"><strong>{deleting.name}</strong> evi, üyelikleri, harcamaları ve ödeme kayıtlarıyla birlikte silinecek. İşlem geçmişi veritabanında saklanacak. Ev silme işlemi geri alınamaz.</p>
-            <label htmlFor="admin-delete-confirm">Onaylamak için ev adını yazın</label>
-            <p className="admin-confirm-target" id="admin-delete-target">{deleting.name}</p>
-            <input
-              id="admin-delete-confirm"
-              aria-describedby="admin-delete-target"
-              autoComplete="off"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Enter" && confirmation.trim() === deleting.name) handleDelete(); }}
-            />
-            {feedback && !feedback.ok && <p className="admin-dialog-error" role="alert">{feedback.message}</p>}
-            <div className="admin-dialog-actions">
-              <button type="button" className="admin-secondary-button" ref={cancelRef} onClick={() => { setDeleting(null); setConfirmation(""); }} disabled={isPending}>Vazgeç</button>
-              <button type="button" className="admin-delete-button" onClick={handleDelete} disabled={isPending || confirmation.trim() !== deleting.name}>
-                <Trash2 size={17} aria-hidden="true" /> {isPending ? "Siliniyor…" : "Evi ve kayıtları sil"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {deletingAccount && (
-        <div className="admin-dialog-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget && !isPending) { setDeletingAccount(null); setConfirmation(""); } }}>
-          <div className="admin-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-delete-user-title" aria-describedby="admin-delete-user-description" ref={dialogRef}>
-            <div className="admin-delete-mark"><Trash2 size={21} aria-hidden="true" /></div>
-            <h2 id="admin-delete-user-title">Bu kullanıcıyı kalıcı olarak sil?</h2>
-            <p id="admin-delete-user-description"><strong>{deletingAccount.name}</strong> hesabı silinecek. Bu kişi artık bu hesapla giriş yapamayacak. İşlem geri alınamaz.</p>
-            <label htmlFor="admin-delete-user-confirm">Onaylamak için {deletingAccount.email ? "e-posta adresini" : "hesap kimliğini"} yazın</label>
-            <p className="admin-confirm-target" id="admin-delete-user-target">{deletingAccount.email ?? deletingAccount.id}</p>
-            <input
-              id="admin-delete-user-confirm"
-              aria-describedby="admin-delete-user-target"
-              autoComplete="off"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Enter" && confirmation.trim() === (deletingAccount.email ?? deletingAccount.id)) handleDeleteAccount(); }}
-            />
-            {feedback && !feedback.ok && <p className="admin-dialog-error" role="alert">{feedback.message}</p>}
-            <div className="admin-dialog-actions">
-              <button type="button" className="admin-secondary-button" ref={cancelRef} onClick={() => { setDeletingAccount(null); setConfirmation(""); }} disabled={isPending}>Vazgeç</button>
-              <button type="button" className="admin-delete-button" onClick={handleDeleteAccount} disabled={isPending || confirmation.trim() !== (deletingAccount.email ?? deletingAccount.id)}>
-                <Trash2 size={17} aria-hidden="true" /> {isPending ? "Siliniyor…" : "Kullanıcıyı sil"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeleteDialog
+          target={deleting}
+          pending={isPending}
+          error={feedback && !feedback.ok ? feedback.message : null}
+          onDismiss={() => { if (!isPending) setDeleting(null); }}
+          onConfirm={handleDelete}
+        />
       )}
     </main>
+  );
+}
+
+function DeleteDialog({ target, pending, error, onDismiss, onConfirm }: {
+  target: DeleteTarget;
+  pending: boolean;
+  error: string | null;
+  onDismiss: () => void;
+  onConfirm: (confirmation: string) => void;
+}) {
+  const [confirmation, setConfirmation] = useState("");
+  const typed = confirmation.trim();
+  const confirmed = typed === target.confirmText;
+  const isHousehold = target.kind === "household";
+  const confirmLabel = isHousehold ? "ev adını" : target.confirmText === target.id ? "hesap kimliğini" : "e-posta adresini";
+
+  // Browsers close a modal on a repeated Escape even when its cancel event is prevented, so stop the key itself while deleting.
+  useEffect(() => {
+    if (!pending) return;
+    function blockEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") event.preventDefault();
+    }
+    document.addEventListener("keydown", blockEscape);
+    return () => document.removeEventListener("keydown", blockEscape);
+  }, [pending]);
+
+  // A press on the backdrop targets the dialog itself, and so does one on its padding or scrollbar.
+  function dismissFromBackdrop(event: MouseEvent) {
+    if (!(event.target instanceof HTMLDialogElement)) return;
+    const box = event.target.getBoundingClientRect();
+    if (event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom) return;
+    // Otherwise the press takes focus away from the control it was just returned to.
+    event.preventDefault();
+    onDismiss();
+  }
+
+  return (
+    <div onMouseDown={dismissFromBackdrop}>
+      <DashboardDialog className="admin-delete-dialog" labelledBy="admin-delete-title" describedBy="admin-delete-description" onDismiss={onDismiss}>
+        <div className="admin-delete-mark"><Trash2 size={21} aria-hidden="true" /></div>
+        <h2 id="admin-delete-title">{isHousehold ? "Bu evi kalıcı olarak sil?" : "Bu kullanıcıyı kalıcı olarak sil?"}</h2>
+        <p id="admin-delete-description">
+          <strong>{target.name}</strong>{" "}
+          {isHousehold
+            ? "evi, üyelikleri, harcamaları ve ödeme kayıtlarıyla birlikte silinecek. İşlem geçmişi veritabanında saklanacak. Ev silme işlemi geri alınamaz."
+            : "hesabı silinecek. Bu kişi artık bu hesapla giriş yapamayacak. İşlem geri alınamaz."}
+        </p>
+        <label htmlFor="admin-delete-confirm">Onaylamak için {confirmLabel} yazın</label>
+        <p className="admin-confirm-target" id="admin-delete-target">{target.confirmText}</p>
+        <input
+          id="admin-delete-confirm"
+          aria-describedby="admin-delete-target"
+          autoComplete="off"
+          value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter" && confirmed) onConfirm(typed); }}
+        />
+        {error && <p className="admin-dialog-error" role="alert">{error}</p>}
+        <div className="admin-dialog-actions">
+          <button type="button" className="admin-secondary-button" data-dialog-focus onClick={onDismiss} disabled={pending}>Vazgeç</button>
+          <button type="button" className="admin-delete-button" onClick={() => onConfirm(typed)} disabled={pending || !confirmed}>
+            <Trash2 size={17} aria-hidden="true" /> {pending ? "Siliniyor…" : isHousehold ? "Evi ve kayıtları sil" : "Kullanıcıyı sil"}
+          </button>
+        </div>
+      </DashboardDialog>
+    </div>
   );
 }
 
