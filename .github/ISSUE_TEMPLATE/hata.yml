@@ -1,0 +1,27 @@
+name: Hata bildir
+description: Çalışmayan veya yanlış görünen bir şeyi anlat (bug report, English is fine)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Bu sayfa herkese açıktır. Ekran görüntüsünde isim, IBAN, e-posta veya davet kodu bırakma.
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Ne oldu, ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Hangi adımlarla oluyor?
+      placeholder: |
+        1. Harcama ekle'ye dokundum
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: cihaz
+    attributes:
+      label: Cihaz ve tarayıcı
+      placeholder: iPhone 15, ana ekrana eklenmiş uygulama

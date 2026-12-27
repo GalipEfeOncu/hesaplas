@@ -5,21 +5,25 @@
 ![Hesaplaş logo and tagline](./docs/design/hesaplas/hesaplas-onizleme.png)
 
 [![Quality](https://github.com/GalipEfeOncu/hesaplas/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/GalipEfeOncu/hesaplas/actions/workflows/quality.yml)
+[![Release](https://img.shields.io/github/v/release/GalipEfeOncu/hesaplas)](https://github.com/GalipEfeOncu/hesaplas/releases)
 
-A mobile-first progressive web app for housemates to record shared expenses and cleaning, see who owes whom and close out a settlement period.
+A mobile-first progressive web app for housemates to record shared expenses, shopping and cleaning, see who owes whom and close out a settlement period.
 
 **Status:** Live PWA · in active use · **Stack:** Next.js · TypeScript · Supabase Auth and PostgreSQL
 
-**[Open Hesaplaş](https://ev-harcama-takip.vercel.app/)** (the interface is in Turkish)
+**[Open Hesaplaş](https://ev-harcama-takip.vercel.app/)** (the interface is in Turkish) or [try the sample household](https://ev-harcama-takip.vercel.app/deneme) without an account.
 
 ## What it does
 
-- Creates households with invitation codes and records expenses, member shares and direct repayments.
-- Splits an expense equally or by individual amounts, and supports partial repayments without closing the period.
-- Reduces open balances to a short list of who pays whom, and archives expenses and repayments together when a period is closed.
-- Records who cleaned each area and when, with presets, one-off entries and reusable areas shared by each household.
-- Lets members leave, and owners rename the household, remove members or transfer ownership.
-- Supports Google sign-in, installable PWA behavior, optional phone and household Telegram notifications and per-account appearance preferences.
+- **Expenses:** splits an expense equally or by individual amounts, and reminds the household of monthly ones.
+- **Settling up:** reduces open balances to a short list of who pays whom, supports partial payments and optional confirmation by the recipient, and archives the period when it is closed.
+- **Shopping and cleaning:** keeps a shared shopping list that can become an expense, a cleaning history and optional cleaning rotas.
+- **Monthly summary:** shows totals by category and person, and makes a shareable image without names or amounts by default.
+- **Households:** invites people by link, code, QR code or username, and lets a person belong to several households.
+- **Notifications:** sends optional phone notifications and messages to a household's Telegram group.
+- **Accounts:** uses Google sign-in, saves appearance preferences and lets people delete their own account.
+
+The [changelog](./CHANGELOG.md) lists what changed in each version.
 
 ## Getting started
 
@@ -44,7 +48,7 @@ Without Supabase configuration, Google sign-in and new households are unavailabl
 ## Project structure
 
 - [`src/app/`](./src/app/): pages, API routes, and page-specific components.
-- [`src/features/`](./src/features/): household, cleaning, authentication, appearance, admin, push notification, and Telegram logic, with unit tests beside the modules.
+- [`src/features/`](./src/features/): household, recurring expense, shopping, cleaning, authentication, appearance, admin, push notification, and Telegram logic, with unit tests beside the modules.
 - [`src/lib/supabase/`](./src/lib/supabase/): browser, server, and admin clients.
 - [`public/`](./public/): PWA icons, service worker, and offline page.
 - [`supabase/`](./supabase/): migrations and SQL tests.
@@ -71,7 +75,9 @@ Row-level security limits household data to its members. The [privacy page](http
 - [Phone notifications](./docs/bildirimler.md) (Turkish)
 - [Telegram setup](./docs/telegram.md)
 - [Admin panel](./docs/admin-panel.md)
-- [Planned features](./docs/planning/ek-ozellikler.md) (Turkish, not implemented)
+- [Plan and out-of-scope decisions](./docs/planning/ek-ozellikler.md) (Turkish)
+- [Changelog](./CHANGELOG.md)
+- [Security policy](./SECURITY.md)
 
 ## License
 

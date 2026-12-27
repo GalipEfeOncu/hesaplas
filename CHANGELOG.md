@@ -1,0 +1,124 @@
+# Changelog
+
+Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning](https://semver.org/): a new major version changes how the app is used or set up, a minor version adds features, and a patch version only fixes problems.
+
+If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
+
+## [1.2.0] - 2026-12-27
+
+A new look, with balances first.
+
+### Added
+
+- "Her ay tekrarla" in the expense form saves an expense and its monthly reminder together.
+- The household account suggests phone notifications on a device where they are off, at most once a week.
+
+### Changed
+
+- The household account, expense form, settlement page, settings and public pages share a new design.
+- Housemates' balances sit at the top. Each record is a short row that opens to show its shares and actions.
+- The expense form shows every field at once, so the category is no longer hidden.
+- Who pays whom is lined up in columns, and wide screens use their full width.
+
+### Fixed
+
+- Long names and large balances are no longer cut off.
+
+## [1.1.0] - 2026-12-26
+
+Shopping, recurring expenses, phone notifications and a sample household.
+
+### Added
+
+- Shared shopping list. Checked items can be turned into an expense.
+- Monthly recurring expenses that a member confirms or skips when the day comes.
+- Monthly summary by category and person, and a month card that can be shared as an image.
+- Phone notifications, and payment reminders limited to one per person and household in three days.
+- IBAN sharing with housemates, and optional confirmation of payments by the recipient.
+- Cleaning rotas that show whose turn it is.
+- Activity search by description, payer and category.
+- QR codes for household invites.
+- A [sample household](https://ev-harcama-takip.vercel.app/deneme) that works without an account, and a page for [student homes](https://ev-harcama-takip.vercel.app/ogrenci).
+- Monthly usage ratios in the admin panel.
+
+### Fixed
+
+- Opening a household with sample data no longer causes a hydration error.
+
+## [1.0.0] - 2026-12-25
+
+Members manage their own households and accounts.
+
+### Added
+
+- Leaving a household, removing members, renaming it and transferring ownership.
+- A list of all your households with your balance in each.
+- Invite links and codes that expire after seven days, and invites sent to a username.
+- Account deletion that keeps shared money records under a neutral name.
+- Deletion of open payments and cleaning records entered by mistake.
+- Telegram messages for edited and deleted expenses.
+- Privacy, error and not found pages.
+- MIT license.
+
+### Changed
+
+- Invites replace the permanent household code. Old codes no longer work.
+- Expenses and shares are written only through checked database functions.
+
+### Fixed
+
+- A former member with an open balance no longer breaks the household account.
+- Saving again after a lost connection no longer creates a duplicate.
+
+### Security
+
+- Next.js and other dependencies with known vulnerabilities were updated.
+
+## [0.3.0] - 2026-12-09
+
+Ev Hesap becomes Hesaplaş.
+
+### Added
+
+- Shared cleaning log with preset and custom areas.
+- Arithmetic in amount fields.
+
+### Changed
+
+- New name, logo and wordmark.
+- Smoother phone and desktop layouts, and faster household loading.
+
+## [0.2.0] - 2026-11-21
+
+Telegram notifications, household history and personal themes.
+
+### Added
+
+- Expense and payment notifications in a household's Telegram group.
+- A history of changes for each household.
+- Appearance preferences for each account.
+- Vercel Web Analytics.
+
+### Fixed
+
+- Google sessions persist on phones.
+- The expense total stays the same while shares are adjusted.
+
+## [0.1.0] - 2026-09-24
+
+First version.
+
+### Added
+
+- Households with shared expenses, equal or custom shares, and balances.
+- Settlement periods with a short list of who pays whom, and partial payments.
+- Google sign-in, with household data limited to its members.
+- Installable app with an offline page.
+- Admin panel.
+
+[1.2.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v0.3.0...v1.0.0
+[0.3.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/GalipEfeOncu/hesaplas/releases/tag/v0.1.0

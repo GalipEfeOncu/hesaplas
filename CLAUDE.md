@@ -31,3 +31,9 @@ Ev arkadaşlarının ortak harcama ve temizlik kayıtlarını tuttuğu, telefon 
 - **Gizli anahtarlar:** `SUPABASE_SECRET_KEY` ve `TELEGRAM_*` yalnızca sunucuda kullanılır.
 - **Hatalar:** kullanıcıya `householdErrorMessage` ile Türkçe mesaj göster; Supabase hataları `Error` nesnesi değildir.
 - **Arayüz:** metinler Türkçe. Tasarımda `PRODUCT.md`, `DESIGN.md` ve `impeccable` skill'ini, erişilebilirlik kontrolünde `web-design-guidelines` skill'ini kullan. Tasarım ekran görüntülerini istenmedikçe paylaşma.
+
+## GitHub'ı güncel tutma
+
+- **Her değişiklikte:** kullanıcının fark edeceği değişikliği aynı commit'te `CHANGELOG.md` içindeki `## [Unreleased]` başlığına (yoksa en üste aç) İngilizce yaz. README'deki özellik, kurulum veya bağlantı eskidiyse onu da düzelt.
+- **Sürüm:** push onayı isterken sürüm çıkarmayı da öner. `Unreleased` başlığını sürüm ve tarihe çevir, dosyanın sonundaki bağlantıyı ekle, `npm version X.Y.Z --no-git-tag-version` çalıştır. Push sonrası CI geçince `vX.Y.Z` etiketiyle GitHub Release aç; notu CHANGELOG'daki bölümdür.
+- **Depo sayfası:** ürünün kapsamı veya adresi değişirse GitHub'daki açıklama, konu etiketleri ve site bağlantısını da güncelle.
