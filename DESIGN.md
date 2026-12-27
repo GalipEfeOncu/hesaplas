@@ -158,7 +158,7 @@ Balances are neutral text with a sign and a written state; green and red do not 
 
 **Default display and body font:** Host Grotesk Variable, bundled through `@fontsource-variable/host-grotesk` with Turkish support, so builds do not request Google Fonts. `FONT_OPTIONS` adds four system stacks: Sistem, Hümanist, Kitap, and Eş aralıklı.
 
-Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap.
+Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap, except the names in “Evdeki bakiyeler”, which stay on one line and end in “…”.
 
 **The Aligned Amount Rule.** Align comparable money values and use tabular numerals without hiding names or amounts at larger reading sizes. In a list of who pays whom, every row shares the columns of the list (`transfer-columns`), so the names, the arrows, and the amounts stand under each other.
 
@@ -175,6 +175,8 @@ Density is independent of font, reading size, theme, and motion:
 | Comfortable | 4.5rem | 5.25rem | 3.25rem |
 | Standard | 3.75rem | 4.5rem | 2.75rem |
 | Compact | 2.5rem | 3.75rem | 2.25rem |
+
+On a phone the sections of the home page stand 1.2 times the section gap apart.
 
 Density never shrinks interactive targets below 44px or editable fields below 48px. Keep layouts legible at 320px and with five members. A truncated household name keeps its accessible name.
 
@@ -206,7 +208,7 @@ The logo pairs the H tile with Mada lettering. In shared headers the tile uses t
 
 ### People, balances, and records
 
-`PersonTile` shows an initial in the person's colour; the small tile in its corner shows who received a payment. `ShareBand` divides one bar by amount and turns into rows when a name does not fit. A record is one line of tile, name, payer, number of people, amount, and date. Opening it shows the shares and the actions.
+`PersonTile` shows an initial in the person's colour; the small tile in its corner shows who received a payment. “Evdeki bakiyeler” is one line of tile, name, and signed amount for each housemate; the line under its title says once what + and − mean, and a screen reader hears the state in every row. `ShareBand` divides one bar by amount and turns into rows when a name does not fit. A record is one line of tile, name, payer, number of people, amount, and date. Opening it shows the shares and the actions.
 
 ### Expense form
 
@@ -223,7 +225,7 @@ Control color transitions are 150ms ease; the share band moves in 220ms. The red
 ### Do:
 
 - **Do** give each housemate the same colour everywhere through `personClass` or `PersonTile`, from the full member list.
-- **Do** keep each name, signed amount, and written balance state readable without color.
+- **Do** keep each name, signed amount, and balance state readable without color. The state is written beside the amount or, in a list, once above it.
 - **Do** show a date to fill in as numbers (26.12.2026), also when it is today.
 - **Do** keep appearance choices independent and identify account or device scope explicitly.
 - **Do** retain keyboard focus, readable contrast, safe areas, and reduced-motion support.

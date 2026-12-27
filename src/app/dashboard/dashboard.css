@@ -6,7 +6,7 @@
 @media (min-width: 1024px) { .page-title { margin: 0 0 32px; font-size: 2rem; } }
 
 /* Home */
-.home { display: flex; flex-direction: column; gap: var(--section-gap, 3.75rem); }
+.home { display: flex; flex-direction: column; gap: calc(var(--section-gap, 3.75rem) * 1.2); }
 /* On a phone, what waits for an answer comes right after the balance. The groups dissolve, so their sections can take that order. */
 .home-account, .home-records { display: contents; }
 .home-balance { container-type: inline-size; padding-top: 36px; }
@@ -21,9 +21,11 @@
 
 .member-balances { order: 2; }
 .member-balances > p, .member-balances small { margin: 0; color: var(--text-muted); font-size: .875rem; }
-.member-balances ul { margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; list-style: none; }
-.member-balances li { min-height: var(--line-height, 2.75rem); display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: 14px; }
-.member-balances__name { overflow-wrap: anywhere; }
+.member-balances ul { margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; list-style: none; }
+.member-balances li { min-height: calc(var(--line-height, 2.75rem) + .5rem); display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: 12px; }
+/* A name stays on one line; only the name is cut, never “ayrıldı”. */
+.member-balances__name { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.member-balances__name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .member-balances strong { font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
 .home-transfers h2 a { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }

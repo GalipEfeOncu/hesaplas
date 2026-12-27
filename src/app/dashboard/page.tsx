@@ -274,7 +274,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
               : <Link className="primary-action wide-only" href="/start?mode=create">Google hesabını bağla</Link>}
           </section>
 
-          <MemberBalances members={open.members} balances={open.balances} currentMemberId={session.memberId} />
+          <MemberBalances members={open.members} everyone={data.members} balances={open.balances} currentMemberId={session.memberId} />
 
           <section className="home-transfers wide-only" aria-labelledby="transfers-title">
             {transfers.length > 0 && <>

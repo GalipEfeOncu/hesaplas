@@ -1,9 +1,12 @@
 import type { Balance, Member } from "@/features/household/types";
 import { balanceState, formatSignedCurrency } from "@/features/household/calculations";
+import { PersonTile } from "../_components/person";
 
 /** The viewer's own balance stands above this list, so it is not repeated here. */
-export default function MemberBalances({ members, balances, currentMemberId }: {
+export default function MemberBalances({ members, everyone, balances, currentMemberId }: {
   members: Member[];
+  /** With the former members, so that each person keeps their colour. */
+  everyone: Member[];
   balances: Balance[];
   currentMemberId: string;
 }) {
@@ -13,14 +16,15 @@ export default function MemberBalances({ members, balances, currentMemberId }: {
   return (
     <section className="member-balances" aria-labelledby="member-balances-title">
       <h2 id="member-balances-title">Evdeki bakiyeler</h2>
-      <p>Herkesin evdeki toplam alacağı veya borcu</p>
+      <p>Bütün evle olan hesap: + alacaklı, − borçlu</p>
       <ul aria-label="Ev arkadaşlarının net bakiyeleri">
         {others.map((member) => {
           const amountCents = balances.find((balance) => balance.memberId === member.id)?.amountCents ?? 0;
           return (
             <li key={member.id}>
-              <span className="member-balances__name">{member.name}{!member.active && <small> ayrıldı</small>}</span>
-              <small>{balanceState(amountCents)}</small>
+              <PersonTile members={everyone} memberId={member.id} small />
+              <span className="member-balances__name"><span>{member.name}</span>{!member.active && <small> ayrıldı</small>}</span>
+              <span className="visually-hidden">{balanceState(amountCents)}</span>
               <strong>{formatSignedCurrency(amountCents)}</strong>
             </li>
           );

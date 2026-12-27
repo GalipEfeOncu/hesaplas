@@ -16,11 +16,11 @@ export function payment(id: string, fromMemberId: string, toMemberId: string, am
   return { id, householdId, fromMemberId, toMemberId, amountCents, paidAt: "2026-01-06", note: "", pending, createdAt };
 }
 
-type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[]; ibans?: Record<string, string>; paymentConfirmation?: boolean };
+type ExampleData = { expenses?: Expense[]; payments?: DebtPayment[]; inactiveIds?: string[]; ibans?: Record<string, string>; names?: Record<string, string>; paymentConfirmation?: boolean };
 
-export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [], ibans = {}, paymentConfirmation }: ExampleData = {}) {
+export async function openExampleHousehold(page: Page, path: string, { expenses = [], payments = [], inactiveIds = [], ibans = {}, names = {}, paymentConfirmation }: ExampleData = {}) {
   const members: Member[] = [ada, mert, zeynep].map((member, index) => ({
-    ...member, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt, iban: ibans[member.id],
+    ...member, name: names[member.id] ?? member.name, householdId, role: index === 0 ? "owner" : "member", active: !inactiveIds.includes(member.id), joinedAt: createdAt, iban: ibans[member.id],
   }));
   const session = { householdId, householdName: "Örnek Ev", memberId: ada.id, memberName: ada.name, role: "owner", paymentConfirmation };
   await page.goto("/gizlilik");

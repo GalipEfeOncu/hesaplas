@@ -110,6 +110,24 @@ test("opens while a former member still has an open balance", async ({ page }) =
   await expect(ownBalance(page)).toContainText("+₺600,00");
 });
 
+test("keeps a long name on one line and leaves the amount and “ayrıldı” whole", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const name = "Muhammed Eren Yaprakcı";
+  await openExampleHousehold(page, "/dashboard", {
+    expenses: [expense("e1", ada.id, 900000, everyone, "Kira")], names: { [zeynep.id]: name }, inactiveIds: [zeynep.id],
+  });
+  const row = balanceOf(page, name);
+  await expect(row).toContainText("borçlu");
+  const cut = (text: string) => row.getByText(text, { exact: true }).evaluate((node) => ({
+    lines: Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight)),
+    cut: node.scrollWidth > node.clientWidth && getComputedStyle(node).overflow === "hidden",
+  }));
+  expect(await cut(name)).toEqual({ lines: 1, cut: true });
+  expect(await cut("ayrıldı")).toMatchObject({ cut: false });
+  expect(await cut("−₺3.000,00")).toEqual({ lines: 1, cut: false });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("deletes a mistaken payment after confirmation", async ({ page }) => {
   await openExampleHousehold(page, "/dashboard", {
     expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")],
