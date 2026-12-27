@@ -134,7 +134,7 @@ export function TelegramSettings({ household, owner }: { household: string; owne
 
   return <section className="settings-block telegram-settings" aria-labelledby="telegram-heading">
     <h2 id="telegram-heading">Ev grubu</h2>
-    <p className="settings-muted">Gruptaki herkes harcamayı ekleyen kişiyi, tutarı, açıklamayı, kategoriyi ve paya dahil olan üyeleri görebilir. Ödemeler ve kapanan dönemler de gruba bildirilir.</p>
+    <p className="settings-muted">Yeni harcama, ödeme, temizlik ve alışveriş ürünleri gruba yazılır. Her sabah 09.00’da varsa hatırlatmalar, pazar günü borçlarla haftalık özet gelir. Gruptaki herkes adları, tutarları ve açıklamaları görebilir. Bot komutları için gruba <strong>/help</strong> yaz.</p>
     {!group && !error && <p role="status">Bağlantı kontrol ediliyor…</p>}
     {group?.state === "off" && (owner ? <>
       <details><summary>Telegram’da nasıl grup açarım?</summary>

@@ -1,3 +1,5 @@
+import commands from "../src/features/telegram/commands.json" with { type: "json" };
+
 const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_BOT_USERNAME: username,
   TELEGRAM_WEBHOOK_SECRET: secret, TELEGRAM_APP_URL: origin } = process.env;
 
@@ -23,7 +25,8 @@ async function register() {
   await call("setWebhook", { url: url.href, secret_token: secret, allowed_updates: ["message"] });
   const state = await call("getWebhookInfo", {});
   if (state.url !== url.href) throw new Error("Kayıtlı webhook adresi doğrulanamadı.");
-  console.log("Telegram webhook kaydı doğrulandı.");
+  await call("setMyCommands", { commands, scope: { type: "all_group_chats" } });
+  console.log("Telegram webhook kaydı ve komut listesi doğrulandı.");
 }
 
 register().catch(error => {

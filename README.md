@@ -20,7 +20,7 @@ A mobile-first progressive web app for housemates to record shared expenses, sho
 - **Shopping and cleaning:** keeps a shared shopping list that can become an expense, a cleaning history and optional cleaning rotas.
 - **Monthly summary:** shows totals by category and person, and makes a shareable image without names or amounts by default.
 - **Households:** invites people by link, code, QR code or username, and lets a person belong to several households.
-- **Notifications:** sends optional phone notifications and messages to a household's Telegram group.
+- **Notifications:** sends optional phone notifications. A household's Telegram group can get every new record, a morning reminder, a weekly summary, and answers to bot commands.
 - **Accounts:** uses Google sign-in, saves appearance preferences and lets people delete their own account.
 
 The [changelog](./CHANGELOG.md) lists what changed in each version.

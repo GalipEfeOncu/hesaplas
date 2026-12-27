@@ -47,7 +47,7 @@ begin
     select id, (other->>'member_id')::uuid, 12990 from public.expenses
     where household_id = (house->>'household_id')::uuid and description = 'Market';
   set constraints telegram_new_expense immediate;
-  assert (select count(distinct event_kind) = 3 from public.telegram_outbox where group_id = binding);
+  assert (select count(distinct event_kind) = 4 from public.telegram_outbox where group_id = binding);
   update public.telegram_outbox set failed = true, attempts = 12, available_at = now() - interval '1 hour'
     where group_id = binding and expense_details->>'description' = 'Market';
   select * into strict retry from public.claim_telegram_delivery();

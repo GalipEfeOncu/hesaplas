@@ -1,6 +1,23 @@
+import { commandMessage, helpMessage, parseCommand } from "@/features/telegram/commands";
+import type { HouseholdState } from "@/features/telegram/household-state";
 import { confirmationCode, secretMatches, telegram, telegramDb, TelegramError, telegramUsername, uuidPattern } from "@/features/telegram/server";
 
 type ChatMember = { status: string; can_invite_users?: boolean };
+
+/** Everyone in the linked group already reads the same facts there, so any member may ask. */
+async function answerCommand(db: ReturnType<typeof telegramDb>, command: string, chat: string, messageId: number) {
+  const { data: group } = await db.from("telegram_groups").select("household_id").eq("chat_id", chat).eq("active", true).maybeSingle().throwOnError();
+  let text = "Bu grup bir eve bağlı değil. Ev sahibi Hesaplaş’ta Ayarlar → Telegram bildirimleri bölümünden bağlayabilir.";
+  if (group && command === "help") text = helpMessage();
+  else if (group) {
+    const { data } = await db.rpc("telegram_household_state", { p_household_id: group.household_id }).throwOnError();
+    text = commandMessage(command, data as HouseholdState);
+  }
+  try {
+    await telegram("sendMessage", { chat_id: chat, text, parse_mode: "HTML", link_preview_options: { is_disabled: true },
+      reply_parameters: { message_id: messageId, allow_sending_without_reply: true } });
+  } catch { /* Whoever asked can ask again. A retry could answer twice. */ }
+}
 
 export async function POST(request: Request) {
   if (!secretMatches(request.headers.get("x-telegram-bot-api-secret-token"), process.env.TELEGRAM_WEBHOOK_SECRET)) {
@@ -14,6 +31,11 @@ export async function POST(request: Request) {
   try {
     if (message.migrate_to_chat_id) {
       await db.from("telegram_groups").update({ chat_id: String(message.migrate_to_chat_id) }).eq("chat_id", chat).throwOnError();
+      return new Response(null);
+    }
+    const command = parseCommand(message.text, telegramUsername());
+    if (command) {
+      await answerCommand(db, command, chat, message.message_id);
       return new Response(null);
     }
     const match = typeof message.text === "string" && /^\/start(?:@(\w+))? ([a-f0-9-]{36})$/i.exec(message.text);

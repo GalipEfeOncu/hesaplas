@@ -84,9 +84,11 @@ export function calculateBalances(
   }));
 }
 
+type PaymentParties = Pick<DebtPayment, "fromMemberId" | "toMemberId" | "amountCents">;
+
 /** What can still be recorded: a pending payment uses up its sender's debt and its recipient's credit. Same limit as in SQL. */
-export function payableBalances(balances: Balance[], pendingPayments: DebtPayment[]): Balance[] {
-  const total = (payments: DebtPayment[]) => payments.reduce((sum, payment) => sum + payment.amountCents, 0);
+export function payableBalances(balances: Balance[], pendingPayments: PaymentParties[]): Balance[] {
+  const total = (payments: PaymentParties[]) => payments.reduce((sum, payment) => sum + payment.amountCents, 0);
   return balances.map(({ memberId, amountCents }) => ({
     memberId,
     amountCents: amountCents < 0

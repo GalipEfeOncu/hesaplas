@@ -1,0 +1,8 @@
+[
+  { "command": "borc", "description": "Kim kime ne kadar ödeyecek" },
+  { "command": "liste", "description": "Alışveriş listesindeki alınacaklar" },
+  { "command": "temizlik", "description": "Temizlik sırası kimde, ne zaman" },
+  { "command": "giderler", "description": "Her ay tekrarlayan giderler" },
+  { "command": "ozet", "description": "Borçlar, son 7 gün ve alınacaklar" },
+  { "command": "help", "description": "Komutları açıklar" }
+]

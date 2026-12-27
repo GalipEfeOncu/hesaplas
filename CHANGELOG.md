@@ -6,8 +6,15 @@ If you run your own copy, apply every new file in [`supabase/migrations/`](./sup
 
 ## [Unreleased]
 
+### Added
+
+- The Telegram group also hears about cleanings and whose turn is next, items added to the shopping list, new recurring expenses, and new members.
+- Every morning at 09:00 the group is reminded of what to buy, that day's cleaning turns, and recurring expenses that fall due. On Sunday the message also shows who owes whom and the past seven days. If you run your own copy, this needs one more Cron job, and the webhook script lists the commands in Telegram; see the [Telegram guide](./docs/telegram.md).
+- Bot commands answer in the group: `/borc`, `/liste`, `/temizlik`, `/giderler`, `/ozet`, and `/help`.
+
 ### Changed
 
+- Telegram messages have a title and one fact per line. A payment says who paid whom and how much, and a closed period lists what is left to pay. Edits and deletions arrive silently.
 - Only the installed app suggests phone notifications. In a browser tab the question no longer appears; notifications can still be turned on in the settings.
 
 ## [1.2.1] - 2026-12-27

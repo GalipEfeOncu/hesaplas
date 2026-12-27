@@ -177,7 +177,7 @@ begin
   assert not has_function_privilege('anon', 'public.delete_shopping_items(uuid,uuid[],boolean)', 'EXECUTE');
   assert not has_function_privilege('anon', 'public.link_shopping_items(uuid,uuid,uuid[])', 'EXECUTE');
 
-  -- The list stays out of the audit log and Telegram. A deleted account leaves its items without its name.
+  -- The list stays out of the audit log. A deleted account leaves its items without its name.
   perform set_config('request.jwt.claim.sub', mert_user::text, true);
   perform public.leave_household(home_id);
   assert not exists (select 1 from public.shopping_items), 'A former member still sees the list';

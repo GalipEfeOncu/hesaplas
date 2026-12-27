@@ -1,7 +1,19 @@
 import { secretMatches, telegram, telegramDb, TelegramError } from "@/features/telegram/server";
-import { notificationMessage, retryDelay } from "@/features/telegram/delivery";
+import { isSilent, notificationMessage, openButton, retryDelay } from "@/features/telegram/delivery";
+import { digestMessage } from "@/features/telegram/format";
+import type { HouseholdState } from "@/features/telegram/household-state";
 
 export const maxDuration = 60;
+
+/** Null when there is nothing to send. */
+async function digestText(db: ReturnType<typeof telegramDb>, household: string, { day, weekly }: { day: string; weekly: boolean }) {
+  // The seven days before this morning, so every day lands in exactly one weekly message.
+  const weekEnd = new Date(Date.parse(day) - 86_400_000).toISOString().slice(0, 10);
+  const { data } = await db.rpc("telegram_household_state", { p_household_id: household, p_week_end: weekEnd }).throwOnError();
+  const state = data as HouseholdState;
+  // A morning message that could not be sent that day is out of date.
+  return state.today === day ? digestMessage(state, weekly) : null;
+}
 
 export async function POST(request: Request) {
   const secret = process.env.TELEGRAM_DISPATCH_SECRET;
@@ -18,10 +30,14 @@ export async function POST(request: Request) {
       }>().throwOnError();
       if (!job) break;
       try {
-        const url = new URL("/dashboard", process.env.TELEGRAM_APP_URL);
-        url.searchParams.set("household", job.household_id);
-        await telegram("sendMessage", { chat_id: job.chat_id, text: notificationMessage(job.kind, job.details), link_preview_options: { is_disabled: true },
-          reply_markup: { inline_keyboard: [[{ text: "Ev panosunu aç", url: url.href }]] } });
+        const text = job.kind === "daily_digest"
+          ? await digestText(db, job.household_id, job.details as { day: string; weekly: boolean })
+          : notificationMessage(job.kind, job.details);
+        if (text) {
+          await telegram("sendMessage", { chat_id: job.chat_id, text, parse_mode: "HTML", link_preview_options: { is_disabled: true },
+            disable_notification: isSilent(job.kind), reply_markup: openButton(job.kind, job.household_id, process.env.TELEGRAM_APP_URL) });
+          sent++;
+        }
       } catch (error) {
         const api = error instanceof TelegramError ? error : null;
         if (api?.migrateTo) {
@@ -37,7 +53,6 @@ export async function POST(request: Request) {
         continue;
       }
       await db.from("telegram_outbox").delete().eq("id", job.job_id).eq("lease", job.lease_id).throwOnError();
-      sent++;
     }
     return Response.json({ sent });
   } catch {
