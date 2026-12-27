@@ -158,7 +158,7 @@ Balances are neutral text with a sign and a written state; green and red do not 
 
 **Default display and body font:** Host Grotesk Variable, bundled through `@fontsource-variable/host-grotesk` with Turkish support, so builds do not request Google Fonts. `FONT_OPTIONS` adds four system stacks: Sistem, Hümanist, Kitap, and Eş aralıklı.
 
-Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap, except the names in “Evdeki bakiyeler”, which stay on one line and end in “…”.
+Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap, except the names under the balance and in “Evdeki bakiyeler”, which stay on one line and end in “…”.
 
 **The Aligned Amount Rule.** Align comparable money values and use tabular numerals without hiding names or amounts at larger reading sizes. In a list of who pays whom, every row shares the columns of the list (`transfer-columns`), so the names, the arrows, and the amounts stand under each other.
 

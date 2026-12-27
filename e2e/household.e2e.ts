@@ -128,6 +128,27 @@ test("keeps a long name on one line and leaves the amount and “ayrıldı” wh
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
+test("says under the balance who pays whom, without repeating the amount", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const names = { [mert.id]: "Muhammed Eren Yaprakcı" };
+  const line = ownBalance(page).getByRole("paragraph");
+  const cases = [
+    { text: "Muhammed Eren Yaprakcı sana ödeyecek", expenses: [expense("e1", ada.id, 10000, [ada.id, mert.id], "Market")] },
+    { text: "2 kişi sana ödeyecek", expenses: [expense("e1", ada.id, 90000, everyone, "Market")] },
+    { text: "Ödeyeceğin kişi: Muhammed Eren Yaprakcı", expenses: [expense("e1", mert.id, 10000, [ada.id, mert.id], "Market")] },
+    { text: "2 kişiye ödeyeceksin", expenses: [expense("e1", mert.id, 6000, [ada.id], "Market"), expense("e2", zeynep.id, 6000, [ada.id], "Fatura")] },
+  ];
+  for (const { text, expenses } of cases) {
+    await openExampleHousehold(page, "/dashboard", { expenses, names });
+    await expect(line).toHaveText(text, { useInnerText: true });
+    expect(await line.evaluate((node) => Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight)))).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(ownBalance(page).getByText("Borçlusun")).toBeVisible();
+  await expect(ownBalance(page).getByText("2 kişiye ödeyeceksin")).toBeHidden();
+});
+
 test("deletes a mistaken payment after confirmation", async ({ page }) => {
   await openExampleHousehold(page, "/dashboard", {
     expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")],

@@ -8,7 +8,6 @@ import GoogleMark from "@/features/auth/google-mark";
 import HouseholdNavigation from "../_components/household-navigation";
 import TransferPeople from "../_components/transfer-people";
 import { AddExpenseIcon } from "../_components/section-icons";
-import ShareBand from "../_components/share-band";
 import DemoNavigation from "../deneme/demo-navigation";
 import ActivityFeed from "./activity-feed";
 import DeleteDialog from "./delete-dialog";
@@ -136,9 +135,9 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
   const activeMemberCount = data.members.filter((member) => member.active).length;
   const currentBalance = open.balances.find((balance) => balance.memberId === session.memberId)?.amountCents ?? 0;
   const transfers = simplifyDebts(open.balances);
-  const ownShares = transfers.flatMap(({ fromMemberId, toMemberId, amountCents }) =>
-    toMemberId === session.memberId ? [{ memberId: fromMemberId, amountCents }]
-      : fromMemberId === session.memberId ? [{ memberId: toMemberId, amountCents }] : []);
+  /** Who pays the viewer, or whom the viewer pays. */
+  const ownPeople = transfers.flatMap(({ fromMemberId, toMemberId }) =>
+    toMemberId === session.memberId ? [fromMemberId] : fromMemberId === session.memberId ? [toMemberId] : []);
   const hasOpenRecords = open.expenses.length > 0 || open.payments.length > 0;
   const settleHref = household.demo ? "/deneme/kapat" : `/settle?household=${encodeURIComponent(session.householdId)}`;
   const canRecordPayment = canWrite && open.payable.some((balance) => balance.amountCents < 0);
@@ -258,12 +257,16 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
             <h1 className="visually-hidden" id="account-title" tabIndex={-1}>Ev hesabı</h1>
             <strong className="home-balance__amount" style={{ "--characters": formatSignedCurrency(currentBalance).length } as CSSProperties}>{formatSignedCurrency(currentBalance)}</strong>
             <p>
-              {currentBalance !== 0 ? <>{currentBalance > 0 ? "Alacaklısın" : "Borçlusun"}<span className="phone-only">. {currentBalance > 0 ? "Sana ödeyecekler:" : "Ödeyeceklerin:"}</span></>
+              {currentBalance !== 0 ? <>
+                <span className="wide-only">{currentBalance > 0 ? "Alacaklısın" : "Borçlusun"}</span>
+                <span className="home-balance__people phone-only">
+                  {ownPeople.length > 1 ? (currentBalance > 0 ? `${ownPeople.length} kişi sana ödeyecek` : `${ownPeople.length} kişiye ödeyeceksin`)
+                    : currentBalance > 0 ? <><span>{memberNames[ownPeople[0]]}</span> sana ödeyecek</>
+                      : <>Ödeyeceğin kişi: <span>{memberNames[ownPeople[0]]}</span></>}
+                </span>
+              </>
                 : !hasOpenRecords ? "Açık harcama yok." : transfers.length === 0 ? "Evde herkes ödeşti." : "Ödeştin. Borcun da alacağın da yok."}
             </p>
-            {ownShares.length > 0 && <div className="phone-only">
-              <ShareBand label={currentBalance > 0 ? "Sana ödeyecekler" : "Ödeyeceklerin"} members={data.members} shares={ownShares} />
-            </div>}
             <div className="home-actions phone-only">
               <Link className={`secondary-action${hasOpenRecords && transfers.length === 0 ? " outline-action" : ""}`} href={settleHref}>
                 {transfers.length > 0 ? "Kim kime ödeyecek?" : hasOpenRecords ? "Dönemi kapat" : "Hesap geçmişi"}
