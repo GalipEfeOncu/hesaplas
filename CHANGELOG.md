@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning](https://semver.org/): a new major version changes how the app is used or set up, a minor version adds features, and a patch version only fixes problems.
+Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning](https://semver.org/): a major version asks existing users to do something or removes a feature, a minor version adds features or clearly renews the screens, and a patch version only fixes problems.
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 

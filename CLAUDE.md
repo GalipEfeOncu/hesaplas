@@ -35,5 +35,20 @@ Ev arkadaşlarının ortak harcama ve temizlik kayıtlarını tuttuğu, telefon 
 ## GitHub'ı güncel tutma
 
 - **Her değişiklikte:** kullanıcının fark edeceği değişikliği aynı commit'te `CHANGELOG.md` içindeki `## [Unreleased]` başlığına (yoksa en üste aç) İngilizce yaz. README'deki özellik, kurulum veya bağlantı eskidiyse onu da düzelt.
-- **Sürüm:** push onayı isterken sürüm çıkarmayı da öner. `Unreleased` başlığını sürüm ve tarihe çevir, dosyanın sonundaki bağlantıyı ekle, `npm version X.Y.Z --no-git-tag-version` çalıştır. Push sonrası CI geçince `vX.Y.Z` etiketiyle GitHub Release aç; notu CHANGELOG'daki bölümdür.
 - **Depo sayfası:** ürünün kapsamı veya adresi değişirse GitHub'daki açıklama, konu etiketleri ve site bağlantısını da güncelle.
+
+### Sürüm numarası (X.Y.Z)
+
+Push sürüm demek değildir; site her push'ta güncellenir, sürüm biriken değişikliklerin adıdır. `Unreleased` altında ne biriktiğine bak, en büyük değişikliğe göre tek sürüm çıkar:
+
+| Değişiklik | Sürüm |
+| --- | --- |
+| Belge, test, CI, kod düzeni | Yok; CHANGELOG'a da yazılmaz |
+| Küçük metin veya görünüm değişikliği, geçici bilgi notu | Tek başına yok; `Unreleased` altında bekler |
+| Yalnızca hata düzeltmeleri | Z artar (1.2.0 → 1.2.1). Para hesabı, giriş, veri kaybı veya güvenlik hatasında hemen, diğerlerinde birkaçı birikince |
+| Kullanıcının yeni bir iş yapabilmesi veya ekranların belirgin yenilenmesi | Y artar, Z sıfırlanır (1.2.1 → 1.3.0) |
+| Mevcut kullanıcının bir şey yapmasını gerektiren veya var olan bir özelliği kaldıran değişiklik; örneğin adres değişince herkesin yeniden giriş yapması. Kendi kopyasını çalıştırana migration dışında zorunlu kurulum adımı çıkması da buna girer | X artar, diğerleri sıfırlanır (1.3.0 → 2.0.0) |
+
+- **Ne zaman:** tablo sürüm gerektiriyorsa push onayı isterken numarayı ve nedenini söyleyerek öner. Gerektirmiyorsa sürümden söz etme.
+- **Nasıl:** `Unreleased` başlığını sürüm ve tarihe çevir, dosyanın sonundaki bağlantıyı ekle, `npm version X.Y.Z --no-git-tag-version` çalıştır. Push sonrası CI geçince `vX.Y.Z` etiketiyle GitHub Release aç; notu CHANGELOG'daki bölümdür.
+- **Yayınlanmış sürüm:** etiketini taşıma, numarasını yeniden kullanma. Hata çıkarsa yeni sürüm çıkar.
