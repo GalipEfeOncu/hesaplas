@@ -4,13 +4,6 @@ Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
-## [Unreleased]
-
-### Changed
-
-- "Evdeki bakiyeler" shows each housemate in their own colour, with the name on one line. What + and − mean is written once above the list.
-- On a phone, one line under your balance says who pays you or whom you pay, in place of the coloured band that repeated the amount.
-
 ## [1.2.0] - 2026-12-27
 
 A new look, with balances first.
@@ -26,6 +19,8 @@ A new look, with balances first.
 - Housemates' balances sit at the top. Each record is a short row that opens to show its shares and actions.
 - The expense form shows every field at once, so the category is no longer hidden.
 - Who pays whom is lined up in columns, and wide screens use their full width.
+- "Evdeki bakiyeler" shows each housemate in their own colour, with the name on one line. What + and − mean is written once above the list.
+- On a phone, one line under your balance says who pays you or whom you pay, in place of the coloured band that repeated the amount.
 
 ### Fixed
 
