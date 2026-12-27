@@ -22,7 +22,7 @@ import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client"
 import { formatCurrency, formatSignedCurrency, simplifyDebts } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
 import { iconNote } from "@/features/appearance/icon-note";
-import { pushQuestion } from "@/features/push/device";
+import { shouldSuggestPush } from "@/features/push/device";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
 import type { SettlementRun } from "@/features/household/types";
@@ -120,7 +120,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
   const canInterrupt = remote && !expenseForm && !paymentIntent;
   const [oldIcon, setOldIcon] = useState(() => canInterrupt ? iconNote(account.createdAt) : null);
   // One question per visit. Adding the app again also turns its notifications off, so the icon comes first.
-  const [pushAsk, setPushAsk] = useState(() => canInterrupt && !oldIcon ? pushQuestion() : null);
+  const [pushAsk, setPushAsk] = useState(() => canInterrupt && !oldIcon && shouldSuggestPush());
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const dialogReturnFocusRef = useRef<HTMLElement | null>(null);
@@ -335,7 +335,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
       </div>
 
       {oldIcon && <IconNoteDialog note={oldIcon} onClose={() => { setOldIcon(null); restoreDialogFocus(); }} />}
-      {pushAsk && <PushQuestionDialog question={pushAsk} onClose={(message) => { setPushAsk(null); setActionStatus(message); restoreDialogFocus(); }} />}
+      {pushAsk && <PushQuestionDialog onClose={(message) => { setPushAsk(false); setActionStatus(message); restoreDialogFocus(); }} />}
 
       {pendingDelete && (
         <DeleteDialog

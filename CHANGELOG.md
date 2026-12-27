@@ -4,6 +4,12 @@ Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
+## [Unreleased]
+
+### Changed
+
+- Only the installed app suggests phone notifications. In a browser tab the question no longer appears; notifications can still be turned on in the settings.
+
 ## [1.2.1] - 2026-12-27
 
 Safer invites, and no lost changes when two people work at once.

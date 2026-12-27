@@ -22,7 +22,7 @@ function createSubscription(name: string, key = PUBLIC_KEY) {
   };
 }
 
-function useBrowser({ permission = "default", userAgent = "Android", push = true } = {}) {
+function useBrowser({ permission = "default", userAgent = "Android", push = true, installed = false } = {}) {
   const registration = { pushManager: { getSubscription: async () => subscription, subscribe } };
   vi.stubGlobal("navigator", {
     userAgent, maxTouchPoints: 5,
@@ -30,7 +30,7 @@ function useBrowser({ permission = "default", userAgent = "Android", push = true
   });
   vi.stubGlobal("window", {
     ...(push && { PushManager: class {}, Notification: class {} }),
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({ matches: installed }),
     localStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
@@ -41,7 +41,7 @@ function useBrowser({ permission = "default", userAgent = "Android", push = true
 }
 
 vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", PUBLIC_KEY);
-const { disablePush, enablePush, forgetPushDevice, postponePushQuestion, pushQuestion, renewPush } = await import("./device");
+const { disablePush, enablePush, forgetPushDevice, postponePushQuestion, renewPush, shouldSuggestPush } = await import("./device");
 const saved = (name: string) => ["save_push_subscription", { p_endpoint: `https://fcm.googleapis.com/${name}`, p_p256dh: "p", p_auth: "a" }];
 
 beforeEach(() => {
@@ -119,30 +119,33 @@ describe("push on this device", () => {
     expect(storage.has(FLAG)).toBe(false);
   });
 
-  it("suggests notifications only where they are off and can be turned on", () => {
-    expect(pushQuestion()).toBe("enable");
-    useBrowser({ permission: "denied" });
-    expect(pushQuestion()).toBeNull();
-    useBrowser({ push: false });
-    expect(pushQuestion()).toBeNull();
+  it("suggests notifications only in the installed app, where they are off and can be turned on", () => {
+    expect(shouldSuggestPush()).toBe(false);
     useBrowser({ push: false, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" });
-    expect(pushQuestion()).toBe("ios-browser");
-    useBrowser({ permission: "granted" });
-    expect(pushQuestion()).toBe("enable");
+    expect(shouldSuggestPush()).toBe(false);
+    useBrowser({ installed: true });
+    expect(shouldSuggestPush()).toBe(true);
+    useBrowser({ installed: true, permission: "denied" });
+    expect(shouldSuggestPush()).toBe(false);
+    useBrowser({ installed: true, push: false });
+    expect(shouldSuggestPush()).toBe(false);
+    useBrowser({ installed: true, permission: "granted" });
+    expect(shouldSuggestPush()).toBe(true);
     storage.set(FLAG, "1");
-    expect(pushQuestion()).toBeNull();
+    expect(shouldSuggestPush()).toBe(false);
   });
 
   it("waits a week after \"not now\" and stays quiet once turned off here", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-26T10:00:00Z") });
+    useBrowser({ installed: true });
     try {
       postponePushQuestion();
-      expect(pushQuestion()).toBeNull();
+      expect(shouldSuggestPush()).toBe(false);
       vi.setSystemTime(new Date("2027-01-02T10:00:01Z"));
-      expect(pushQuestion()).toBe("enable");
+      expect(shouldSuggestPush()).toBe(true);
       await disablePush();
       vi.setSystemTime(new Date("2028-01-01T10:00:00Z"));
-      expect(pushQuestion()).toBeNull();
+      expect(shouldSuggestPush()).toBe(false);
     } finally {
       vi.useRealTimers();
     }

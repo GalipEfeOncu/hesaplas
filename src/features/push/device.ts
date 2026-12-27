@@ -35,19 +35,14 @@ function writeEnabled(enabled: boolean) {
   } catch { /* Browser storage can be unavailable. */ }
 }
 
-/** What the app can suggest when it opens: turning notifications on, or first adding the app to the home screen. */
-export type PushQuestion = "enable" | "ios-browser";
-
-export function pushQuestion(): PushQuestion | null {
-  if (!pushConfigured) return null;
-  const obstacle = pushObstacle();
-  if (obstacle === "blocked" || obstacle === "unsupported") return null;
-  if (!obstacle && Notification.permission === "granted" && readEnabled()) return null;
+/** Whether the app suggests notifications when it opens. A browser tab never does; there they are turned on in the settings. */
+export function shouldSuggestPush(): boolean {
+  if (!pushConfigured || !isInstalled() || pushObstacle()) return false;
+  if (Notification.permission === "granted" && readEnabled()) return false;
   try {
     const askAfter = window.localStorage.getItem(ASK_AFTER_KEY);
-    if (askAfter === "never" || Number(askAfter) > Date.now()) return null;
-  } catch { return null; /* The answer could not be remembered, so it would come back on every visit. */ }
-  return obstacle ?? "enable";
+    return askAfter !== "never" && !(Number(askAfter) > Date.now());
+  } catch { return false; /* The answer could not be remembered, so it would come back on every visit. */ }
 }
 
 function writeAskAfter(value: string) {
