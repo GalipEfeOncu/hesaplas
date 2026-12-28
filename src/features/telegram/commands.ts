@@ -14,7 +14,7 @@ export function parseCommand(text: unknown, botUsername: string | undefined) {
 export const helpMessage = () => [
   title("Hesaplaş komutları"),
   commands.map(({ command, description }) => "/" + command + ": " + escapeHtml(description)).join("\n"),
-  "Komutlar yalnızca bilgi gösterir, kayıt eklemez. Yeni kayıtlar bu gruba kendiliğinden yazılır. Her sabah 09.00’da varsa hatırlatmalar, pazar günü haftalık özet gelir.",
+  "Komutlar yalnızca bilgi gösterir, kayıt eklemez. Yeni kayıtlar bu gruba kendiliğinden yazılır. Her gün 11.30’da varsa hatırlatmalar, pazar günü haftalık özet gelir.",
 ].join("\n\n");
 
 export function commandMessage(command: string, state: HouseholdState) {

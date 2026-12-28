@@ -4,6 +4,12 @@ Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
+## [Unreleased]
+
+### Changed
+
+- The daily Telegram reminder and the Sunday summary arrive at 11:30 instead of 09:00. If you run your own copy, schedule the `telegram-daily` job again; see the [Telegram guide](./docs/telegram.md).
+
 ## [1.3.0] - 2026-12-27
 
 The Telegram group follows the whole household, with a morning reminder, a weekly summary and commands.

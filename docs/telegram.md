@@ -72,10 +72,10 @@ select cron.schedule('telegram-group-delivery', '* * * * *', $job$
 $job$);
 ```
 
-6. **Sabah mesajı:** SQL Editor'da bu görevi de kaydet. Cron saati UTC'dir; `0 6` İstanbul'da 09.00'dur.
+6. **Sabah mesajı:** SQL Editor'da bu görevi de kaydet. Cron saati UTC'dir; `30 8` İstanbul'da 11.30'dur.
 
 ```sql
-select cron.schedule('telegram-daily', '0 6 * * *', 'select public.queue_daily_telegram()');
+select cron.schedule('telegram-daily', '30 8 * * *', 'select public.queue_daily_telegram()');
 ```
 
 Bot token'ını yenilersen Vercel'i güncelle, yeniden dağıt ve webhook betiğini tekrar çalıştır. Hizmeti tamamen durdurmak için iki Cron görevini duraklat.
