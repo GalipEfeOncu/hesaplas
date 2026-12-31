@@ -199,9 +199,8 @@
 .payer-row > label { position: relative; min-height: 48px; padding: 0 14px; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: var(--radius-control); background: var(--surface-soft); white-space: nowrap; cursor: pointer; }
 .payer-row > label:hover { background: var(--fill-strong); }
 .payer-row > label:has(:checked) { background: var(--person); color: var(--on-person); font-weight: 600; }
-:is(.payer-row, .share-band) > label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.share-band > label:has(:focus-visible) { outline-color: var(--on-person, var(--focus)); outline-offset: -5px; }
-:is(.payer-row, .share-band, .split-rows) label > input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.payer-row > label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.payer-row, .split-rows) label > input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 /* A mouse cannot swipe, so it gets a scrollbar. */
 @media (hover: hover) and (pointer: fine) {
   .payer-row { scrollbar-width: thin; }
@@ -210,13 +209,6 @@
 
 .split-heading { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .split-heading > span { line-height: 44px; }
-.split-band { min-height: 80px; }
-.split-band > label { position: relative; padding: 9px 11px; align-items: flex-start; justify-content: flex-end; cursor: pointer; }
-.split-band > label:only-child { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; font-size: .875rem; }
-.split-band__check { position: absolute; top: 9px; right: 9px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: var(--radius-inner); background: var(--on-person); color: var(--person); }
-.split-band > .split-band__out { padding: 0 9px; flex: none; align-items: center; justify-content: center; gap: 4px; border: 1.5px dashed var(--control-border); background: transparent; color: var(--text-muted); font-size: .8125rem; }
-.split-band > .split-band__out:first-child { border-radius: var(--radius-control) var(--radius-inner) var(--radius-inner) var(--radius-control); }
-.split-band > .split-band__out:last-child { border-radius: var(--radius-inner) var(--radius-control) var(--radius-control) var(--radius-inner); }
 
 .share-amount-row { min-height: 56px; display: flex; align-items: center; gap: 12px; }
 .share-amount-row > label { position: relative; min-width: 0; min-height: 48px; flex: 1; display: flex; align-items: center; gap: 12px; line-height: 1.3; cursor: pointer; }

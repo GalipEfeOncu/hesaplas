@@ -135,6 +135,12 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
     window.history.replaceState(window.history.state, "", url);
   }, [addsExpense, paymentIntent]);
 
+  useEffect(() => {
+    if (!actionStatus) return;
+    const timer = window.setTimeout(() => setActionStatus(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [actionStatus]);
+
   const open = useMemo(() => openAccount(members ?? [], ledger ?? { expenses: [], debtPayments: [] }), [members, ledger]);
   const memberNames = Object.fromEntries(data.members.map((member) => [member.id, member.name]));
   const activeMemberCount = data.members.filter((member) => member.active).length;

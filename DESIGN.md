@@ -212,7 +212,7 @@ The logo pairs the H tile with Mada lettering. In shared headers the tile uses t
 
 ### Expense form
 
-The amount comes first, in large type. Every field used for each entry is visible; nothing sits behind a disclosure. A phone shows it full screen with a fixed save button, a wide screen in a 520px panel at the side. Closing keeps what was entered, and the reopened form says so and offers “Baştan başla”. Equal split is the default; individual amounts appear only in that mode. Mark which shares are automatic and which were edited by hand. Keep entered values when switching modes.
+The amount comes first, in large type. Every field used for each entry is visible; nothing sits behind a disclosure. A phone shows it full screen with a fixed save button, a wide screen in a 520px panel at the side. Closing keeps what was entered, and the reopened form says so and offers “Baştan başla”. Equal split is the default; individual amounts appear only in that mode. Both modes list the people under each other, one row each. Mark which shares are automatic and which were edited by hand. Keep entered values when switching modes.
 
 ### Appearance controls and motion
 

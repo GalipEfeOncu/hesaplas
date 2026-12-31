@@ -4,7 +4,7 @@ import type { Member } from "@/features/household/types";
 import { personClass, PersonTile } from "./person";
 
 /** Tells whether the content of a band fits its width. Attach the ref to the band, which must stay in the page either way. */
-export function useBandFits<T extends HTMLElement>() {
+function useBandFits<T extends HTMLElement>() {
   const band = useRef<T>(null);
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {

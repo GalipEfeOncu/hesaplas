@@ -59,6 +59,9 @@ test("splits a new expense equally", async ({ page }) => {
   await form.locator("button[type=submit]").click();
 
   await expect(form).toBeHidden();
+  const status = page.getByRole("status").filter({ hasText: "Harcama eklendi." });
+  await expect(status).toBeVisible();
+  await expect(status).toHaveCount(0, { timeout: 10_000 });
   await expect(page.getByText("Haftalık market").first()).toBeVisible();
   await expect(ownBalance(page)).toContainText("+₺66,66");
   await expect(balanceOf(page, "Zeynep")).toContainText("−₺33,33");
