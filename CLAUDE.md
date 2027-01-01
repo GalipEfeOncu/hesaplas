@@ -49,6 +49,6 @@ Push sürüm demek değildir; site her push'ta güncellenir, sürüm biriken de�
 | Kullanıcının yeni bir iş yapabilmesi veya ekranların belirgin yenilenmesi | Y artar, Z sıfırlanır (1.2.1 → 1.3.0) |
 | Mevcut kullanıcının bir şey yapmasını gerektiren veya var olan bir özelliği kaldıran değişiklik; örneğin adres değişince herkesin yeniden giriş yapması. Kendi kopyasını çalıştırana migration dışında zorunlu kurulum adımı çıkması da buna girer | X artar, diğerleri sıfırlanır (1.3.0 → 2.0.0) |
 
-- **Ne zaman:** tablo sürüm gerektiriyorsa push onayı isterken numarayı ve nedenini söyleyerek öner. Gerektirmiyorsa sürümden söz etme.
+- **Ne zaman:** tablo sürüm gerektiriyorsa push ettiğini söylerken numarayı ve nedenini söyleyerek öner. Gerektirmiyorsa sürümden söz etme.
 - **Nasıl:** `Unreleased` başlığını sürüm ve tarihe çevir, dosyanın sonundaki bağlantıyı ekle, `npm version X.Y.Z --no-git-tag-version` çalıştır. Push sonrası CI geçince `vX.Y.Z` etiketiyle GitHub Release aç; notu CHANGELOG'daki bölümdür.
 - **Yayınlanmış sürüm:** etiketini taşıma, numarasını yeniden kullanma. Hata çıkarsa yeni sürüm çıkar.
