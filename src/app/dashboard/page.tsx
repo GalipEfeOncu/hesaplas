@@ -15,13 +15,13 @@ import ExpenseForm from "./expense-form";
 import MemberBalances from "./member-balances";
 import PaymentForm, { type PaymentIntent } from "./payment-form";
 import PendingPayments from "./pending-payments";
-import IconNoteDialog from "./icon-note-dialog";
+import AddressNoteDialog from "./address-note-dialog";
 import PushQuestionDialog from "./push-question";
 import RecurringExpenses from "./recurring-expenses";
 import { beginGoogleSignIn, type AccountSnapshot } from "@/features/auth/client";
 import { formatCurrency, formatSignedCurrency, simplifyDebts } from "@/features/household/calculations";
 import { householdErrorMessage } from "@/features/household/errors";
-import { iconNote } from "@/features/appearance/icon-note";
+import { addressNote } from "@/features/appearance/address-note";
 import { shouldSuggestPush } from "@/features/push/device";
 import { useHouseholdData } from "@/features/household/use-household-data";
 import { pendingShoppingExpense } from "@/features/shopping/shopping-expense";
@@ -118,9 +118,9 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
   const [paymentFormOpen, setPaymentFormOpen] = useState(Boolean(paymentIntent));
   // Someone who came to record something is not interrupted.
   const canInterrupt = remote && !expenseForm && !paymentIntent;
-  const [oldIcon, setOldIcon] = useState(() => canInterrupt ? iconNote(account.createdAt) : null);
+  const [movedNote, setMovedNote] = useState(() => canInterrupt ? addressNote(account.createdAt) : null);
   // One question per visit. Adding the app again also turns its notifications off, so the icon comes first.
-  const [pushAsk, setPushAsk] = useState(() => canInterrupt && !oldIcon && shouldSuggestPush());
+  const [pushAsk, setPushAsk] = useState(() => canInterrupt && !movedNote && shouldSuggestPush());
   const [pendingDelete, setPendingDelete] = useState<OpenRecord | null>(null);
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const dialogReturnFocusRef = useRef<HTMLElement | null>(null);
@@ -340,7 +340,7 @@ function Dashboard({ household, data, paymentIntent, addsExpense }: {
         </div>
       </div>
 
-      {oldIcon && <IconNoteDialog note={oldIcon} onClose={() => { setOldIcon(null); restoreDialogFocus(); }} />}
+      {movedNote && <AddressNoteDialog note={movedNote} onClose={() => { setMovedNote(null); restoreDialogFocus(); }} />}
       {pushAsk && <PushQuestionDialog onClose={(message) => { setPushAsk(false); setActionStatus(message); restoreDialogFocus(); }} />}
 
       {pendingDelete && (

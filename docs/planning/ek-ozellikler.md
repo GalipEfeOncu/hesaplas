@@ -23,7 +23,7 @@ Aynı sıradaki işler birlikte yürütülebilir.
 
 ### Kendi alan adı
 
-- **Neden:** `ev-harcama-takip.vercel.app` ürün adıyla uyuşmuyor ve akılda kalmıyor.
+- **Neden:** `hesaplas-app.vercel.app` ücretsiz ve ürün adını taşıyor, ama kendi alan adı daha kısa ve akılda kalıcı olur. Düz `hesaplas.vercel.app` başkasında.
 - **İlk sürüm:** alan adını al, Vercel'e bağla, eski adresleri yönlendir.
 - **Dokunulacak yerler:** `src/lib/brand.ts` içindeki `SITE_URL`, Supabase Site URL ve dönüş adresleri, Google OAuth ayarı, `next.config.ts`, `TELEGRAM_APP_URL`, Vault'taki `telegram_dispatch_url` ve `push_dispatch_url`, webhook kaydı, README.
 - **Riskler:** oturum ve cihaz tercihleri adrese bağlıdır; herkes yeniden giriş yapar, kurulu PWA eski adreste kalır. Yanlış sıra Google girişini bozar: Supabase, izin listesinde olmayan dönüş adresini Site URL'e yönlendirir ve oturum yeni adreste görünmez.

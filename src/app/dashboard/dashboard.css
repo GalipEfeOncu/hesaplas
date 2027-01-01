@@ -167,10 +167,10 @@
 .delete-modal h2 { margin-bottom: 8px; font-size: 1.25rem; }
 .delete-modal > p { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .delete-modal > p strong { color: var(--text); font-weight: 500; }
-#icon-note-description { color: var(--text-muted); overflow-wrap: anywhere; }
-#icon-note-description p { margin: 0; }
-#icon-note-description ol { margin: 14px 0; padding-left: 22px; display: grid; gap: 8px; color: var(--text); list-style: decimal; }
-#icon-note-description strong { font-weight: 500; }
+#address-note-description { color: var(--text-muted); overflow-wrap: anywhere; }
+#address-note-description p { margin: 0; }
+#address-note-description ol { margin: 14px 0; padding-left: 22px; display: grid; gap: 8px; color: var(--text); list-style: decimal; }
+#address-note-description strong { font-weight: 500; }
 .delete-modal > .form-error { margin-top: 12px; color: var(--negative); }
 .delete-modal-actions { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .delete-modal-actions--single { grid-template-columns: 1fr; }

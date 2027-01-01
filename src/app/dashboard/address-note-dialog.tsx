@@ -1,24 +1,24 @@
-import { dismissIconNote, type IconNote } from "@/features/appearance/icon-note";
+import { dismissAddressNote, type AddressNote } from "@/features/appearance/address-note";
 import { SITE_URL } from "@/lib/brand";
 import DashboardDialog from "./dashboard-dialog";
 
-/** The phone keeps the icon it was installed with, so only its owner can replace it. */
-export default function IconNoteDialog({ note, onClose }: { note: IconNote; onClose: () => void }) {
+/** An installed app stays tied to the address it came from, so only its owner can move it. */
+export default function AddressNoteDialog({ note, onClose }: { note: AddressNote; onClose: () => void }) {
   function close() {
-    dismissIconNote();
+    dismissAddressNote();
     onClose();
   }
 
   const address = <strong>{new URL(SITE_URL).host}</strong>;
 
   return (
-    <DashboardDialog className="delete-modal" labelledBy="icon-note-title" describedBy="icon-note-description" onDismiss={close}>
-      <h2 id="icon-note-title">Logomuz değişti</h2>
-      <div id="icon-note-description">
-        <p>Ana ekranındaki Hesaplaş simgesi turuncuysa bir şey yapman gerekmez. Hâlâ koyu renkliyse şöyle yenileyebilirsin:</p>
+    <DashboardDialog className="delete-modal" labelledBy="address-note-title" describedBy="address-note-description" onDismiss={close}>
+      <h2 id="address-note-title">Adresimiz değişti</h2>
+      <div id="address-note-description">
+        <p>Yeni adresimiz {address}. Hesaplaş’ı ana ekranına eski adresten eklediysen şöyle yenileyebilirsin:</p>
         <ol>
           <li>Hesaplaş’ı ana ekranından {note === "ios" ? "sil" : "kaldır"}.</li>
-          <li>{note === "ios" ? "Safari’de" : "Tarayıcında"} {address} adresini aç.</li>
+          <li>{note === "ios" ? "Safari’de" : "Tarayıcında"} yeni adresi aç.</li>
           <li>{note === "ios" ? <><strong>Paylaş → Ana Ekrana Ekle</strong>’yi seç.</> : <>Menüden <strong>Ana ekrana ekle</strong>’yi seç.</>}</li>
         </ol>
         <p>Kayıtların silinmez. Yeniden giriş yapman ve bildirimleri açman gerekebilir.</p>

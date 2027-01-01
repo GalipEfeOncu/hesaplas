@@ -11,7 +11,7 @@ A mobile-first progressive web app for housemates to record shared expenses, sho
 
 **Status:** Live PWA · in active use · **Stack:** Next.js · TypeScript · Supabase Auth and PostgreSQL
 
-**[Open Hesaplaş](https://ev-harcama-takip.vercel.app/)** (the interface is in Turkish) or [try the sample household](https://ev-harcama-takip.vercel.app/deneme) without an account.
+**[Open Hesaplaş](https://hesaplas-app.vercel.app/)** (the interface is in Turkish) or [try the sample household](https://hesaplas-app.vercel.app/deneme) without an account.
 
 ## What it does
 
@@ -39,8 +39,8 @@ The admin panel, phone notifications and Telegram notifications are optional. Th
 ### Authentication setup
 
 1. Enable Google in Supabase Auth and create a Google OAuth client with the callback shown in the Supabase dashboard.
-2. Set the production Site URL to `https://ev-harcama-takip.vercel.app`.
-3. Allow `http://localhost:3000/auth/callback` for local development and `https://ev-harcama-takip.vercel.app/auth/callback` for production as redirect URLs.
+2. Set the production Site URL to `https://hesaplas-app.vercel.app`.
+3. Allow `http://localhost:3000/auth/callback` for local development and `https://hesaplas-app.vercel.app/auth/callback` for production as redirect URLs.
 4. Keep manual account linking enabled so older anonymous sessions can link Google.
 
 Without Supabase configuration, Google sign-in and new households are unavailable. `evhesap.vercel.app` redirects to the production address so that OAuth state and browser storage stay on one origin.
@@ -66,7 +66,7 @@ CI runs the same checks and the browser flows, and tests the migrations against 
 
 ## Scope and limitations
 
-Row-level security limits household data to its members. The [privacy page](https://ev-harcama-takip.vercel.app/gizlilik) lists what is stored. Shared data cannot be written offline.
+Row-level security limits household data to its members. The [privacy page](https://hesaplas-app.vercel.app/gizlilik) lists what is stored. Shared data cannot be written offline.
 
 ## Documentation
 

@@ -8,6 +8,7 @@ If you run your own copy, apply every new file in [`supabase/migrations/`](./sup
 
 ### Changed
 
+- Hesaplaş has a new address: [hesaplas-app.vercel.app](https://hesaplas-app.vercel.app/). Sign in with Google again there; your records stay. If the app is on your home screen, remove it and add it again from the new address, then turn phone notifications on again. A note in the app shows the steps once, in place of the one about the old logo.
 - The daily Telegram reminder and the Sunday summary arrive at 11:30 instead of 09:00. If you run your own copy, schedule the `telegram-daily` job again; see the [Telegram guide](./docs/telegram.md).
 - The expense form lists the people who share under each other for an equal split too, as it does for individual amounts.
 
