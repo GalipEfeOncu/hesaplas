@@ -1,10 +1,12 @@
 # Changelog
 
-Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning](https://semver.org/): a major version asks existing users to do something or removes a feature, a minor version adds features or clearly renews the screens, and a patch version only fixes problems.
+Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning](https://semver.org/): a major version asks existing users to do something or takes away their records or a core task, a minor version adds features, clearly renews the screens or drops a minor extra, and a patch version only fixes problems.
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
-## [Unreleased]
+## [2.1.0] - 2027-01-01
+
+Ten calmer palettes that are easier on the eyes, and simpler theme settings.
 
 ### Changed
 
@@ -179,6 +181,7 @@ First version.
 - Installable app with an offline page.
 - Admin panel.
 
+[2.1.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/GalipEfeOncu/hesaplas/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/GalipEfeOncu/hesaplas/compare/v1.2.0...v1.2.1
