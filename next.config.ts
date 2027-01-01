@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "evhesap.vercel.app" }],
-        // Supabase currently accepts OAuth callbacks on this origin. Redirect
-        // before rendering or starting OAuth so PKCE and sessions stay together.
-        destination: "https://ev-harcama-takip.vercel.app/:path*",
-        permanent: false,
+        has: [{ type: "host", value: "(?:ev-harcama-takip|evhesap)\\.vercel\\.app" }],
+        // Earlier addresses. Redirect before rendering or starting OAuth, so
+        // that PKCE and sessions stay on one origin.
+        destination: "https://hesaplas-app.vercel.app/:path*",
+        permanent: true,
       },
     ];
   },

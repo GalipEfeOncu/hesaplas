@@ -43,7 +43,7 @@ The admin panel, phone notifications and Telegram notifications are optional. Th
 3. Allow `http://localhost:3000/auth/callback` for local development and `https://hesaplas-app.vercel.app/auth/callback` for production as redirect URLs.
 4. Keep manual account linking enabled so older anonymous sessions can link Google.
 
-Without Supabase configuration, Google sign-in and new households are unavailable. `evhesap.vercel.app` redirects to the production address so that OAuth state and browser storage stay on one origin.
+Without Supabase configuration, Google sign-in and new households are unavailable. The earlier addresses, `ev-harcama-takip.vercel.app` and `evhesap.vercel.app`, redirect to the production address so that OAuth state and browser storage stay on one origin.
 
 ## Project structure
 
