@@ -2,10 +2,10 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-soft: #f5f2f0;
+  --bg: #fbf8f6;
+  --surface: #fefdfc;
+  --surface-raised: #fefdfc;
+  --surface-soft: #f3eeeb;
   --text: #251a18;
   --text-muted: #635855;
   --accent: #f07551;
@@ -26,7 +26,7 @@
   --focus: #b43a18;
   --danger-surface: #fdecec;
   --success-surface: #e8f4ec;
-  --ledger-surface: #f5f2f0;
+  --ledger-surface: #f3eeeb;
   --ledger-text: #251a18;
   --ledger-muted: #635855;
   --scrim: rgb(29 23 21 / 28%);
@@ -54,7 +54,7 @@
   --surface: #1f1a19;
   --surface-raised: #292422;
   --surface-soft: #292422;
-  --text: #f5eeec;
+  --text: #ece4e1;
   --text-muted: #b6a7a4;
   --accent: #ef7c5a;
   --accent-text: #ff9670;
@@ -72,7 +72,7 @@
   --danger-surface: #35201f;
   --success-surface: #183124;
   --ledger-surface: #292422;
-  --ledger-text: #f5eeec;
+  --ledger-text: #ece4e1;
   --ledger-muted: #b6a7a4;
   --scrim: rgb(0 0 0 / 55%);
   --shadow-selection: 0 1px 3px rgb(0 0 0 / 28%);

@@ -4,6 +4,18 @@ Notable changes to Hesaplaş, newest first. Versions follow [semantic versioning
 
 If you run your own copy, apply every new file in [`supabase/migrations/`](./supabase/migrations/) when you update.
 
+## [Unreleased]
+
+### Changed
+
+- Ten calmer palettes, five light and five dark, replace the earlier 24. Pages and text stay close to neutral and the colour is kept for buttons and highlights. If you used a palette that is gone, you get the nearest one automatically.
+- The default light theme has an off-white page instead of pure white, and text in the default dark theme and Karbon is slightly softer.
+- The theme settings show all palettes at once in a light and a dark group, and the preview includes a button in the accent colour.
+
+### Removed
+
+- Theme search, filters and favourites, which ten palettes do not need, and the “Hümanist” font, which looked the same as “Sistem” on Android.
+
 ## [2.0.0] - 2027-01-01
 
 Hesaplaş moves to a new address, so everyone signs in once more.

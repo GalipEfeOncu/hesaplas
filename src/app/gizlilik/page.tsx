@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             </div>
             <div>
               <dt>Görünüm tercihi</dt>
-              <dd>Seçtiğin tema, yazı tipi, yazı boyutu, yoğunluk, hareket ayarı ve favori temaların.</dd>
+              <dd>Seçtiğin tema, yazı tipi, yazı boyutu, yoğunluk ve hareket ayarın.</dd>
             </div>
             <div>
               <dt>Telefon bildirimi</dt>
