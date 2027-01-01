@@ -5,7 +5,7 @@ import HouseholdNavigation, { NavigationFrame } from "../_components/household-n
 import { AppearanceIcon, HistoryIcon, HousematesIcon, InterfaceIcon, PhoneBellIcon, ProfileIcon, TelegramIcon } from "../_components/section-icons";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
-import { ArrowRight, Check, ChevronRight, Home, LogOut, Monitor, RefreshCw, RotateCcw, Search, Star, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Home, LogOut, Monitor, RefreshCw, RotateCcw, UserRound } from "lucide-react";
 import { THEMES, getTheme, FONT_OPTIONS, FONT_SIZES, DENSITIES } from "@/features/appearance/appearance-catalog";
 import { usePreferences } from "@/features/appearance/preferences-provider";
 import { beginGoogleSignIn } from "@/features/auth/client";
@@ -37,8 +37,7 @@ const SECTIONS = ([
   { id: "account", label: "Hesap", description: "Kullanıcı adın ve oturumun", intro: "Hesabın, bağlantın ve oturum bilgilerin.", icon: ProfileIcon },
 ] as const).filter(({ id }) => id !== "notifications" || pushConfigured);
 type SectionId = typeof SECTIONS[number]["id"];
-type ThemeFilter = "all" | "light" | "dark" | "favorites";
-const INITIAL_THEME_COUNT = 6;
+const THEME_GROUPS = [{ mode: "light", label: "Açık" }, { mode: "dark", label: "Koyu" }] as const;
 
 function isSection(value: string | null): value is SectionId {
   return SECTIONS.some((section) => section.id === value);
@@ -77,9 +76,6 @@ function Settings({ section, requestedId, household }: {
   household: ReturnType<typeof useHouseholdData>;
 }) {
   const { preferences, scope, setScope, updatePreferences, resetPreferences, undo, canUndo, status, error, retry, userId } = usePreferences();
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<ThemeFilter>("all");
-  const [allThemesVisible, setAllThemesVisible] = useState(false);
   const [notice, setNotice] = useState("");
   const [accountActionError, setAccountError] = useState("");
   const [accountBusy, setAccountBusy] = useState(false);
@@ -125,11 +121,6 @@ function Settings({ section, requestedId, household }: {
     target?.focus({ preventScroll: true });
   }, [section]);
 
-  function toggleFavorite(id: string) {
-    const favorites = preferences.favoriteThemes;
-    updatePreferences({ favoriteThemes: favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id] });
-  }
-
   async function googleSignIn() {
     setAccountBusy(true);
     setAccountError("");
@@ -162,15 +153,6 @@ function Settings({ section, requestedId, household }: {
     }
   }
 
-  const filteredThemes = THEMES.filter((theme) => {
-    const matchesSearch = `${theme.label} ${theme.description}`.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr").trim());
-    const matchesFilter = filter === "all" || (filter === "favorites" ? preferences.favoriteThemes.includes(theme.id) : theme.mode === filter);
-    return matchesSearch && matchesFilter;
-  });
-  const canCollapseThemes = filter === "all" && !search.trim() && filteredThemes.length > INITIAL_THEME_COUNT;
-  const visibleThemes = !canCollapseThemes || allThemesVisible ? filteredThemes : filteredThemes.filter(
-    (theme, index) => index < INITIAL_THEME_COUNT || theme.id === preferences.themeId,
-  );
   const ContentTitle = section ? "h1" : "h2";
   const DetailHeading = section ? "h2" : "h3";
   const settingsHref = requestedId ? `/settings?household=${encodeURIComponent(requestedId)}` : "/settings";
@@ -232,26 +214,25 @@ function Settings({ section, requestedId, household }: {
                 <div className="settings-preview-body">
                   <div className="settings-preview-balance"><span>Açık hesap</span><strong>₺1.250,00</strong><span>Toplam ortak gider</span></div>
                   <div className="settings-preview-ledger"><div><span className="person-tile person-1" aria-hidden="true">E</span><div><strong>Ece</strong><small>Alacaklı</small></div><b>+₺625,00</b></div><div><span className="person-tile person-3" aria-hidden="true">D</span><div><strong>Deniz</strong><small>Borçlu</small></div><b>−₺625,00</b></div><div className="settings-preview-expense"><div><strong>Haftalık alışveriş</strong><small>Ece ödedi, 2 kişi</small></div><strong>₺1.250,00</strong></div></div>
+                  <span className="primary-action settings-preview-action" aria-hidden="true">Harcama ekle</span>
                 </div>
               </section>
 
               <section className="settings-block" aria-labelledby="themes-heading">
-                <div className="settings-block-heading"><div><DetailHeading id="themes-heading">Temalar</DetailHeading><p>Birbirine yakışan renkler, okumaya uygun kontrast.</p></div><span className="settings-count">{THEMES.length} palet</span></div>
+                <div className="settings-block-heading"><div><DetailHeading id="themes-heading">Temalar</DetailHeading><p>Sakin zeminler. Renk yalnızca butonlarda ve vurgularda.</p></div></div>
                 <button className="settings-system-theme" type="button" aria-pressed={preferences.themeId === "system"} onClick={() => { updatePreferences({ themeId: "system" }); setNotice("Açık ve koyu görünüm cihazınla birlikte değişecek."); }}><Monitor size={17} aria-hidden="true" /><span><strong>Cihaz temasını izle</strong><small>Açık ve koyu Hesaplaş temaları arasında otomatik geçiş.</small></span>{preferences.themeId === "system" && <Check size={17} aria-hidden="true" />}</button>
-                <label className="settings-search"><Search size={18} aria-hidden="true" /><span className="visually-hidden">Tema ara</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bir tema ara…" /></label>
-                <div className="settings-theme-tools"><div className="settings-filter-group" role="group" aria-label="Temaları filtrele">{([{ id: "all", label: "Tümü" }, { id: "light", label: "Açık" }, { id: "dark", label: "Koyu" }, { id: "favorites", label: "Favoriler" }] as const).map((item) => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.id === "favorites" && <Star size={14} aria-hidden="true" />}{item.label}</button>)}</div><span className="settings-result-count" role="status">{visibleThemes.length}{visibleThemes.length < filteredThemes.length ? ` / ${filteredThemes.length}` : ""} tema</span></div>
-                {canCollapseThemes && <button type="button" className="settings-text-button settings-theme-disclosure" aria-controls="settings-theme-grid" aria-expanded={allThemesVisible} onClick={() => setAllThemesVisible(!allThemesVisible)}>{allThemesVisible ? "Daha az tema göster" : `${THEMES.length} temanın tümünü göster`}</button>}
-                <div id="settings-theme-grid" className="settings-theme-grid" role="group" aria-label="Tema seçimi">
-                  {visibleThemes.map((theme) => {
-                    const selected = preferences.themeId === theme.id;
-                    const favorite = preferences.favoriteThemes.includes(theme.id);
-                    return <div className={`settings-theme-tile${selected ? " is-selected" : ""}`} key={theme.id} style={{ "--tile-bg": theme.tokens["--bg"], "--tile-text": theme.tokens["--text"], "--tile-muted": theme.tokens["--text-muted"], "--tile-accent": theme.tokens["--accent"], "--tile-surface": theme.tokens["--surface"] } as CSSProperties}>
-                      <button className="settings-theme-pick" type="button" aria-pressed={selected} aria-label={`${theme.label}, ${theme.mode === "dark" ? "koyu" : "açık"} tema${selected ? ", seçili" : ""}`} title={theme.description} onClick={() => { updatePreferences({ themeId: theme.id }); setNotice(`${theme.label} teması uygulandı.`); }}><span className="settings-theme-art" aria-hidden="true"><span className="settings-theme-text">Aa</span><span className="settings-theme-swatches"><i /><i /><i /></span></span><span className="settings-theme-name">{theme.label}{selected && <Check size={15} aria-hidden="true" />}</span></button>
-                      <button className="settings-theme-favorite" type="button" aria-label={`${theme.label} temasını ${favorite ? "favorilerden çıkar" : "favorilere ekle"}`} aria-pressed={favorite} onClick={() => toggleFavorite(theme.id)}><Star size={16} fill={favorite ? "currentColor" : "none"} aria-hidden="true" /></button>
-                    </div>;
-                  })}
-                </div>
-                {filteredThemes.length === 0 && <div className="settings-empty"><Search size={22} aria-hidden="true" /><strong>{filter === "favorites" && !search ? "Henüz favori teman yok." : "Bu aramaya uygun bir tema bulunamadı."}</strong><p>{filter === "favorites" && !search ? "Beğendiğin temadaki yıldızı seç; burada toplansın." : "Başka bir isim dene veya filtreyi değiştir."}</p><button type="button" className="settings-text-button" onClick={() => { setSearch(""); setFilter("all"); setAllThemesVisible(true); }}>Tüm temaları göster<ArrowRight size={16} aria-hidden="true" /></button></div>}
+                <div className="settings-theme-groups"><div>
+                  {THEME_GROUPS.map(({ mode, label }) => <div className="settings-theme-group" key={mode} role="group" aria-label={`${label} temalar`}>
+                    <span className="settings-theme-group-label" aria-hidden="true">{label}</span>
+                    {THEMES.filter((theme) => theme.mode === mode).map((theme) => {
+                      const selected = preferences.themeId === theme.id;
+                      return <button className="settings-theme-tile" key={theme.id} type="button" aria-pressed={selected} title={theme.description} style={{ "--tile-bg": theme.tokens["--bg"], "--tile-text": theme.tokens["--text"], "--tile-soft": theme.tokens["--surface-soft"], "--tile-accent": theme.tokens["--accent"] } as CSSProperties} onClick={() => { updatePreferences({ themeId: theme.id }); setNotice(`${theme.label} teması uygulandı.`); }}>
+                        <span className="settings-theme-art" aria-hidden="true"><span>Aa</span><span className="settings-theme-fills"><i /><i /></span></span>
+                        <span className="settings-theme-name">{theme.label}{selected && <Check size={15} aria-hidden="true" />}</span>
+                      </button>;
+                    })}
+                  </div>)}
+                </div></div>
               </section>
 
               <section className="settings-block" aria-labelledby="font-heading"><div className="settings-block-heading"><div><DetailHeading id="font-heading">Yazı tipi</DetailHeading><p>Teman değişse de yazı tipi seçimin korunur.</p></div></div><div className="settings-font-grid" role="group" aria-label="Yazı tipi seçimi">{FONT_OPTIONS.map((font) => <button type="button" key={font.id} className="settings-font-option" aria-pressed={preferences.fontId === font.id} onClick={() => updatePreferences({ fontId: font.id })}><span className="settings-font-sample" style={{ fontFamily: font.family }}>Aa</span><span>{font.label}</span>{preferences.fontId === font.id && <Check size={16} aria-hidden="true" />}</button>)}</div></section>

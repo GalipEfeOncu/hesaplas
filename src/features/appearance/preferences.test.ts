@@ -18,9 +18,14 @@ function deferred<T>() {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("appearance sanitation", () => {
-  it("ignores unrecognized values, strips extra fields and deduplicates known favorites", () => {
-    expect(normalizePreferences({ themeId: "javascript:bad", fontId: "unknown", fontSize: 50, density: "tiny", reducedMotion: "true", favoriteThemes: ["ev-hesap-dark", "ev-hesap-dark", "invalid", "system", 1], extra: "ignored" })).toEqual({ ...DEFAULT_PREFERENCES, favoriteThemes: ["ev-hesap-dark"] });
+  it("ignores unrecognized values and strips fields that are no longer kept", () => {
+    expect(normalizePreferences({ themeId: "javascript:bad", fontId: "unknown", fontSize: 50, density: "tiny", reducedMotion: "true", favoriteThemes: ["ev-hesap-dark"], extra: "ignored" })).toEqual(DEFAULT_PREFERENCES);
     expect(normalizePreferences(null)).toEqual(DEFAULT_PREFERENCES);
+  });
+  it("moves a retired palette to the nearest one that is offered", () => {
+    expect(normalizePreferences({ themeId: "ink" }).themeId).toBe("nord-night");
+    expect(normalizePreferences({ themeId: "peach" }).themeId).toBe("linen");
+    expect(normalizePreferences({ themeId: "constructor" }).themeId).toBe("system");
   });
   it("retains independent font and layout choices when changing themes", () => {
     const base = normalizePreferences({ fontSize: "large", density: "compact", reducedMotion: true });
@@ -309,6 +314,11 @@ describe("first-paint bootstrap", () => {
     const storage = memoryStorage();
     storage.setItem("ev-hesap-theme", "dark");
     expect(runBootstrap(storage, false).dataset).toMatchObject({ theme: "dark", themeChoice: "ev-hesap-dark" });
+  });
+  it("paints the replacement of a retired palette at once", () => {
+    const storage = memoryStorage();
+    storage.setItem(`${PREFERENCES_KEY}:guest`, JSON.stringify({ account: { themeId: "blue-hour" } }));
+    expect(runBootstrap(storage, false).dataset).toMatchObject({ theme: "dark", themeChoice: "nord-night" });
   });
   it("applies the matching account device override without using another account's cache", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");

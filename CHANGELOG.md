@@ -12,6 +12,14 @@ If you run your own copy, apply every new file in [`supabase/migrations/`](./sup
 - The daily Telegram reminder and the Sunday summary arrive at 11:30 instead of 09:00. If you run your own copy, schedule the `telegram-daily` job again; see the [Telegram guide](./docs/telegram.md).
 - The expense form lists the people who share under each other for an equal split too, as it does for individual amounts.
 
+- Ten calmer palettes, five light and five dark, replace the earlier 24. Pages and text stay close to neutral and the colour is kept for buttons and highlights. If you used a palette that is gone, you get the nearest one automatically.
+- The default light theme has an off-white page instead of pure white, and text in the default dark theme and Karbon is slightly softer.
+- The theme settings show all palettes at once in a light and a dark group, and the preview includes a button in the accent colour.
+
+### Removed
+
+- Theme search, filters and favourites, which ten palettes do not need, and the “Hümanist” font, which looked the same as “Sistem” on Android.
+
 ### Fixed
 
 - The confirmation on the home page, such as “Harcama eklendi.”, disappears after a few seconds instead of staying until the next action.

@@ -311,6 +311,17 @@ test("returns from a settings section to the list and on to the household", asyn
   await expect(page.getByRole("heading", { name: "Aylık özet" })).toBeVisible();
 });
 
+test("offers ten palettes and keeps the picked one after a reload", async ({ page }) => {
+  await openExampleHousehold(page, "/settings?section=appearance");
+  await expect(page.getByRole("group", { name: "Açık temalar" }).getByRole("button")).toHaveCount(5);
+  const dark = page.getByRole("group", { name: "Koyu temalar" });
+  await expect(dark.getByRole("button")).toHaveCount(5);
+  await dark.getByRole("button", { name: "Çam Ormanı" }).click();
+  await page.reload();
+  await expect(dark.getByRole("button", { name: "Çam Ormanı" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("keeps the arrows of all transfers in one line", async ({ page }) => {
   await openExampleHousehold(page, "/settle", { expenses: [expense("e1", ada.id, 90000, everyone, "Elektrik")] });
   const arrows = page.getByRole("img", { name: "öder" });

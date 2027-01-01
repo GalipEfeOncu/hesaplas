@@ -745,9 +745,9 @@
   ],
   "narrative": {
     "northStar": "Evdekiler",
-    "overview": "Hesaplaş should feel light and calm: a white page, plenty of space, one thing to read first. The viewer's own balance is the biggest thing on the screen. Everything else is a quiet line below it.\n\nColour belongs to people. Each housemate has one of five soft colours, and it stays the same on every screen, so who paid and who owes can be seen before it is read. Coral belongs to the app: its logo, its main action, and what is switched on.",
+    "overview": "Hesaplaş should feel light and calm: an off-white page, plenty of space, one thing to read first. The viewer's own balance is the biggest thing on the screen. Everything else is a quiet line below it.\n\nColour belongs to people. Each housemate has one of five soft colours, and it stays the same on every screen, so who paid and who owes can be seen before it is read. Coral belongs to the app: its logo, its main action, and what is switched on.",
     "keyCharacteristics": [
-      "A white page without panels. Space separates the sections.",
+      "An off-white page without panels. Space separates the sections.",
       "One colour for each housemate, always next to the name.",
       "One large balance, then short lines.",
       "Small corners: 12px for controls, 8px for tiles.",
@@ -757,6 +757,11 @@
       {
         "name": "The Complete Palette Rule",
         "body": "Apply the selected preset's full semantic token map so previous theme values cannot leak into the next palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Calm Palette Rule",
+        "body": "Pages, fills, and text stay close to neutral, with an OKLCH chroma under 0.025, and no page is pure white. The accent is the only real colour a preset adds.",
         "section": "colors"
       },
       {

@@ -1,4 +1,4 @@
-import { FONT_OPTIONS, getTheme, THEMES } from "./appearance-catalog";
+import { FONT_OPTIONS, getTheme, RETIRED_THEMES, THEMES } from "./appearance-catalog";
 
 export type AppearancePreferences = {
   themeId: string;
@@ -6,13 +6,12 @@ export type AppearancePreferences = {
   fontSize: "small" | "default" | "large";
   density: "comfortable" | "standard" | "compact";
   reducedMotion: boolean;
-  favoriteThemes: string[];
 };
 export type PreferenceScope = "account" | "device";
 export type PreferenceStatus = "loading" | "saved" | "saving" | "local" | "error";
 export const DEFAULT_PREFERENCES: AppearancePreferences = {
   themeId: "system", fontId: "mada", fontSize: "default", density: "standard",
-  reducedMotion: false, favoriteThemes: [],
+  reducedMotion: false,
 };
 export const PREFERENCES_KEY = "ev-hesap-appearance-v1";
 const fields = Object.keys(DEFAULT_PREFERENCES) as (keyof AppearancePreferences)[];
@@ -20,16 +19,14 @@ const fields = Object.keys(DEFAULT_PREFERENCES) as (keyof AppearancePreferences)
 export function normalizePreferences(value: unknown): AppearancePreferences {
   const source = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const themeIds = new Set(["system", ...THEMES.map((theme) => theme.id)]);
+  const themeId = typeof source.themeId === "string" ? RETIRED_THEMES[source.themeId] ?? source.themeId : "system";
   const fontIds = new Set(FONT_OPTIONS.map((font) => font.id));
   return {
-    themeId: typeof source.themeId === "string" && themeIds.has(source.themeId) ? source.themeId : "system",
+    themeId: themeIds.has(themeId) ? themeId : "system",
     fontId: typeof source.fontId === "string" && fontIds.has(source.fontId) ? source.fontId : "mada",
     fontSize: source.fontSize === "small" || source.fontSize === "large" ? source.fontSize : "default",
     density: source.density === "compact" || source.density === "comfortable" ? source.density : "standard",
     reducedMotion: source.reducedMotion === true,
-    favoriteThemes: Array.isArray(source.favoriteThemes)
-      ? [...new Set(source.favoriteThemes.filter((id): id is string => typeof id === "string" && themeIds.has(id) && id !== "system"))].slice(0, THEMES.length)
-      : [],
   };
 }
 
@@ -351,6 +348,6 @@ export function getAuthSessionKey(): string | null {
 
 /** Inline in <head> before first paint. Catalog values are trusted source constants. */
 export function getPreferencesBootstrapScript(): string {
-  const payload = JSON.stringify({ themes: THEMES, fonts: FONT_OPTIONS, key: PREFERENCES_KEY, sessionKey: getAuthSessionKey(), defaults: DEFAULT_PREFERENCES }).replace(/</g, "\\u003c");
-  return `(()=>{try{const config=${payload};const getId=${getBootstrapUserId.toString()};const id=getId(config.sessionKey);let saved=null,legacy=null;try{saved=JSON.parse(localStorage.getItem(config.key+":"+(id||"guest"))||"null");if(!id)legacy=localStorage.getItem("ev-hesap-theme")}catch(_){}let p=saved?.device||saved?.account||config.defaults;if(!saved&&!id){if(legacy==="light"||legacy==="dark")p={...p,themeId:"ev-hesap-"+legacy}}const dark=matchMedia("(prefers-color-scheme: dark)").matches;const choice=p.themeId==="system"?"system":config.themes.some(t=>t.id===p.themeId)?p.themeId:"system";const theme=config.themes.find(t=>t.id===(choice==="system"?(dark?"ev-hesap-dark":"ev-hesap-light"):choice))||config.themes[0];const root=document.documentElement;Object.entries(theme.tokens).forEach(([k,v])=>root.style.setProperty(k,v));root.dataset.theme=theme.mode;root.dataset.themeChoice=choice;const font=config.fonts.find(f=>f.id===p.fontId)||config.fonts[0];root.dataset.fontId=font.id;root.dataset.fontSize=["small","large"].includes(p.fontSize)?p.fontSize:"default";root.dataset.density=["compact","comfortable"].includes(p.density)?p.density:"standard";root.dataset.reducedMotion=String(p.reducedMotion===true);root.style.setProperty("--font-selected",font.family);root.style.colorScheme=theme.mode;if(font.url){const link=document.createElement("link");link.id="appearance-font-"+font.id;link.rel="stylesheet";link.href=font.url;document.head.appendChild(link)}document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme.tokens["--background"]||theme.tokens["--bg"]||(theme.mode==="dark"?"#121412":"#F6F5F2"))}catch(_){}})()`;
+  const payload = JSON.stringify({ themes: THEMES, retired: RETIRED_THEMES, fonts: FONT_OPTIONS, key: PREFERENCES_KEY, sessionKey: getAuthSessionKey(), defaults: DEFAULT_PREFERENCES }).replace(/</g, "\\u003c");
+  return `(()=>{try{const config=${payload};const getId=${getBootstrapUserId.toString()};const id=getId(config.sessionKey);let saved=null,legacy=null;try{saved=JSON.parse(localStorage.getItem(config.key+":"+(id||"guest"))||"null");if(!id)legacy=localStorage.getItem("ev-hesap-theme")}catch(_){}let p=saved?.device||saved?.account||config.defaults;if(!saved&&!id){if(legacy==="light"||legacy==="dark")p={...p,themeId:"ev-hesap-"+legacy}}const dark=matchMedia("(prefers-color-scheme: dark)").matches;const wanted=config.retired[p.themeId]||p.themeId;const choice=config.themes.some(t=>t.id===wanted)?wanted:"system";const theme=config.themes.find(t=>t.id===(choice==="system"?(dark?"ev-hesap-dark":"ev-hesap-light"):choice))||config.themes[0];const root=document.documentElement;Object.entries(theme.tokens).forEach(([k,v])=>root.style.setProperty(k,v));root.dataset.theme=theme.mode;root.dataset.themeChoice=choice;const font=config.fonts.find(f=>f.id===p.fontId)||config.fonts[0];root.dataset.fontId=font.id;root.dataset.fontSize=["small","large"].includes(p.fontSize)?p.fontSize:"default";root.dataset.density=["compact","comfortable"].includes(p.density)?p.density:"standard";root.dataset.reducedMotion=String(p.reducedMotion===true);root.style.setProperty("--font-selected",font.family);root.style.colorScheme=theme.mode;if(font.url){const link=document.createElement("link");link.id="appearance-font-"+font.id;link.rel="stylesheet";link.href=font.url;document.head.appendChild(link)}document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme.tokens["--background"]||theme.tokens["--bg"]||(theme.mode==="dark"?"#121412":"#F6F5F2"))}catch(_){}})()`;
 }

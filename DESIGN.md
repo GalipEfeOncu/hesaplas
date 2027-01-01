@@ -6,8 +6,8 @@ colors:
   primary-hover: "#f4845f"
   accent-text: "#b43a18"
   on-primary: "#2e110a"
-  page: "#ffffff"
-  surface-soft: "#f5f2f0"
+  page: "#fbf8f6"
+  surface-soft: "#f3eeeb"
   text: "#251a18"
   text-muted: "#635855"
   positive: "#24734b"
@@ -32,7 +32,7 @@ colors:
   dark-on-primary: "#2e110a"
   dark-page: "#181412"
   dark-surface-soft: "#292422"
-  dark-text: "#f5eeec"
+  dark-text: "#ece4e1"
   dark-text-muted: "#b6a7a4"
   dark-positive: "#74c197"
   dark-negative: "#f58b81"
@@ -116,13 +116,13 @@ components:
 
 **Creative North Star: "Evdekiler"**
 
-Hesaplaş should feel light and calm: a white page, plenty of space, one thing to read first. The viewer's own balance is the biggest thing on the screen. Everything else is a quiet line below it.
+Hesaplaş should feel light and calm: an off-white page, plenty of space, one thing to read first. The viewer's own balance is the biggest thing on the screen. Everything else is a quiet line below it.
 
 Colour belongs to people. Each housemate has one of five soft colours, and it stays the same on every screen, so who paid and who owes can be seen before it is read. Coral belongs to the app: its logo, its main action, and what is switched on.
 
 **Key Characteristics:**
 
-- A white page without panels. Space separates the sections.
+- An off-white page without panels. Space separates the sections.
 - One colour for each housemate, always next to the name.
 - One large balance, then short lines.
 - Small corners: 12px for controls, 8px for tiles.
@@ -132,7 +132,9 @@ Sources: token values live in `src/features/appearance/appearance-catalog.ts`, `
 
 ## Colors
 
-The frontmatter holds the default light and dark palettes. `THEMES` in the appearance catalog defines all 24 presets: 12 light and 12 dark. Each preset supplies every semantic token together.
+The frontmatter holds the default light and dark palettes. `THEMES` in the appearance catalog defines all 10 presets, 5 light and 5 dark: Hesaplaş, Keten, Adaçayı, Kuzey Günü, Gül Kurusu, and their dark counterparts Hesaplaş, Karbon, Çam Ormanı, Kuzey Gecesi, Mürdüm. Each preset supplies every semantic token together. `RETIRED_THEMES` sends the id of a removed preset to the nearest one in the same mode, so a preset can only be removed together with its entry there.
+
+**The Calm Palette Rule.** Pages, fills, and text stay close to neutral, with an OKLCH chroma under 0.025, and no page is pure white. The accent is the only real colour a preset adds: a mid tone, neither washed out nor glowing. The catalog test checks this.
 
 ### Primary
 
@@ -156,7 +158,7 @@ Balances are neutral text with a sign and a written state; green and red do not 
 
 ## Typography
 
-**Default display and body font:** Host Grotesk Variable, bundled through `@fontsource-variable/host-grotesk` with Turkish support, so builds do not request Google Fonts. `FONT_OPTIONS` adds four system stacks: Sistem, Hümanist, Kitap, and Eş aralıklı.
+**Default display and body font:** Host Grotesk Variable, bundled through `@fontsource-variable/host-grotesk` with Turkish support, so builds do not request Google Fonts. `FONT_OPTIONS` adds three system stacks: Sistem, Kitap, and Eş aralıklı. A stack must look different on Android too, where few fonts are installed.
 
 Weights are 400 for reading, 500 for amounts and names, 600 for titles and the main action. The frontmatter defines the roles. A section page has a 1.75rem title, 2rem on a wide screen. Reading size sets the root to small (93.75%), standard (100%), or large (112.5%), so product type uses rem. The balance shrinks to stay on one line; other long names and amounts wrap, except the names under the balance and in “Evdeki bakiyeler”, which stay on one line and end in “…”.
 

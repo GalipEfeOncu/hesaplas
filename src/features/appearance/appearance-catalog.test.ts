@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DENSITIES, FONT_OPTIONS, FONT_SIZES, getTheme, THEMES } from "./appearance-catalog";
+import { DENSITIES, FONT_OPTIONS, FONT_SIZES, getTheme, RETIRED_THEMES, THEMES } from "./appearance-catalog";
 
 function luminance(hex: string) {
   const rgb = hex.replace("#", "").match(/../g)!.map((channel) => parseInt(channel, 16) / 255);
@@ -12,6 +12,16 @@ function contrast(a: string, b: string) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
+/** How much colour a value holds, in OKLCH. Grey is 0. */
+function chroma(hex: string) {
+  const [r, g, b] = hex.replace("#", "").match(/../g)!.map((channel) => parseInt(channel, 16) / 255)
+    .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+}
+
 const requiredTokens = [
   "--bg", "--surface", "--surface-raised", "--surface-soft", "--text", "--text-muted",
   "--accent", "--accent-text", "--accent-hover", "--on-accent", "--positive", "--negative",
@@ -21,11 +31,11 @@ const requiredTokens = [
 ].sort();
 
 describe("appearance catalog", () => {
-  it("offers 24 complete, uniquely identified palettes, balanced between light and dark", () => {
-    expect(THEMES).toHaveLength(24);
-    expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(24);
-    expect(THEMES.filter((theme) => theme.mode === "light")).toHaveLength(12);
-    expect(THEMES.filter((theme) => theme.mode === "dark")).toHaveLength(12);
+  it("offers 10 complete, uniquely identified palettes, balanced between light and dark", () => {
+    expect(THEMES).toHaveLength(10);
+    expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(10);
+    expect(THEMES.filter((theme) => theme.mode === "light")).toHaveLength(5);
+    expect(THEMES.filter((theme) => theme.mode === "dark")).toHaveLength(5);
     for (const theme of THEMES) expect(Object.keys(theme.tokens).sort(), theme.id).toEqual(requiredTokens);
   });
 
@@ -55,6 +65,27 @@ describe("appearance catalog", () => {
       expect(t["--negative"]).not.toBe(t["--accent"]);
     });
   }
+
+  it("keeps every palette calm: nearly neutral surfaces and text, and no pure white page", () => {
+    for (const { id, tokens } of THEMES) {
+      for (const token of ["--bg", "--surface", "--surface-soft", "--text", "--text-muted"]) {
+        expect(chroma(tokens[token]), `${id}: ${token}`).toBeLessThan(0.025);
+      }
+      expect(tokens["--bg"], id).not.toBe("#ffffff");
+      // An accent too close to the page is lost on it; one too far from it glares.
+      expect(contrast(tokens["--accent"], tokens["--bg"]), id).toBeGreaterThan(2);
+      expect(contrast(tokens["--accent"], tokens["--bg"]), id).toBeLessThan(9.5);
+    }
+  });
+
+  it("replaces every retired palette with an offered one in the same mode", () => {
+    const wasDark = ["rose-night", "gruvbox-night", "ink", "mocha", "deep-sea", "ember", "blue-hour"];
+    expect(Object.keys(RETIRED_THEMES)).toHaveLength(14);
+    for (const [retired, next] of Object.entries(RETIRED_THEMES)) {
+      expect(THEMES.some((theme) => theme.id === retired), retired).toBe(false);
+      expect(THEMES.find((theme) => theme.id === next)?.mode, retired).toBe(wasDark.includes(retired) ? "dark" : "light");
+    }
+  });
 
   it("resolves system appearance and safely falls back for stale or unknown theme ids", () => {
     expect(getTheme("system").id).toBe("ev-hesap-light");
